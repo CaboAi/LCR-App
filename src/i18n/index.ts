@@ -9,11 +9,17 @@ const resources = {
   es: { translation: es },
 };
 
+// Guard against an empty locales array before reading languageCode.
+const deviceLocales = Localization.getLocales();
+const deviceLanguage = deviceLocales.length > 0
+  ? deviceLocales[0].languageCode ?? 'en'
+  : 'en';
+
 i18n
   .use(initReactI18next)
   .init({
     resources,
-    lng: Localization.getLocales()[0].languageCode ?? 'en',
+    lng: deviceLanguage,
     fallbackLng: 'en',
     interpolation: {
       escapeValue: false,

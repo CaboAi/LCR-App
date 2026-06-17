@@ -320,14 +320,30 @@ export interface MessageUpdate {
   created_at?: string
 }
 
-export type NotificationType = 'new_message' | 'lead_update' | 'lease_signed'
+// Canonical event slug. Server emits the slug + structured `params`; the client
+// renders localized copy via `notifications.types.<type>.title/.body`. Listed
+// values are the known events; `(string & {})` keeps autocomplete while allowing
+// forward-compatible / legacy slugs.
+export type NotificationType =
+  | 'new_lead'
+  | 'lead_status_update'
+  | 'lease_sent'
+  | 'deposit_confirmed'
+  | 'deposit_received'
+  | 'new_message'
+  | (string & {})
 
 export interface Notification {
   id: string
   user_id: string
   type: NotificationType
-  title: string
-  content: string
+  // Structured, canonical interpolation values (raw address, raw lead-status
+  // enum, names). Localized into copy at read time by NotificationCenter.
+  params: Json
+  // title/content are legacy: composed copy is gone, but old rows may still
+  // carry them and they serve as a cheap render fallback.
+  title: string | null
+  content: string | null
   metadata: Json
   is_read: boolean
   created_at: string
@@ -337,8 +353,9 @@ export interface NotificationInsert {
   id?: string
   user_id: string
   type: NotificationType
-  title: string
-  content: string
+  params?: Json
+  title?: string | null
+  content?: string | null
   metadata?: Json
   is_read?: boolean
   created_at?: string
@@ -348,8 +365,9 @@ export interface NotificationUpdate {
   id?: string
   user_id?: string
   type?: NotificationType
-  title?: string
-  content?: string
+  params?: Json
+  title?: string | null
+  content?: string | null
   metadata?: Json
   is_read?: boolean
   created_at?: string

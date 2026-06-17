@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase'
-import { generateLeaseHtml } from '../templates/leaseTemplate'
+import { getLeaseTemplate } from '../templates/leaseTemplate'
 import type { LeaseTemplateData } from '../templates/leaseTemplate'
 
 function base64ToBlob(base64: string, mimeType: string): Blob {
@@ -12,8 +12,8 @@ function base64ToBlob(base64: string, mimeType: string): Blob {
   return new Blob([ab], { type: mimeType })
 }
 
-export async function generateLeasePdf(data: LeaseTemplateData): Promise<Blob> {
-  const html = generateLeaseHtml(data)
+export async function generateLeasePdf(data: LeaseTemplateData, locale: string): Promise<Blob> {
+  const html = getLeaseTemplate(locale, data)
 
   const html2pdf = (await import('html2pdf.js')).default
 

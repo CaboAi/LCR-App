@@ -57,6 +57,22 @@ export async function confirmPayment(paymentId: string, paymentIntentId: string)
   return { success: true, payment: data.payment }
 }
 
+// ─── Demo / mock deposit state ───────────────────────────
+// In-memory set of lease ids whose deposit was "paid" via the PAYMENTS_MOCK
+// no-op flow (no real charge, no payments row). Lives only for the JS session
+// (resets on reload) — enough to keep the demo consistent: pay → celebration →
+// leases reflects PAID. The real-Supabase path (createPaymentIntent /
+// confirm-payment / the payments table) is untouched by this.
+const mockPaidLeases = new Set<string>()
+
+export function markDepositPaidMock(leaseId: string): void {
+  mockPaidLeases.add(leaseId)
+}
+
+export function isDepositPaidMock(leaseId: string): boolean {
+  return mockPaidLeases.has(leaseId)
+}
+
 export async function fetchDepositPayment(leaseId: string): Promise<Payment | null> {
   const { data, error } = await (supabase
     .from('payments') as any)

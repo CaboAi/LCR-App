@@ -7,18 +7,28 @@ A premium, role-based marketplace designed specifically for long-term rentals in
 ## 🚀 Tech Stack
 
 - **Frontend**: [React Native](https://reactnative.dev/) with [Expo](https://expo.dev/) (Cross-platform Web & Mobile)
-- **Backend & Auth**: [Supabase](https://supabase.com/) (PostgreSQL, Real-time, Authentication)
-- **Payments**: [Stripe](https://stripe.com/) (Secure rent collection and deposits)
-- **E-Signatures**: [DocuSign](https://www.docusign.com/) (Legalized lease agreements)
-- **Styling**: Native StyleSheet with modern design tokens
+- **Routing**: [expo-router](https://docs.expo.dev/router/introduction/) (file-based, role-aware navigation)
+- **Backend & Auth**: [Supabase](https://supabase.com/) (PostgreSQL, Real-time, Authentication, Storage, Edge Functions)
+- **Payments**: [Stripe](https://stripe.com/) (deposit collection — live in test mode; see note below)
+- **E-Signatures**: In-app sign-on-glass capture + client-side PDF generation (`react-signature-canvas` + `html2pdf.js`). DocuSign is **not** integrated — `lease-execution` currently generates a mock envelope ID.
+- **Styling**: Native StyleSheet with modern design tokens (Poppins, terracotta palette)
 
 ---
 
 ## 🛠️ Features
 
-- **Role-Based Access**: Specialized dashboards for Renters, Landlords, and Agents.
-- **Premium Property Feed**: High-performance listing view with photo carousels and advanced filtering (Price, Bed/Bath, Move-in Date).
-- **Demo Mode**: Built-in authentication bypass for rapid visual testing.
+- **Role-Based Access**: Specialized tab sets and dashboards for Renters, Landlords, and Agents, with auth-guarded routes.
+- **Auth**: Email sign-up/in, role selection, password reset, and avatar-enabled profile editing ("Cabo ID").
+- **Property Management**: Create (3-step, compressed photo upload), edit, and a My Listings management screen.
+- **Search & Browse**: Property feed, dedicated search, price/bed/move-in-date filters, sort controls, and a saved/wishlist with heart toggle.
+- **Leads Pipeline**: Express Interest → Contacted → Viewing → Lease Sent.
+- **Real-Time Chat**: In-app messaging via Supabase Realtime.
+- **Leases**: Landlord/renter lease dashboards plus an in-app sign-on-glass signature flow with PDF generation.
+- **Payments**: Stripe deposit collection (PaymentIntent via Edge Functions). _Test mode; deposit-only — see Roadmap._
+- **Ratings & Reviews**: Property and renter ratings.
+- **Commissions**: Agent earnings dashboard with chart.
+- **Notifications**: In-app notification center with unread bell badge, real-time.
+- **Demo Mode**: Built-in authentication bypass with mock data for rapid visual testing.
 - **Baja-Tech UI**: A clean, responsive design optimized for both desktop and mobile views.
 
 ---
@@ -35,22 +45,36 @@ EXPO_PUBLIC_SUPABASE_URL=YOUR_SUPABASE_PROJECT_URL
 EXPO_PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
 ```
 
-3. (Upcoming) Add Stripe and DocuSign keys for Phase 3 integration:
+3. **Stripe** is integrated for deposit payments (test mode). The Supabase Edge Functions
+   (`create-payment-intent`, `confirm-payment`) require Stripe keys configured as Supabase
+   function secrets, and the client needs the publishable key:
 ```bash
-STRIPE_PUBLISHABLE_KEY=pk_test_...
-DOCUSIGN_INTEGRATION_KEY=...
+EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
+# Set server-side as a Supabase secret (not in client env):
+#   supabase secrets set STRIPE_SECRET_KEY=sk_test_...
 ```
+> Note: Stripe Connect, payouts to landlords/agents, and recurring rent are **not** built.
+> A cross-border-payout-to-Mexico blocker must be resolved first — see `Stripe-Integration-Analysis.md`.
 
 ---
 
 ## 📜 Project Logic & Roadmap
 
 This project follows the **PRD Version 1.0** specifications for core marketplace logic.
+For a full, current status breakdown see **`HANDOFF.md`** (the source of truth as of 2026-06-15).
+`CURRENT_STATUS.md` is outdated — do not rely on its scorecard.
 
-- **Phase 1**: Database Schema & Security Policies (Completed)
-- **Phase 2**: Authentication & Role Management (Completed)
-- **Phase 3**: Property Management & Digital Signing (In Progress)
-- **Phase 4**: Automated Rent Collection (Upcoming)
+- **Phase 1 — Database Schema & Security Policies**: ✅ Completed (28 migrations, RLS)
+- **Phase 2 — Authentication & Role Management**: ✅ Completed (email auth, roles, password reset, route guards)
+- **Phase 3 — Property Management & Digital Signing**: ✅ Core complete (create/edit/manage listings, leads, chat, ratings, in-app sign-on-glass + PDF). ⚠️ E-sign uses a mock DocuSign envelope; no real provider integrated.
+- **Phase 4 — Payments & Automated Rent Collection**: 🟡 Partial. Stripe deposit collection works (test mode, platform-collected). **Not built:** Stripe Connect onboarding/KYC, payouts to landlords/agents, recurring rent, tax compliance (CFDI/1099). Blocked on a Stripe cross-border-payout-to-Mexico decision — see `Stripe-Integration-Analysis.md`.
+
+### Known gaps / not yet started
+- Full ES translation (i18n wired, but most strings hardcoded English)
+- Push notifications (in-app only today)
+- Phone-number auth (email only)
+- Map / geolocation / radius search
+- Automated test suite (`npm test` is a placeholder)
 
 ---
 

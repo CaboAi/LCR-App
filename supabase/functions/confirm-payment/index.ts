@@ -110,30 +110,29 @@ serve(async (req) => {
         })
     }
 
-    // 7. Fetch renter name for notification
+    // 7. Fetch renter name for notification params
     const { data: renter } = await supabaseClient
       .from('profiles')
       .select('full_name')
       .eq('id', payment.payer_id)
       .single()
 
-    const renterName = renter?.full_name || 'Your renter'
-    const propertyAddress = lease.properties?.address || 'your property'
+    const renterName = renter?.full_name ?? null
+    const propertyName = lease.properties?.address ?? null
 
-    // 8. Create notifications
+    // 8. Create notifications as type + canonical params. NotificationCenter
+    //    renders the localized title/body at read time (in-app only).
     await supabaseClient.from('notifications').insert([
       {
         user_id: payment.payer_id,
-        type: 'lead_update',
-        title: 'Welcome Home!',
-        content: `Your deposit for ${propertyAddress} has been confirmed.`,
+        type: 'deposit_confirmed',
+        params: { propertyName },
         metadata: { lease_id: lease.id, payment_id: payment.id },
       },
       {
         user_id: payment.recipient_id,
-        type: 'lead_update',
-        title: 'Deposit Received!',
-        content: `${renterName} has paid the deposit for ${propertyAddress}.`,
+        type: 'deposit_received',
+        params: { propertyName, renterName },
         metadata: { lease_id: lease.id, payment_id: payment.id },
       },
     ])

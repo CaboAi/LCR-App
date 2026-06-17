@@ -31,6 +31,7 @@ export function useSavedProperties(userId: string | null): UseSavedPropertiesRet
     if (result.success && result.data) {
       setSavedProperties(result.data)
     } else {
+      console.error('useSavedProperties fetch failed:', result.error)
       setError(result.error ?? 'Failed to fetch saved properties')
     }
 
@@ -56,12 +57,14 @@ export function useSavedProperties(userId: string | null): UseSavedPropertiesRet
       const result = await savedPropertyService.unsaveProperty(userId, propertyId)
       if (!result.success) {
         await refetch()
+        console.error('useSavedProperties unsave failed:', result.error)
         setError(result.error ?? 'Failed to unsave property')
         return false
       }
     } else {
       const result = await savedPropertyService.saveProperty(userId, propertyId)
       if (!result.success) {
+        console.error('useSavedProperties save failed:', result.error)
         setError(result.error ?? 'Failed to save property')
         return false
       }

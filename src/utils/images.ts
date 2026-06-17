@@ -19,6 +19,8 @@ export interface UploadResult {
   success: boolean
   publicUrl?: string
   error?: string
+  /** True when the user dismissed the image picker. A control-flow signal, not a displayable error. */
+  cancelled?: boolean
 }
 
 /**
@@ -153,7 +155,7 @@ export async function pickAndUploadImage(
 ): Promise<UploadResult> {
   const picked = await pickImage()
   if (!picked) {
-    return { success: false, error: 'No image selected' }
+    return { success: false, cancelled: true }
   }
 
   const processed = await processImageForUpload(picked.uri)

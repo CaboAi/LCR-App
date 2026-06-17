@@ -54,20 +54,8 @@ serve(async (req) => {
 
     console.log(`Preparing lease for ${renterName} at ${property.address}`)
 
-    // 3. Integrate with DocuSign (Placeholder)
-    // In a real implementation, you would use the DocuSign API here:
-    // - Authenticate with DocuSign
-    // - Create an envelope
-    // - Add documents and recipients
-    // - Send the envelope
-    
-    // Simulating DocuSign API call
-    const mockEnvelopeId = `docusign-${crypto.randomUUID()}`
-    
-    // Simulate some delay
-    await new Promise(resolve => setTimeout(resolve, 1000))
-
-    // 4. Update or create the 'leases' table entry
+    // 3. Create the 'leases' table entry. Signing is sign-on-glass with a
+    // client-generated PDF, so no external e-signature provider is involved.
     const { data: lease, error: leaseError } = await supabaseClient
       .from('leases')
       .upsert({
@@ -76,9 +64,8 @@ serve(async (req) => {
         monthly_rent: monthlyRent,
         deposit_amount: depositAmount,
         status: 'sent_for_signature',
-        envelope_id: mockEnvelopeId,
-        start_date: new Date().toISOString().split('T')[0], // Mock start date
-        end_date: new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split('T')[0] // Mock 1 year lease
+        start_date: new Date().toISOString().split('T')[0], // Default start date: today
+        end_date: new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split('T')[0] // Default 1 year lease
       })
       .select()
       .single()
@@ -90,8 +77,7 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({
         message: 'Lease sent for signature successfully',
-        lease,
-        envelope_id: mockEnvelopeId
+        lease
       }),
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

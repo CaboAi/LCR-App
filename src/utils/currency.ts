@@ -1,26 +1,22 @@
+import { formatCurrency, formatCurrencyCompact, type CurrencyCode } from './format'
+
 /**
- * Formats a number as currency
+ * Formats a number as currency.
+ *
+ * Thin wrapper around {@link formatCurrency} kept for the existing call sites.
+ * The number STYLE follows the active UI language; the currency follows the
+ * data. Prefer importing `formatCurrency` from `utils/format` in new code.
+ *
  * @param amount - The amount to format
  * @param currency - Currency code ('MXN' or 'USD')
- * @returns Formatted currency string
  */
-export function formatPrice(amount: number, currency: 'MXN' | 'USD' = 'MXN'): string {
-  return new Intl.NumberFormat(currency === 'MXN' ? 'es-MX' : 'en-US', {
-    style: 'currency',
-    currency,
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount);
+export function formatPrice(amount: number, currency: CurrencyCode = 'MXN'): string {
+  return formatCurrency(amount, currency)
 }
 
 /**
- * Formats a number as compact currency (e.g., $1.2M)
+ * Formats a number as compact currency (e.g., $1.2M).
  */
-export function formatPriceCompact(amount: number, currency: 'MXN' | 'USD' = 'MXN'): string {
-  return new Intl.NumberFormat(currency === 'MXN' ? 'es-MX' : 'en-US', {
-    style: 'currency',
-    currency,
-    notation: 'compact',
-    maximumFractionDigits: 1,
-  }).format(amount);
+export function formatPriceCompact(amount: number, currency: CurrencyCode = 'MXN'): string {
+  return formatCurrencyCompact(amount, currency)
 }

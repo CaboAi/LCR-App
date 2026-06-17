@@ -39,10 +39,10 @@ export async function updateProfile(
 
 export async function uploadAvatar(
   userId: string
-): Promise<{ success: boolean; publicUrl?: string; error?: string }> {
+): Promise<{ success: boolean; publicUrl?: string; error?: string; cancelled?: boolean }> {
   const picked = await pickAvatarImage()
   if (!picked) {
-    return { success: false, error: 'No image selected' }
+    return { success: false, cancelled: true }
   }
 
   const processed = await processImageForUpload(picked.uri)

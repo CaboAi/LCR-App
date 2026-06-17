@@ -12,12 +12,16 @@ import {
   Platform,
   ScrollView,
 } from 'react-native'
+import Animated from 'react-native-reanimated'
 import { useRouter } from 'expo-router'
+import { useTranslation } from 'react-i18next'
 import { Heart, BedDouble, ShowerHead, MapPin } from 'lucide-react-native'
 import { useSession } from '../../src/providers/SessionProvider'
 import { useSavedProperties } from '../../src/hooks/useSavedProperties'
-import { COLORS, FONTS, SPACING } from '../../src/theme/theme'
+import { getPropertyTypeLabel } from '../../src/constants/propertyOptions'
+import { COLORS, SPACING, TYPE, RADII, NUMERIC } from '../../src/theme/theme'
 import { formatPrice } from '../../src/utils/currency'
+import { Card, Badge, EmptyState, staggeredEntering } from '../../src/ui'
 import type { SavedPropertyWithDetails } from '../../src/services/savedPropertyService'
 
 const { width: WINDOW_WIDTH } = Dimensions.get('window')
@@ -26,18 +30,6 @@ const IS_WEB = Platform.OS === 'web'
 const CARD_WIDTH = IS_WEB
   ? Math.min(WINDOW_WIDTH - 32, MAX_CONTENT_WIDTH)
   : WINDOW_WIDTH - 32
-
-function EmptyState() {
-  return (
-    <View style={styles.emptyContainer}>
-      <Heart size={64} color={COLORS.muted} strokeWidth={1.5} />
-      <Text style={styles.emptyTitle}>No saved properties yet</Text>
-      <Text style={styles.emptySubtitle}>
-        Browse listings to save your favorites
-      </Text>
-    </View>
-  )
-}
 
 function SavedPropertyCard({
   item,
@@ -48,6 +40,7 @@ function SavedPropertyCard({
   onPress: () => void
   onUnsave: () => void
 }) {
+  const { t } = useTranslation()
   const property = item.property
   const photos =
     property.photos && property.photos.length > 0
@@ -55,11 +48,7 @@ function SavedPropertyCard({
       : [`https://picsum.photos/seed/${property.id}-1/800/600`]
 
   return (
-    <TouchableOpacity
-      style={styles.card}
-      onPress={onPress}
-      activeOpacity={0.85}
-    >
+    <Card padded={false} onPress={onPress} style={styles.card}>
       <View style={styles.photoContainer}>
         <ScrollView
           horizontal
@@ -105,15 +94,13 @@ function SavedPropertyCard({
         <View style={styles.priceRow}>
           <Text style={styles.price}>
             {formatPrice(property.monthly_rent_mxn)}
-            <Text style={styles.priceLabel}>/mo</Text>
+            <Text style={styles.priceLabel}>/{t('listing.perMonthAbbrev')}</Text>
           </Text>
-          <View style={styles.typeBadge}>
-            <Text style={styles.typeBadgeText}>{property.property_type}</Text>
-          </View>
+          <Badge label={getPropertyTypeLabel(property.property_type, t)} tone="neutral" />
         </View>
 
         <View style={styles.addressRow}>
-          <MapPin size={14} color={COLORS.muted} strokeWidth={2} />
+          <MapPin size={14} color={COLORS.inkMuted} strokeWidth={2} />
           <Text style={styles.address} numberOfLines={1}>
             {property.address}, {property.city}
           </Text>
@@ -121,21 +108,22 @@ function SavedPropertyCard({
 
         <View style={styles.detailsRow}>
           <View style={styles.detailItem}>
-            <BedDouble size={16} color={COLORS.muted} strokeWidth={2} />
-            <Text style={styles.detailText}>{property.bedrooms} bed</Text>
+            <BedDouble size={16} color={COLORS.inkMuted} strokeWidth={2} />
+            <Text style={styles.detailText}>{t('listing.bedCount', { count: property.bedrooms })}</Text>
           </View>
           <View style={styles.detailItem}>
-            <ShowerHead size={16} color={COLORS.muted} strokeWidth={2} />
-            <Text style={styles.detailText}>{property.bathrooms} bath</Text>
+            <ShowerHead size={16} color={COLORS.inkMuted} strokeWidth={2} />
+            <Text style={styles.detailText}>{t('listing.bathCount', { count: property.bathrooms })}</Text>
           </View>
         </View>
       </View>
-    </TouchableOpacity>
+    </Card>
   )
 }
 
 export default function SavedScreen() {
   const router = useRouter()
+  const { t } = useTranslation()
   const { session, role, isDemo } = useSession()
   const userId = session?.user.id ?? null
   const { savedProperties, isLoading, error, refetch, toggleSave } =
@@ -162,12 +150,14 @@ export default function SavedScreen() {
   )
 
   const renderItem = useCallback(
-    ({ item }: { item: SavedPropertyWithDetails }) => (
-      <SavedPropertyCard
-        item={item}
-        onPress={() => handleCardPress(item.property_id)}
-        onUnsave={() => handleUnsave(item.property_id)}
-      />
+    ({ item, index }: { item: SavedPropertyWithDetails; index: number }) => (
+      <Animated.View entering={staggeredEntering(index)}>
+        <SavedPropertyCard
+          item={item}
+          onPress={() => handleCardPress(item.property_id)}
+          onUnsave={() => handleUnsave(item.property_id)}
+        />
+      </Animated.View>
     ),
     [handleCardPress, handleUnsave]
   )
@@ -185,19 +175,19 @@ export default function SavedScreen() {
   if (isDemo) {
     return (
       <View style={styles.centered}>
-        <Heart size={64} color={COLORS.muted} strokeWidth={1.5} />
-        <Text style={styles.emptyTitle}>Saved Properties</Text>
-        <Text style={styles.emptySubtitle}>
-          Sign in to save and view your favorite listings
-        </Text>
+        <EmptyState
+          icon={<Heart size={64} color={COLORS.inkMuted} strokeWidth={1.5} />}
+          title={t('listing.saved.demoTitle')}
+          description={t('listing.saved.demoSubtitle')}
+        />
       </View>
     )
   }
 
   return (
     <View style={styles.container}>
-      <Text style={styles.screenTitle}>Saved Listings</Text>
-      {error && <Text style={styles.errorText}>{error}</Text>}
+      <Text style={styles.screenTitle}>{t('listing.saved.screenTitle')}</Text>
+      {error && <Text style={styles.errorText}>{t('errors.savedLoadFailed')}</Text>}
       <FlatList
         data={savedProperties}
         keyExtractor={(item) => item.id}
@@ -206,7 +196,13 @@ export default function SavedScreen() {
           styles.listContent,
           savedProperties.length === 0 && styles.listEmpty,
         ]}
-        ListEmptyComponent={EmptyState}
+        ListEmptyComponent={
+          <EmptyState
+            icon={<Heart size={64} color={COLORS.inkMuted} strokeWidth={1.5} />}
+            title={t('listing.saved.emptyTitle')}
+            description={t('listing.saved.emptySubtitle')}
+          />
+        }
         refreshControl={
           <RefreshControl
             refreshing={isLoading}
@@ -224,12 +220,11 @@ export default function SavedScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.page,
   },
   screenTitle: {
-    fontSize: 24,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
+    ...TYPE.h1,
+    color: COLORS.inkStrong,
     paddingHorizontal: SPACING.md,
     paddingTop: SPACING.xl,
     paddingBottom: SPACING.sm,
@@ -238,48 +233,26 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.page,
     padding: SPACING.xl,
   },
   listContent: {
     paddingHorizontal: SPACING.md,
     paddingBottom: SPACING.xl,
+    gap: SPACING.md,
   },
   listEmpty: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  emptyContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: SPACING.xl * 2,
-  },
-  emptyTitle: {
-    fontSize: 20,
-    fontFamily: FONTS.semiBold,
-    color: COLORS.text,
-    marginTop: SPACING.lg,
-    marginBottom: SPACING.sm,
-  },
-  emptySubtitle: {
-    fontSize: 14,
-    fontFamily: FONTS.regular,
-    color: COLORS.muted,
-    textAlign: 'center',
-    maxWidth: 260,
-  },
   errorText: {
-    fontSize: 14,
-    fontFamily: FONTS.regular,
-    color: COLORS.primary,
+    ...TYPE.bodyMedium,
+    color: COLORS.error,
     paddingHorizontal: SPACING.md,
     paddingBottom: SPACING.sm,
   },
   card: {
-    backgroundColor: COLORS.cardBackground,
-    borderRadius: 16,
-    marginBottom: SPACING.md,
     overflow: 'hidden',
     ...(IS_WEB
       ? { maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center' as const, width: '100%' as any }
@@ -333,26 +306,13 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.xs,
   },
   price: {
-    fontSize: 20,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
+    ...TYPE.h2,
+    color: COLORS.inkStrong,
+    ...NUMERIC,
   },
   priceLabel: {
-    fontSize: 14,
-    fontFamily: FONTS.regular,
-    color: COLORS.muted,
-  },
-  typeBadge: {
-    backgroundColor: COLORS.background,
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  typeBadgeText: {
-    fontSize: 12,
-    fontFamily: FONTS.medium,
-    color: COLORS.text,
-    textTransform: 'capitalize',
+    ...TYPE.body,
+    color: COLORS.inkMuted,
   },
   addressRow: {
     flexDirection: 'row',
@@ -361,9 +321,8 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
   },
   address: {
-    fontSize: 14,
-    fontFamily: FONTS.regular,
-    color: COLORS.muted,
+    ...TYPE.bodyMedium,
+    color: COLORS.inkMuted,
     flex: 1,
   },
   detailsRow: {
@@ -376,8 +335,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   detailText: {
-    fontSize: 13,
-    fontFamily: FONTS.regular,
-    color: COLORS.muted,
+    ...TYPE.caption,
+    color: COLORS.inkMuted,
   },
 })

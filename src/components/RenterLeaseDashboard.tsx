@@ -4,22 +4,24 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  TouchableOpacity,
-  ActivityIndicator,
   Alert,
   RefreshControl,
   Platform,
   Linking,
 } from 'react-native'
 import { useRouter } from 'expo-router'
+import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import { Session } from '@supabase/supabase-js'
-import { fetchDepositPayment } from '../services/paymentService'
+import { fetchDepositPayment, isDepositPaidMock } from '../services/paymentService'
+import { PAYMENTS_MOCK } from '../constants/config'
 import ReviewSystem from './ReviewSystem'
 import ChatThread from './ChatThread'
-import { COLORS, SPACING, FONTS } from '../theme/theme'
+import { COLORS, SPACING, TYPE, RADII, NUMERIC } from '../theme/theme'
 import { formatPrice } from '../utils/currency'
+import { formatDate } from '../utils/format'
 import { MapPin, PenLine, Check, FileText, FilePen, MessageCircle, Star, Building } from 'lucide-react-native'
+import { Card, Button, Badge, StatusBadge, EmptyState, Skeleton } from '../ui'
 
 interface RenterLeaseDashboardProps {
   session: Session
@@ -29,11 +31,12 @@ interface RenterLeaseDashboardProps {
 function getNextRentDue(startDate: string): string {
   const start = new Date(startDate)
   const next = new Date(start.getFullYear(), start.getMonth() + 1, start.getDate())
-  return next.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+  return formatDate(next, { month: 'long', day: 'numeric', year: 'numeric' })
 }
 
 export default function RenterLeaseDashboard({ session, isDemo }: RenterLeaseDashboardProps) {
   const router = useRouter()
+  const { t } = useTranslation()
   const [leases, setLeases] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -82,8 +85,16 @@ export default function RenterLeaseDashboard({ session, isDemo }: RenterLeaseDas
       }
       setLeases(result)
 
-      // Check deposit payment status for each lease
-      if (!isDemo) {
+      // Check deposit payment status for each lease.
+      if (isDemo || PAYMENTS_MOCK) {
+        // Demo/mock: read the in-memory mock-paid store (set by the no-op pay
+        // flow). No real Supabase payments lookup.
+        const paidMap: Record<string, boolean> = {}
+        for (const l of result) {
+          paidMap[l.id] = isDepositPaidMock(l.id)
+        }
+        setDepositPaidMap(paidMap)
+      } else {
         const paidMap: Record<string, boolean> = {}
         for (const l of result) {
           const payment = await fetchDepositPayment(l.id)
@@ -93,7 +104,7 @@ export default function RenterLeaseDashboard({ session, isDemo }: RenterLeaseDas
       }
     } catch (error) {
       console.error('Error fetching renter leases:', error)
-      if (!isDemo) Alert.alert('Error', 'Failed to load your leases.')
+      if (!isDemo) Alert.alert(t('common.alerts.error'), t('lease.loadFailedRenter'))
     } finally {
       setLoading(false)
       setRefreshing(false)
@@ -127,7 +138,7 @@ export default function RenterLeaseDashboard({ session, isDemo }: RenterLeaseDas
     } else if (lease.status === 'sent_for_signature' || lease.status === 'pending') {
       router.push(`/sign/${lease.id}`)
     } else {
-      Alert.alert('Document Unavailable', 'The lease document is being prepared and will be available soon.')
+      Alert.alert(t('lease.docUnavailableTitle'), t('lease.docUnavailableMessage'))
     }
   }
 
@@ -143,11 +154,11 @@ export default function RenterLeaseDashboard({ session, isDemo }: RenterLeaseDas
       if (lead) {
         setActiveChatLeadId(lead.id)
       } else {
-        Alert.alert('No Chat Available', 'No active conversation found for this lease.')
+        Alert.alert(t('lease.noChatTitle'), t('lease.noChatMessage'))
       }
     } catch (err) {
       console.error('Error finding lead:', err)
-      Alert.alert('Error', 'Unable to open chat. Please try again.')
+      Alert.alert(t('common.alerts.error'), t('lease.chatOpenFailed'))
     }
   }
 
@@ -157,137 +168,115 @@ export default function RenterLeaseDashboard({ session, isDemo }: RenterLeaseDas
     const needsSignature = lease.status === 'sent_for_signature' || lease.status === 'pending'
     const hasSigned = !!lease.document_url
     const property = lease.properties
-    const propertyTitle = property?.description?.slice(0, 50) || property?.address || 'Property'
+    const propertyTitle = property?.description?.slice(0, 50) || property?.address || t('lease.propertyFallback')
     const hasDepositPaid = depositPaidMap[lease.id] || false
-    const depositStatus = hasDepositPaid ? 'Paid' : 'Pending'
-    const nextRentDue = lease.start_date ? getNextRentDue(lease.start_date) : 'N/A'
-
-    const statusBadgeStyle = [
-      styles.statusBadge,
-      { backgroundColor: COLORS.cardBackground },
-    ]
-    const statusTextStyle = [
-      styles.statusText,
-      isActive && { color: COLORS.primary },
-      isCompleted && { color: COLORS.secondary },
-      !isActive && !isCompleted && { color: COLORS.accent },
-    ]
+    const nextRentDue = lease.start_date ? getNextRentDue(lease.start_date) : t('common.notAvailable')
 
     return (
       <View key={lease.id} style={{ marginBottom: SPACING.xl }}>
         {/* Header Section */}
         <View style={styles.header}>
           <Text style={styles.sectionTitle}>
-            {leases.length === 1 ? 'My Lease' : property?.address || 'Lease'}
+            {leases.length === 1 ? t('lease.singleLeaseTitle') : property?.address || t('lease.leaseFallbackTitle')}
           </Text>
-          <View style={statusBadgeStyle}>
-            <Text style={statusTextStyle}>{lease.status.toUpperCase()}</Text>
-          </View>
+          <StatusBadge domain="lease" value={lease.status} />
         </View>
 
         {/* Property Overview Card */}
-        <TouchableOpacity
-          style={styles.card}
+        <Card
           onPress={() => needsSignature
             ? handleSignLease(lease.id)
             : handleViewLease(lease)
           }
-          activeOpacity={0.8}
+          padded
+          style={styles.cardSpacing}
         >
           <Text style={styles.propertyTitle}>{propertyTitle}</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
-            <MapPin size={14} color={COLORS.muted} strokeWidth={2} />
-            <Text style={[styles.address, { marginTop: 0 }]}>{property?.address || '—'}, {property?.city || ''}</Text>
+          <View style={styles.addressRow}>
+            <MapPin size={14} color={COLORS.inkMuted} strokeWidth={2} />
+            <Text style={styles.address}>{property?.address || '—'}, {property?.city || ''}</Text>
           </View>
           <View style={styles.divider} />
           <View style={styles.row}>
             <View>
-              <Text style={styles.label}>Start Date</Text>
+              <Text style={styles.label}>{t('lease.startDateLabel')}</Text>
               <Text style={styles.value}>
-                {lease.start_date ? new Date(lease.start_date).toLocaleDateString() : 'N/A'}
+                {lease.start_date ? formatDate(lease.start_date) : t('common.notAvailable')}
               </Text>
             </View>
             <View style={{ alignItems: 'flex-end' }}>
-              <Text style={styles.label}>Monthly Rent</Text>
+              <Text style={styles.label}>{t('lease.monthlyRentLabel')}</Text>
               <Text style={styles.value}>
                 {formatPrice(lease.monthly_rent || 0)}
               </Text>
             </View>
           </View>
-        </TouchableOpacity>
+        </Card>
 
         {/* Sign Lease CTA */}
         {needsSignature && (
-          <TouchableOpacity
-            style={styles.signLeaseButton}
+          <Button
+            label={t('lease.signLeaseButton')}
+            icon={<PenLine size={20} color={COLORS.white} strokeWidth={2} />}
             onPress={() => handleSignLease(lease.id)}
-            activeOpacity={0.8}
-          >
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <PenLine size={20} color={COLORS.white} strokeWidth={2} />
-              <Text style={styles.signLeaseText}>Sign Lease</Text>
-            </View>
-          </TouchableOpacity>
+            style={styles.ctaSpacing}
+          />
         )}
 
         {/* Financials Section */}
-        <Text style={styles.sectionTitle}>Financials</Text>
-        <View style={styles.card}>
+        <Text style={styles.sectionTitle}>{t('lease.financialsTitle')}</Text>
+        <Card padded style={styles.cardSpacing}>
           <View style={styles.row}>
-            <Text style={styles.infoLabel}>Security Deposit</Text>
-            <Text style={[styles.infoValue, { color: depositStatus === 'Paid' ? COLORS.primary : COLORS.muted }]}>
-              {depositStatus}
+            <Text style={styles.infoLabel}>{t('lease.securityDepositLabel')}</Text>
+            <Text style={[styles.infoValue, { color: hasDepositPaid ? COLORS.success : COLORS.inkMuted }]}>
+              {t(hasDepositPaid ? 'lease.depositStatusPaid' : 'lease.depositStatusPending')}
             </Text>
           </View>
           <View style={[styles.row, { marginTop: SPACING.md }]}>
-            <Text style={styles.infoLabel}>Next Rent Due</Text>
+            <Text style={styles.infoLabel}>{t('lease.nextRentDueLabel')}</Text>
             <Text style={styles.infoValue}>{nextRentDue}</Text>
           </View>
 
           {isActive && !hasDepositPaid && (
-            <TouchableOpacity style={styles.payButton} onPress={() => handlePayDeposit(lease.id)}>
-              <Text style={styles.payButtonText}>Pay Deposit — {formatPrice(lease.deposit_amount || 0)}</Text>
-            </TouchableOpacity>
+            <Button
+              label={t('lease.payDepositButton', { amount: formatPrice(lease.deposit_amount || 0) })}
+              onPress={() => handlePayDeposit(lease.id)}
+              style={styles.ctaSpacing}
+            />
           )}
           {isActive && hasDepositPaid && (
-            <View style={styles.depositPaidBadge}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Text style={styles.depositPaidText}>Deposit Paid</Text>
-                <Check size={16} color={COLORS.primary} strokeWidth={2} />
-              </View>
-            </View>
+            <Badge
+              tone="success"
+              label={t('lease.depositPaidBadge')}
+              icon={<Check size={14} color={COLORS.success} strokeWidth={2} />}
+              style={styles.ctaSpacing}
+            />
           )}
-        </View>
+        </Card>
 
         {/* Management Section */}
-        <Text style={styles.sectionTitle}>Management</Text>
+        <Text style={styles.sectionTitle}>{t('lease.managementTitle')}</Text>
         <View style={styles.actionRow}>
-          <TouchableOpacity
-            style={styles.smallCard}
-            onPress={() => handleViewLease(lease)}
-          >
+          <Card onPress={() => handleViewLease(lease)} padded style={styles.smallCard}>
             {hasSigned
-              ? <FileText size={24} color={COLORS.primary} strokeWidth={2} style={{ marginBottom: 8 }} />
-              : <FilePen size={24} color={COLORS.primary} strokeWidth={2} style={{ marginBottom: 8 }} />
+              ? <FileText size={24} color={COLORS.primary} strokeWidth={2} style={styles.smallCardIcon} />
+              : <FilePen size={24} color={COLORS.primary} strokeWidth={2} style={styles.smallCardIcon} />
             }
-            <Text style={styles.actionText}>{hasSigned ? 'View Signed Lease' : 'View Lease'}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.smallCard} onPress={() => handleContactLandlord(lease)}>
-            <MessageCircle size={24} color={COLORS.primary} strokeWidth={2} style={{ marginBottom: 8 }} />
-            <Text style={styles.actionText}>Contact Landlord</Text>
-          </TouchableOpacity>
+            <Text style={styles.actionText}>{hasSigned ? t('lease.viewSignedLease') : t('lease.viewLease')}</Text>
+          </Card>
+          <Card onPress={() => handleContactLandlord(lease)} padded style={styles.smallCard}>
+            <MessageCircle size={24} color={COLORS.primary} strokeWidth={2} style={styles.smallCardIcon} />
+            <Text style={styles.actionText}>{t('lease.contactLandlord')}</Text>
+          </Card>
         </View>
 
         {isCompleted && (
-          <TouchableOpacity
-            style={[styles.rateButton, { marginTop: SPACING.lg }]}
+          <Button
+            label={t('lease.rateStayButton')}
+            icon={<Star size={16} color={COLORS.white} fill={COLORS.white} strokeWidth={2} />}
             onPress={() => setShowRatingModal({ propertyId: lease.property_id, leaseId: lease.id })}
-          >
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Star size={16} color={COLORS.white} fill={COLORS.white} strokeWidth={2} />
-              <Text style={styles.rateButtonText}>Rate Your Stay</Text>
-            </View>
-          </TouchableOpacity>
+            style={styles.ctaSpacing}
+          />
         )}
       </View>
     )
@@ -299,17 +288,20 @@ export default function RenterLeaseDashboard({ session, isDemo }: RenterLeaseDas
         contentContainerStyle={styles.scrollContent}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        <Text style={styles.title}>My Leases</Text>
-        <Text style={styles.subtitle}>Manage your current and previous rentals</Text>
+        <Text style={styles.title}>{t('lease.myLeasesTitle')}</Text>
+        <Text style={styles.subtitle}>{t('lease.mySubtitle')}</Text>
 
         {loading && !refreshing ? (
-          <ActivityIndicator size="large" color={COLORS.primary} style={{ marginTop: 40 }} />
-        ) : leases.length === 0 ? (
-          <View style={styles.emptyContainer}>
-            <Building size={64} color={COLORS.muted} strokeWidth={2} style={{ marginBottom: SPACING.md, opacity: 0.3 }} />
-            <Text style={styles.emptyTitle}>No leases found</Text>
-            <Text style={styles.emptyText}>Any properties you rent will appear here once the lease is active.</Text>
+          <View style={styles.skeletonWrap}>
+            <Skeleton height={120} radius={RADII.lg} />
+            <Skeleton height={120} radius={RADII.lg} />
           </View>
+        ) : leases.length === 0 ? (
+          <EmptyState
+            icon={<Building size={64} color={COLORS.inkMuted} strokeWidth={2} />}
+            title={t('lease.emptyTitleRenter')}
+            description={t('lease.emptySubtitleRenter')}
+          />
         ) : (
           leases.map(renderLeaseCard)
         )}
@@ -347,70 +339,57 @@ export default function RenterLeaseDashboard({ session, isDemo }: RenterLeaseDas
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.page,
   },
   scrollContent: {
     padding: SPACING.lg,
     paddingBottom: 40,
   },
   title: {
-    fontFamily: FONTS.bold,
-    fontSize: 28,
-    color: COLORS.text,
+    ...TYPE.display,
+    color: COLORS.inkStrong,
     marginBottom: 4,
   },
   subtitle: {
-    fontSize: 16,
-    color: COLORS.muted,
+    ...TYPE.bodyLg,
+    color: COLORS.inkMuted,
     marginBottom: SPACING.lg,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: SPACING.md,
     marginBottom: SPACING.md,
   },
   sectionTitle: {
-    fontFamily: FONTS.bold,
-    fontSize: 20,
-    color: COLORS.text,
+    ...TYPE.h2,
+    color: COLORS.inkStrong,
     flex: 1,
-    marginRight: 10,
   },
-  statusBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 20,
-  },
-  statusText: {
-    fontFamily: FONTS.semiBold,
-    fontSize: 12,
-  },
-  card: {
-    backgroundColor: COLORS.white,
-    borderRadius: 20,
-    padding: SPACING.lg,
+  cardSpacing: {
     marginBottom: SPACING.lg,
-    elevation: 2,
-    shadowColor: COLORS.text,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
+  },
+  ctaSpacing: {
+    marginTop: SPACING.lg,
   },
   propertyTitle: {
-    fontFamily: FONTS.bold,
-    fontSize: 18,
-    color: COLORS.text,
+    ...TYPE.h3,
+    color: COLORS.inkStrong,
+  },
+  addressRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 4,
   },
   address: {
-    fontFamily: FONTS.regular,
-    fontSize: 14,
-    color: COLORS.muted,
-    marginTop: 4,
+    ...TYPE.bodyMedium,
+    color: COLORS.inkMuted,
   },
   divider: {
     height: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.border,
     marginVertical: SPACING.md,
   },
   row: {
@@ -419,69 +398,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   label: {
-    fontFamily: FONTS.medium,
-    fontSize: 12,
-    color: COLORS.muted,
+    ...TYPE.caption,
+    color: COLORS.inkMuted,
   },
   value: {
-    fontFamily: FONTS.bold,
-    fontSize: 15,
-    color: COLORS.text,
+    ...TYPE.bodyMedium,
+    color: COLORS.inkStrong,
     marginTop: 2,
+    ...NUMERIC,
   },
   infoLabel: {
-    fontFamily: FONTS.regular,
-    fontSize: 15,
-    color: COLORS.text,
+    ...TYPE.body,
+    color: COLORS.ink,
   },
   infoValue: {
-    fontFamily: FONTS.bold,
-    fontSize: 15,
-    color: COLORS.text,
-  },
-  signLeaseButton: {
-    backgroundColor: COLORS.primary,
-    height: 56,
-    borderRadius: 16,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: SPACING.lg,
-    shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 4,
-  },
-  signLeaseText: {
-    fontFamily: FONTS.bold,
-    fontSize: 18,
-    color: COLORS.white,
-  },
-  payButton: {
-    backgroundColor: COLORS.primary,
-    height: 50,
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: SPACING.lg,
-  },
-  payButtonText: {
-    fontFamily: FONTS.bold,
-    color: COLORS.white,
-    fontSize: 16,
-  },
-  depositPaidBadge: {
-    backgroundColor: COLORS.cardBackground,
-    height: 50,
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: SPACING.lg,
-  },
-  depositPaidText: {
-    fontFamily: FONTS.bold,
-    color: COLORS.primary,
-    fontSize: 16,
+    ...TYPE.bodyMedium,
+    color: COLORS.inkStrong,
+    ...NUMERIC,
   },
   actionRow: {
     flexDirection: 'row',
@@ -490,63 +423,25 @@ const styles = StyleSheet.create({
   },
   smallCard: {
     flex: 1,
-    backgroundColor: COLORS.white,
-    padding: SPACING.md,
-    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    elevation: 2,
-    shadowColor: COLORS.text,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
   },
-  actionIcon: {
-    fontSize: 24,
+  smallCardIcon: {
     marginBottom: 8,
   },
   actionText: {
-    fontFamily: FONTS.semiBold,
-    fontSize: 12,
-    color: COLORS.text,
+    ...TYPE.bodyMedium,
+    color: COLORS.ink,
     textAlign: 'center',
   },
-  rateButton: {
-    backgroundColor: COLORS.primary,
-    paddingVertical: 12,
-    borderRadius: 12,
-    alignItems: 'center',
-    shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-  },
-  rateButtonText: {
-    color: COLORS.white,
-    fontSize: 15,
-    fontFamily: FONTS.bold,
+  skeletonWrap: {
+    gap: SPACING.lg,
+    marginTop: 40,
   },
   emptyContainer: {
     alignItems: 'center',
     marginTop: 60,
     paddingHorizontal: SPACING.lg,
-  },
-  emptyIcon: {
-    fontSize: 64,
-    marginBottom: SPACING.md,
-    opacity: 0.3,
-  },
-  emptyTitle: {
-    fontSize: 20,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
-    marginBottom: SPACING.sm,
-  },
-  emptyText: {
-    fontSize: 15,
-    color: COLORS.muted,
-    textAlign: 'center',
-    lineHeight: 22,
   },
   modalOverlay: {
     position: 'absolute',
@@ -569,8 +464,8 @@ const styles = StyleSheet.create({
     maxWidth: 500,
     height: '80%',
     alignSelf: 'center',
-    backgroundColor: COLORS.white,
-    borderRadius: 16,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADII.lg,
     overflow: 'hidden',
   },
 })

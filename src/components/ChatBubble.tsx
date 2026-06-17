@@ -1,6 +1,6 @@
 import React from 'react'
 import { View, Text, StyleSheet } from 'react-native'
-import { COLORS, SPACING, FONTS } from '../theme/theme'
+import { COLORS, SPACING, TYPE, RADII, NUMERIC, ELEVATION } from '../theme/theme'
 
 type ChatBubbleProps = {
   message: string
@@ -34,33 +34,35 @@ const styles = StyleSheet.create({
   },
   bubble: {
     padding: SPACING.md,
-    borderRadius: 20,
+    borderRadius: RADII.xl,
+    ...ELEVATION.e1,
   },
+  // Sent: deep terracotta (primaryPressed) so white text clears AA (white on
+  // the lighter `primary` is only ~4.27:1).
   senderBubble: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.primaryPressed,
     borderBottomRightRadius: 4,
   },
+  // Received: warm neutral surface with strong ink text — high contrast.
   receiverBubble: {
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.surfaceAlt,
     borderBottomLeftRadius: 4,
   },
   messageText: {
-    fontFamily: FONTS.regular,
-    fontSize: 15,
-    lineHeight: 20,
+    ...TYPE.body,
   },
   senderText: {
     color: COLORS.white,
   },
   receiverText: {
-    color: COLORS.text,
+    color: COLORS.inkStrong,
   },
   timestamp: {
-    fontFamily: FONTS.regular,
-    fontSize: 10,
-    color: COLORS.muted,
+    ...TYPE.micro,
+    color: COLORS.inkMuted,
     marginTop: 4,
     marginHorizontal: SPACING.sm,
     textAlign: 'right',
+    ...NUMERIC,
   },
 })

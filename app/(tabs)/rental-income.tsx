@@ -9,10 +9,12 @@ import {
   RefreshControl,
 } from 'react-native'
 import { TrendingUp, Home, DollarSign } from 'lucide-react-native'
+import { useTranslation } from 'react-i18next'
 import { useSession } from '../../src/providers/SessionProvider'
 import { supabase } from '../../src/lib/supabase'
-import { COLORS, FONTS, SPACING } from '../../src/theme/theme'
+import { COLORS, SPACING, TYPE, RADII, NUMERIC } from '../../src/theme/theme'
 import { formatPrice } from '../../src/utils/currency'
+import { Card, EmptyState } from '../../src/ui'
 
 interface PropertyIncome {
   propertyId: string
@@ -39,6 +41,7 @@ const MOCK_SUMMARY: IncomeSummary = {
 }
 
 export default function RentalIncomeScreen() {
+  const { t } = useTranslation()
   const { session, role, isDemo } = useSession()
   const [summary, setSummary] = useState<IncomeSummary | null>(null)
   const [loading, setLoading] = useState(true)
@@ -121,7 +124,7 @@ export default function RentalIncomeScreen() {
             />
           }
         >
-          <Text style={styles.screenTitle}>Rental Income</Text>
+          <Text style={styles.screenTitle}>{t('payment.income.screenTitle')}</Text>
 
           {loading ? (
             <View style={styles.centered}>
@@ -135,28 +138,26 @@ export default function RentalIncomeScreen() {
                   <TrendingUp size={28} color={COLORS.white} strokeWidth={2} />
                 </View>
                 <View style={styles.totalInfo}>
-                  <Text style={styles.totalLabel}>Total Received</Text>
+                  <Text style={styles.totalLabel}>{t('payment.income.totalReceivedLabel')}</Text>
                   <Text style={styles.totalAmount}>
                     {formatPrice(summary?.totalReceived ?? 0)}
                   </Text>
-                  <Text style={styles.totalSub}>From completed payments</Text>
+                  <Text style={styles.totalSub}>{t('payment.income.totalSubLabel')}</Text>
                 </View>
               </View>
 
               {/* Per-property breakdown */}
-              <Text style={styles.sectionTitle}>By Property</Text>
+              <Text style={styles.sectionTitle}>{t('payment.income.byPropertyTitle')}</Text>
 
               {(summary?.byProperty.length ?? 0) === 0 ? (
-                <View style={styles.emptyContainer}>
-                  <DollarSign size={48} color={COLORS.muted} strokeWidth={1.5} />
-                  <Text style={styles.emptyTitle}>No payments received yet</Text>
-                  <Text style={styles.emptySubtitle}>
-                    Payments will appear here once renters complete their deposit
-                  </Text>
-                </View>
+                <EmptyState
+                  icon={<DollarSign size={48} color={COLORS.inkMuted} strokeWidth={1.5} />}
+                  title={t('payment.income.emptyTitle')}
+                  description={t('payment.income.emptySubtitle')}
+                />
               ) : (
                 summary!.byProperty.map((prop) => (
-                  <View key={prop.propertyId} style={styles.propertyCard}>
+                  <Card key={prop.propertyId} padded style={styles.propertyCard}>
                     <View style={styles.propertyIconWrap}>
                       <Home size={20} color={COLORS.primary} strokeWidth={2} />
                     </View>
@@ -166,13 +167,13 @@ export default function RentalIncomeScreen() {
                       </Text>
                       <Text style={styles.propertyCity}>{prop.city}</Text>
                       <Text style={styles.propertyPayments}>
-                        {prop.paymentCount} {prop.paymentCount === 1 ? 'payment' : 'payments'}
+                        {t('payment.income.paymentCount', { count: prop.paymentCount })}
                       </Text>
                     </View>
                     <Text style={styles.propertyAmount}>
                       {formatPrice(prop.totalReceived)}
                     </Text>
-                  </View>
+                  </Card>
                 ))
               )}
             </>
@@ -187,16 +188,16 @@ const styles = StyleSheet.create({
   mainWrapper: {
     flex: 1,
     alignItems: 'center',
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.page,
   },
   container: {
     flex: 1,
     width: '100%',
     maxWidth: MAX_CONTENT_WIDTH,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.surface,
     ...(IS_WEB
       ? {
-          shadowColor: '#000',
+          shadowColor: COLORS.inkStrong,
           shadowOffset: { width: 0, height: 4 },
           shadowOpacity: 0.08,
           shadowRadius: 12,
@@ -208,9 +209,8 @@ const styles = StyleSheet.create({
     paddingBottom: 60,
   },
   screenTitle: {
-    fontSize: 24,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
+    ...TYPE.h1,
+    color: COLORS.inkStrong,
     paddingTop: SPACING.md,
     paddingBottom: SPACING.lg,
   },
@@ -218,14 +218,16 @@ const styles = StyleSheet.create({
     paddingVertical: 80,
     alignItems: 'center',
   },
+  // Hero card uses primaryPressed (deeper terracotta) so full-opacity white text
+  // clears AA at every size (~6.1:1). Hierarchy via size/weight, not opacity.
   totalCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.primary,
-    borderRadius: 20,
+    backgroundColor: COLORS.primaryPressed,
+    borderRadius: RADII.xl,
     padding: SPACING.lg,
     marginBottom: SPACING.xl,
-    shadowColor: COLORS.primary,
+    shadowColor: COLORS.primaryPressed,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.3,
     shadowRadius: 12,
@@ -234,7 +236,7 @@ const styles = StyleSheet.create({
   totalIconWrap: {
     width: 52,
     height: 52,
-    borderRadius: 26,
+    borderRadius: RADII.full,
     backgroundColor: 'rgba(255,255,255,0.2)',
     justifyContent: 'center',
     alignItems: 'center',
@@ -244,93 +246,60 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   totalLabel: {
-    fontSize: 13,
-    fontFamily: FONTS.medium,
-    color: 'rgba(255,255,255,0.75)',
+    ...TYPE.bodyMedium,
+    color: COLORS.white,
     marginBottom: 2,
   },
   totalAmount: {
-    fontSize: 28,
-    fontFamily: FONTS.bold,
+    ...TYPE.display,
     color: COLORS.white,
+    ...NUMERIC,
   },
   totalSub: {
-    fontSize: 12,
-    fontFamily: FONTS.regular,
-    color: 'rgba(255,255,255,0.6)',
+    ...TYPE.caption,
+    color: COLORS.white,
     marginTop: 2,
   },
   sectionTitle: {
-    fontSize: 16,
-    fontFamily: FONTS.semiBold,
-    color: COLORS.text,
+    ...TYPE.h3,
+    color: COLORS.inkStrong,
     marginBottom: SPACING.md,
   },
   propertyCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.cardBackground,
-    borderRadius: 14,
-    padding: SPACING.md,
     marginBottom: SPACING.sm,
   },
   propertyIconWrap: {
     width: 40,
     height: 40,
-    borderRadius: 20,
-    backgroundColor: COLORS.white,
+    borderRadius: RADII.full,
+    backgroundColor: COLORS.surfaceAlt,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: SPACING.md,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 1,
   },
   propertyInfo: {
     flex: 1,
   },
   propertyAddress: {
-    fontSize: 14,
-    fontFamily: FONTS.semiBold,
-    color: COLORS.text,
+    ...TYPE.bodyMedium,
+    color: COLORS.inkStrong,
     marginBottom: 1,
   },
   propertyCity: {
-    fontSize: 12,
-    fontFamily: FONTS.regular,
-    color: COLORS.muted,
+    ...TYPE.caption,
+    color: COLORS.inkMuted,
     marginBottom: 2,
   },
   propertyPayments: {
-    fontSize: 11,
-    fontFamily: FONTS.medium,
-    color: COLORS.secondary,
+    ...TYPE.micro,
+    color: COLORS.inkMuted,
   },
   propertyAmount: {
-    fontSize: 16,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
+    ...TYPE.h3,
+    color: COLORS.inkStrong,
     marginLeft: SPACING.sm,
-  },
-  emptyContainer: {
-    alignItems: 'center',
-    paddingVertical: SPACING.xl * 2,
-    paddingHorizontal: SPACING.lg,
-  },
-  emptyTitle: {
-    fontSize: 18,
-    fontFamily: FONTS.semiBold,
-    color: COLORS.text,
-    marginTop: SPACING.lg,
-    marginBottom: SPACING.sm,
-  },
-  emptySubtitle: {
-    fontSize: 14,
-    fontFamily: FONTS.regular,
-    color: COLORS.muted,
-    textAlign: 'center',
-    maxWidth: 260,
+    ...NUMERIC,
   },
 })

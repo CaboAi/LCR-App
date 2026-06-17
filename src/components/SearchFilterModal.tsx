@@ -7,13 +7,15 @@ import {
   TouchableOpacity,
   ScrollView,
   Platform,
-  Pressable,
   TextInput,
 } from 'react-native'
 import Slider from '@react-native-community/slider'
-import { COLORS, SPACING, FONTS } from '../theme/theme'
+import { useTranslation } from 'react-i18next'
+import { COLORS, SPACING, TYPE, RADII, NUMERIC } from '../theme/theme'
 import { formatPrice } from '../utils/currency'
+import { formatDate as formatLocaleDate } from '../utils/format'
 import { X, Calendar } from 'lucide-react-native'
+import { Button, Chip } from '../ui'
 
 // Lazy-load DateTimePicker only on native — it doesn't work on web
 let DateTimePicker: any = null
@@ -48,6 +50,7 @@ export default function SearchFilterModal({
   onApply,
   initialFilters = DEFAULT_FILTERS,
 }: SearchFilterModalProps) {
+  const { t } = useTranslation()
   const [priceMin, setPriceMin] = useState(initialFilters.priceMin)
   const [priceMax, setPriceMax] = useState(initialFilters.priceMax)
   const [selectedBedrooms, setSelectedBedrooms] = useState<number | null>(
@@ -76,8 +79,8 @@ export default function SearchFilterModal({
   }
 
   const formatDate = (date: Date | null) => {
-    if (!date) return 'Select date'
-    return date.toLocaleDateString('es-MX', {
+    if (!date) return t('search.selectDate')
+    return formatLocaleDate(date, {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
@@ -97,16 +100,16 @@ export default function SearchFilterModal({
         <View style={styles.modalContent}>
           {/* Header */}
           <View style={styles.header}>
-            <Text style={styles.headerTitle}>Filter Properties</Text>
+            <Text style={styles.headerTitle}>{t('search.filterTitle')}</Text>
             <TouchableOpacity onPress={onClose} style={styles.closeButton} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-              <X size={20} color={COLORS.muted} strokeWidth={2} />
+              <X size={20} color={COLORS.inkMuted} strokeWidth={2} />
             </TouchableOpacity>
           </View>
 
           <ScrollView showsVerticalScrollIndicator={false} bounces={false}>
           {/* Price Range Section */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Price Range (MXN)</Text>
+            <Text style={styles.sectionTitle}>{t('search.priceRangeLabel')}</Text>
             <View style={styles.priceDisplay}>
               <Text style={styles.priceText}>{formatPrice(priceMin)}</Text>
               <Text style={styles.priceSeparator}>—</Text>
@@ -115,7 +118,7 @@ export default function SearchFilterModal({
 
             {/* Min Price Slider */}
             <View style={styles.sliderContainer}>
-              <Text style={styles.sliderLabel}>Minimum</Text>
+              <Text style={styles.sliderLabel}>{t('search.minimumLabel')}</Text>
               <Slider
                 style={styles.slider}
                 minimumValue={0}
@@ -123,8 +126,8 @@ export default function SearchFilterModal({
                 step={1000}
                 value={priceMin}
                 onValueChange={setPriceMin}
-                minimumTrackTintColor={COLORS.secondary}
-                maximumTrackTintColor={COLORS.secondary}
+                minimumTrackTintColor={COLORS.primary}
+                maximumTrackTintColor={COLORS.border}
                 thumbTintColor={COLORS.primary}
               />
               <Text style={styles.sliderValue}>{formatPrice(priceMin)}</Text>
@@ -132,7 +135,7 @@ export default function SearchFilterModal({
 
             {/* Max Price Slider */}
             <View style={styles.sliderContainer}>
-              <Text style={styles.sliderLabel}>Maximum</Text>
+              <Text style={styles.sliderLabel}>{t('search.maximumLabel')}</Text>
               <Slider
                 style={styles.slider}
                 minimumValue={priceMin}
@@ -140,8 +143,8 @@ export default function SearchFilterModal({
                 step={1000}
                 value={priceMax}
                 onValueChange={setPriceMax}
-                minimumTrackTintColor={COLORS.secondary}
-                maximumTrackTintColor={COLORS.secondary}
+                minimumTrackTintColor={COLORS.primary}
+                maximumTrackTintColor={COLORS.border}
                 thumbTintColor={COLORS.primary}
               />
               <Text style={styles.sliderValue}>{formatPrice(priceMax)}</Text>
@@ -150,62 +153,39 @@ export default function SearchFilterModal({
 
           {/* Bedrooms Section */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Bedrooms</Text>
+            <Text style={styles.sectionTitle}>{t('search.bedroomsLabel')}</Text>
             <View style={styles.bedroomButtons}>
               {bedroomOptions.map((num) => (
-                <TouchableOpacity
+                <Chip
                   key={num}
-                  style={[
-                    styles.bedroomButton,
-                    selectedBedrooms === num && styles.bedroomButtonActive,
-                  ]}
+                  label={String(num)}
+                  selected={selectedBedrooms === num}
                   onPress={() =>
                     setSelectedBedrooms(selectedBedrooms === num ? null : num)
                   }
-                >
-                  <Text
-                    style={[
-                      styles.bedroomButtonText,
-                      selectedBedrooms === num &&
-                        styles.bedroomButtonTextActive,
-                    ]}
-                  >
-                    {num}
-                  </Text>
-                </TouchableOpacity>
+                />
               ))}
-              <TouchableOpacity
-                style={[
-                  styles.bedroomButton,
-                  selectedBedrooms === 4 && styles.bedroomButtonActive,
-                ]}
+              <Chip
+                label={t('search.bedrooms3Plus')}
+                selected={selectedBedrooms === 4}
                 onPress={() =>
                   setSelectedBedrooms(selectedBedrooms === 4 ? null : 4)
                 }
-              >
-                <Text
-                  style={[
-                    styles.bedroomButtonText,
-                    selectedBedrooms === 4 && styles.bedroomButtonTextActive,
-                  ]}
-                >
-                  3+
-                </Text>
-              </TouchableOpacity>
+              />
             </View>
           </View>
 
           {/* Move-in Date Section */}
           <View style={styles.section}>
             <View style={styles.sectionHeaderRow}>
-              <Text style={styles.sectionTitle}>Move-in Date</Text>
+              <Text style={styles.sectionTitle}>{t('search.moveInDateLabel')}</Text>
               {moveInDate && (
                 <TouchableOpacity onPress={() => setMoveInDate(null)}>
-                  <Text style={styles.clearText}>Clear</Text>
+                  <Text style={styles.clearText}>{t('search.clearButton')}</Text>
                 </TouchableOpacity>
               )}
             </View>
-            
+
             <TouchableOpacity
               style={styles.datePickerButton}
               onPress={() => setShowDatePicker(true)}
@@ -213,15 +193,15 @@ export default function SearchFilterModal({
               <Text style={styles.datePickerButtonText}>
                 {formatDate(moveInDate)}
               </Text>
-              <Calendar size={18} color={COLORS.text} strokeWidth={2} />
+              <Calendar size={18} color={COLORS.inkStrong} strokeWidth={2} />
             </TouchableOpacity>
 
             {Platform.OS === 'web' ? (
               showDatePicker && (
                 <TextInput
                   style={styles.webDateInput}
-                  placeholder="YYYY-MM-DD"
-                  placeholderTextColor={COLORS.muted}
+                  placeholder={t('search.dateInputPlaceholder')}
+                  placeholderTextColor={COLORS.inkMuted}
                   defaultValue={moveInDate ? moveInDate.toISOString().split('T')[0] : ''}
                   onChangeText={(text) => {
                     const parsed = new Date(text)
@@ -255,7 +235,7 @@ export default function SearchFilterModal({
                     style={styles.doneButton}
                     onPress={() => setShowDatePicker(false)}
                   >
-                    <Text style={styles.doneButtonText}>Done</Text>
+                    <Text style={styles.doneButtonText}>{t('search.doneButton')}</Text>
                   </TouchableOpacity>
                 )}
               </>
@@ -266,18 +246,19 @@ export default function SearchFilterModal({
 
           {/* Action Buttons */}
           <View style={styles.actionButtons}>
-            <TouchableOpacity
-              style={styles.resetButton}
-              onPress={handleReset}
-            >
-              <Text style={styles.resetButtonText}>Reset</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.applyButton}
-              onPress={handleApply}
-            >
-              <Text style={styles.applyButtonText}>Apply Filters</Text>
-            </TouchableOpacity>
+            <View style={styles.resetSlot}>
+              <Button
+                variant="secondary"
+                label={t('search.resetButton')}
+                onPress={handleReset}
+              />
+            </View>
+            <View style={styles.applySlot}>
+              <Button
+                label={t('search.applyButton')}
+                onPress={handleApply}
+              />
+            </View>
           </View>
         </View>
       </View>
@@ -292,9 +273,9 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalContent: {
-    backgroundColor: COLORS.white,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    backgroundColor: COLORS.surface,
+    borderTopLeftRadius: RADII.xl,
+    borderTopRightRadius: RADII.xl,
     paddingTop: SPACING.lg,
     paddingBottom: Platform.OS === 'ios' ? 40 : SPACING.lg,
     paddingHorizontal: SPACING.lg,
@@ -307,30 +288,23 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.lg,
   },
   headerTitle: {
-    fontSize: 24,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
+    ...TYPE.h1,
+    color: COLORS.inkStrong,
   },
   closeButton: {
     width: 32,
     height: 32,
-    borderRadius: 16,
-    backgroundColor: COLORS.cardBackground,
+    borderRadius: RADII.full,
+    backgroundColor: COLORS.surfaceAlt,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  closeButtonText: {
-    fontSize: 20,
-    color: COLORS.muted,
-    fontFamily: FONTS.semiBold,
   },
   section: {
     marginBottom: 28,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontFamily: FONTS.semiBold,
-    color: COLORS.text,
+    ...TYPE.h3,
+    color: COLORS.inkStrong,
     marginBottom: SPACING.md,
   },
   priceDisplay: {
@@ -339,26 +313,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: SPACING.md,
     paddingVertical: 12,
-    backgroundColor: COLORS.cardBackground,
-    borderRadius: 12,
+    backgroundColor: COLORS.surfaceAlt,
+    borderRadius: RADII.md,
   },
   priceText: {
-    fontSize: 20,
-    fontFamily: FONTS.bold,
+    ...TYPE.h2,
     color: COLORS.primary,
+    ...NUMERIC,
   },
   priceSeparator: {
-    fontSize: 20,
-    color: COLORS.muted,
+    ...TYPE.h2,
+    color: COLORS.inkMuted,
     marginHorizontal: 12,
   },
   sliderContainer: {
     marginBottom: SPACING.md,
   },
   sliderLabel: {
-    fontSize: 14,
-    fontFamily: FONTS.medium,
-    color: COLORS.muted,
+    ...TYPE.bodyMedium,
+    color: COLORS.inkMuted,
     marginBottom: 4,
   },
   slider: {
@@ -366,57 +339,16 @@ const styles = StyleSheet.create({
     height: 40,
   },
   sliderValue: {
-    fontSize: 14,
-    fontFamily: FONTS.semiBold,
-    color: COLORS.text,
+    ...TYPE.bodyMedium,
+    color: COLORS.inkStrong,
     textAlign: 'right',
     marginTop: -4,
+    ...NUMERIC,
   },
   bedroomButtons: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-  bedroomButton: {
-    flex: 1,
-    paddingVertical: 16,
-    borderRadius: 12,
-    backgroundColor: COLORS.cardBackground,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: 'transparent',
-  },
-  bedroomButtonActive: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
-  },
-  bedroomButtonText: {
-    fontSize: 18,
-    fontFamily: FONTS.semiBold,
-    color: COLORS.text,
-  },
-  bedroomButtonTextActive: {
-    color: COLORS.white,
-  },
-  datePickerButton: {
-    paddingVertical: 16,
-    paddingHorizontal: 16,
-    backgroundColor: COLORS.cardBackground,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: COLORS.secondary,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  datePickerButtonText: {
-    fontSize: 16,
-    fontFamily: FONTS.medium,
-    color: COLORS.text,
-  },
-  calendarIcon: {
-    fontSize: 18,
+    flexWrap: 'wrap',
+    gap: SPACING.sm,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
@@ -425,9 +357,23 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   clearText: {
-    fontSize: 14,
-    color: COLORS.accent,
-    fontFamily: FONTS.semiBold,
+    ...TYPE.bodyMedium,
+    color: COLORS.primary,
+  },
+  datePickerButton: {
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+    backgroundColor: COLORS.surfaceAlt,
+    borderRadius: RADII.md,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  datePickerButtonText: {
+    ...TYPE.bodyLg,
+    color: COLORS.ink,
   },
   doneButton: {
     alignSelf: 'flex-end',
@@ -435,52 +381,25 @@ const styles = StyleSheet.create({
     marginTop: SPACING.sm,
   },
   doneButtonText: {
+    ...TYPE.bodyLg,
     color: COLORS.primary,
-    fontSize: 16,
-    fontFamily: FONTS.semiBold,
   },
   webDateInput: {
     marginTop: SPACING.sm,
     paddingVertical: 12,
     paddingHorizontal: 16,
-    backgroundColor: COLORS.cardBackground,
-    borderRadius: 10,
+    backgroundColor: COLORS.surfaceAlt,
+    borderRadius: RADII.sm,
     borderWidth: 1,
-    borderColor: COLORS.secondary,
-    fontSize: 16,
-    fontFamily: FONTS.medium,
-    color: COLORS.text,
+    borderColor: COLORS.border,
+    ...TYPE.bodyLg,
+    color: COLORS.inkStrong,
   },
   actionButtons: {
     flexDirection: 'row',
     gap: 12,
     marginTop: SPACING.sm,
   },
-  resetButton: {
-    flex: 1,
-    paddingVertical: 16,
-    borderRadius: 12,
-    backgroundColor: COLORS.cardBackground,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  resetButtonText: {
-    fontSize: 16,
-    fontFamily: FONTS.semiBold,
-    color: COLORS.muted,
-  },
-  applyButton: {
-    flex: 2,
-    height: 56,
-    paddingVertical: 16,
-    borderRadius: 16,
-    backgroundColor: COLORS.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  applyButtonText: {
-    fontSize: 16,
-    fontFamily: FONTS.bold,
-    color: COLORS.white,
-  },
+  resetSlot: { flex: 1 },
+  applySlot: { flex: 2 },
 })

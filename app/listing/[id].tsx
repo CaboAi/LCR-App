@@ -1,11 +1,13 @@
 import { View, Text, ActivityIndicator, StyleSheet } from 'react-native'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import PropertyDetail from '../../src/components/PropertyDetail'
 import { supabase } from '../../src/lib/supabase'
-import { COLORS } from '../../src/theme/theme'
+import { COLORS, TYPE } from '../../src/theme/theme'
 
 export default function ListingDetailScreen() {
+  const { t } = useTranslation()
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
   const [property, setProperty] = useState<any>(null)
@@ -28,7 +30,7 @@ export default function ListingDetailScreen() {
   if (loading) {
     return (
       <>
-        <Stack.Screen options={{ title: 'Listing' }} />
+        <Stack.Screen options={{ title: t('listing.detail.screenTitle') }} />
         <View style={styles.center}>
           <ActivityIndicator size="large" color={COLORS.primary} />
         </View>
@@ -39,9 +41,9 @@ export default function ListingDetailScreen() {
   if (!property) {
     return (
       <>
-        <Stack.Screen options={{ title: 'Not Found' }} />
+        <Stack.Screen options={{ title: t('listing.detail.notFoundTitle') }} />
         <View style={styles.center}>
-          <Text>Property not found.</Text>
+          <Text style={styles.notFoundText}>{t('listing.detail.notFoundMessage')}</Text>
         </View>
       </>
     )
@@ -49,7 +51,7 @@ export default function ListingDetailScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: property.title || 'Listing', headerShown: false }} />
+      <Stack.Screen options={{ title: property.title || t('listing.detail.screenTitle'), headerShown: false }} />
       <PropertyDetail property={property} onClose={() => router.back()} />
     </>
   )
@@ -60,5 +62,10 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: COLORS.page,
+  },
+  notFoundText: {
+    ...TYPE.body,
+    color: COLORS.inkStrong,
   },
 })

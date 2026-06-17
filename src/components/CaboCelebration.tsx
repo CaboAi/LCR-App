@@ -11,12 +11,15 @@ import Animated, {
   Easing,
   runOnJS,
 } from 'react-native-reanimated'
-import { FONTS } from '../theme/theme'
+import { useTranslation } from 'react-i18next'
+import { COLORS, FONTS, TYPE } from '../theme/theme'
 import { Key, Home } from 'lucide-react-native'
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window')
 const CONFETTI_COUNT = 30
-const CONFETTI_COLORS = ['#FFD700', '#FF6B6B', '#4ECDC4', '#FF8C00', '#FF0080', '#FFFFFF', '#45B7D1']
+// Celebration pink (COLORS.celebration) is the signature color of the payoff —
+// this is the one place it's used. Mixed with warm festival tones for confetti.
+const CONFETTI_COLORS = ['#FFD700', COLORS.celebration, '#4ECDC4', '#FF8C00', COLORS.primary, '#FFFFFF', '#45B7D1']
 
 function ConfettiPiece({ index }: { index: number }) {
   const translateY = useSharedValue(-50)
@@ -86,6 +89,7 @@ type CaboCelebrationProps = {
 }
 
 export default function CaboCelebration({ firstName, onDismiss }: CaboCelebrationProps) {
+  const { t } = useTranslation()
   const [showContinue, setShowContinue] = useState(false)
 
   const keyScale = useSharedValue(0)
@@ -147,7 +151,7 @@ export default function CaboCelebration({ firstName, onDismiss }: CaboCelebratio
       onPress={onDismiss}
     >
       <LinearGradient
-        colors={['#FF8C00', '#FF4500', '#FF0080']}
+        colors={['#FF9F45', COLORS.celebration, COLORS.primary]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.container}
@@ -170,10 +174,10 @@ export default function CaboCelebration({ firstName, onDismiss }: CaboCelebratio
         {/* Welcome Text */}
         <Animated.View style={[styles.textContainer, textAnimatedStyle]}>
           <Text style={styles.welcomeText}>
-            Welcome Home, {firstName}.
+            {t('payment.celebration.welcomeHome', { name: firstName })}
           </Text>
           <Text style={styles.subtitleText}>
-            Your Cabo adventure begins.
+            {t('payment.celebration.subtitle')}
           </Text>
         </Animated.View>
 
@@ -181,7 +185,7 @@ export default function CaboCelebration({ firstName, onDismiss }: CaboCelebratio
         {showContinue && (
           <Animated.View style={[styles.continueContainer, continueAnimatedStyle]}>
             <TouchableOpacity style={styles.continueButton} onPress={onDismiss}>
-              <Text style={styles.continueText}>Continue</Text>
+              <Text style={styles.continueText}>{t('payment.celebration.continueButton')}</Text>
             </TouchableOpacity>
           </Animated.View>
         )}
@@ -211,8 +215,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 40,
   },
   welcomeText: {
-    fontFamily: FONTS.bold,
-    fontSize: 32,
+    ...TYPE.display,
     color: '#FFFFFF',
     textAlign: 'center',
     marginBottom: 8,
@@ -221,8 +224,8 @@ const styles = StyleSheet.create({
     textShadowRadius: 4,
   },
   subtitleText: {
+    ...TYPE.bodyLg,
     fontFamily: FONTS.medium,
-    fontSize: 18,
     color: 'rgba(255,255,255,0.9)',
     textAlign: 'center',
     textShadowColor: 'rgba(0,0,0,0.2)',

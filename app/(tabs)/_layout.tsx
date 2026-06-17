@@ -20,7 +20,7 @@ function HeaderRight() {
         style={styles.notificationButton}
         onPress={() => router.push('/notifications')}
       >
-        <Bell size={22} color={COLORS.text} strokeWidth={2} />
+        <Bell size={22} color={COLORS.inkStrong} strokeWidth={2} />
       </TouchableOpacity>
 
       <TouchableOpacity
@@ -53,23 +53,24 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: COLORS.primary,
-        tabBarInactiveTintColor: COLORS.muted,
+        tabBarInactiveTintColor: COLORS.inkMuted,
         tabBarLabelStyle: {
           fontFamily: FONTS.semiBold,
           fontSize: 11,
         },
         tabBarStyle: {
-          borderTopColor: COLORS.background,
+          backgroundColor: COLORS.surface,
+          borderTopColor: COLORS.border,
           height: Platform.OS === 'ios' ? 88 : 70,
           paddingTop: 10,
           paddingBottom: Platform.OS === 'ios' ? 30 : 10,
         },
         headerStyle: {
-          backgroundColor: COLORS.white,
+          backgroundColor: COLORS.surface,
         },
         headerTitleStyle: {
           fontFamily: FONTS.bold,
-          color: COLORS.text,
+          color: COLORS.inkStrong,
         },
         headerRight: () => <HeaderRight />,
       }}
@@ -78,8 +79,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: t('common.properties'),
-          tabBarLabel: t('common.properties'),
+          title: t('listing.feedTitle'),
+          tabBarLabel: t('listing.feedTitle'),
           headerTitle: 'LCR App',
           href: isRenter ? undefined : null,
           tabBarIcon: ({ color }) => <Home size={22} color={color} strokeWidth={2} />,
@@ -88,8 +89,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="search"
         options={{
-          title: 'Search',
-          tabBarLabel: 'Search',
+          title: t('common.nav.search'),
+          tabBarLabel: t('common.nav.search'),
           href: isRenter ? undefined : null,
           tabBarIcon: ({ color }) => <Search size={22} color={color} strokeWidth={2} />,
         }}
@@ -97,8 +98,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="saved"
         options={{
-          title: 'Saved',
-          tabBarLabel: 'Saved',
+          title: t('common.nav.saved'),
+          tabBarLabel: t('common.nav.saved'),
           href: isRenter ? undefined : null,
           tabBarIcon: ({ color }) => <Heart size={22} color={color} strokeWidth={2} />,
         }}
@@ -106,8 +107,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="messages"
         options={{
-          title: 'Messages',
-          tabBarLabel: 'Messages',
+          title: t('common.nav.messages'),
+          tabBarLabel: t('common.nav.messages'),
           href: isRenter ? undefined : null,
           tabBarIcon: ({ color }) => <MessageSquare size={22} color={color} strokeWidth={2} />,
         }}
@@ -116,8 +117,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="my-listings"
         options={{
-          title: 'My Listings',
-          tabBarLabel: 'My Listings',
+          title: t('common.nav.myListings'),
+          tabBarLabel: t('common.nav.myListings'),
           href: isLandlord || isAgent ? undefined : null,
           tabBarIcon: ({ color }) => <Building size={22} color={color} strokeWidth={2} />,
         }}
@@ -125,8 +126,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="leads"
         options={{
-          title: t('common.leads'),
-          tabBarLabel: t('common.leads'),
+          title: t('leads.navTitle'),
+          tabBarLabel: t('leads.navTitle'),
           href: isLandlord || isAgent ? undefined : null,
           tabBarIcon: ({ color }) => <Users size={22} color={color} strokeWidth={2} />,
         }}
@@ -134,16 +135,16 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="leases"
         options={{
-          title: 'Leases',
-          tabBarLabel: 'Leases',
+          title: t('common.nav.leases'),
+          tabBarLabel: t('common.nav.leases'),
           tabBarIcon: ({ color }) => <FileText size={22} color={color} strokeWidth={2} />,
         }}
       />
       <Tabs.Screen
         name="rental-income"
         options={{
-          title: 'Rental Income',
-          tabBarLabel: 'Income',
+          title: t('common.nav.rentalIncome'),
+          tabBarLabel: t('common.nav.income'),
           href: isLandlord ? undefined : null,
           tabBarIcon: ({ color }) => <TrendingUp size={22} color={color} strokeWidth={2} />,
         }}
@@ -152,8 +153,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="commissions"
         options={{
-          title: t('common.earnings'),
-          tabBarLabel: t('common.earnings'),
+          title: t('payment.earnings'),
+          tabBarLabel: t('payment.earnings'),
           href: isAgent ? undefined : null,
           tabBarIcon: ({ color }) => <Banknote size={22} color={color} strokeWidth={2} />,
         }}
@@ -162,8 +163,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Profile',
-          tabBarLabel: 'Profile',
+          title: t('common.nav.profile'),
+          tabBarLabel: t('common.nav.profile'),
           tabBarIcon: ({ color }) => <User size={22} color={color} strokeWidth={2} />,
         }}
       />
@@ -182,23 +183,23 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   languageToggle: {
-    backgroundColor: COLORS.cardBackground,
+    backgroundColor: COLORS.surfaceAlt,
     paddingHorizontal: SPACING.sm,
     paddingVertical: 3,
     borderRadius: 6,
   },
   languageToggleText: {
-    fontSize: 10,
+    fontSize: 11,
     fontFamily: FONTS.bold,
-    color: COLORS.muted,
+    color: COLORS.inkMuted,
   },
   signOutButton: {
     paddingHorizontal: 12,
     paddingVertical: SPACING.sm,
-    backgroundColor: COLORS.cardBackground,
+    backgroundColor: COLORS.surfaceAlt,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: COLORS.secondary,
+    borderColor: COLORS.border,
   },
   signOutButtonText: {
     fontSize: 12,

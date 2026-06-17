@@ -3,16 +3,17 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   ScrollView,
-  ActivityIndicator,
-  Platform,
   Alert,
   RefreshControl,
+  Platform,
 } from 'react-native'
 import { useRouter } from 'expo-router'
+import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
-import { COLORS, SPACING, FONTS } from '../theme/theme'
+import { COLORS, SPACING, TYPE, RADII } from '../theme/theme'
+import { formatDate } from '../utils/format'
+import { getLeadStatusLabel } from '../constants/statusOptions'
 import { Lead, LeadStatus, Property } from '../types/database'
 import ChatThread from './ChatThread'
 import { LeadListItem } from './LeadListItem'
@@ -20,6 +21,7 @@ import ReviewSystem from './ReviewSystem'
 import { Session } from '@supabase/supabase-js'
 import { isTablet } from '../utils/responsive'
 import { MessageCircle, CheckCircle, TrendingUp } from 'lucide-react-native'
+import { Card, Button, Badge, Chip, EmptyState, Skeleton } from '../ui'
 
 const IS_WEB = Platform.OS === 'web'
 const MAX_CONTENT_WIDTH = 800
@@ -34,7 +36,37 @@ interface LeadWithProperty extends Lead {
 }
 
 const STATUS_ORDER: LeadStatus[] = ['Interested', 'Contacted', 'Viewing Scheduled', 'Lease Sent']
-const LEASE_STATUS_ORDER: string[] = ['pending', 'sent_for_signature', 'active', 'completed']
+
+// Manual stepper covers the four landlord/agent-settable stages. The enum's 5th
+// value, 'Deposit Paid', is set by the renter's payment flow — not a manual
+// action — so it surfaces badge-only (StatusBadge), never as a tappable stage.
+function StatusStepper({
+  current,
+  disabled,
+  onSelect,
+}: {
+  current: LeadStatus
+  disabled: boolean
+  onSelect: (s: LeadStatus) => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={[styles.stepperRow, disabled && styles.stepperDisabled]}
+    >
+      {STATUS_ORDER.map((status) => (
+        <Chip
+          key={status}
+          label={getLeadStatusLabel(status, t)}
+          selected={current === status}
+          onPress={disabled ? undefined : () => onSelect(status)}
+        />
+      ))}
+    </ScrollView>
+  )
+}
 
 const MOCK_LEADS: any[] = [
   {
@@ -81,6 +113,7 @@ const MOCK_LEADS: any[] = [
 
 export default function LeadDashboard({ onClose, isDemo, session }: { onClose?: () => void; isDemo?: boolean; session: Session }) {
   const router = useRouter()
+  const { t } = useTranslation()
   const [leads, setLeads] = useState<LeadWithProperty[]>([])
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -90,7 +123,7 @@ export default function LeadDashboard({ onClose, isDemo, session }: { onClose?: 
   const [ratingTarget, setRatingTarget] = useState<{ propertyId?: string, renterId: string, leadId: string } | null>(null)
 
   const formatLeadDate = (iso: string) =>
-    new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+    formatDate(iso, { month: 'short', day: 'numeric', year: 'numeric' })
 
   const fetchLeads = useCallback(async () => {
     try {
@@ -118,7 +151,7 @@ export default function LeadDashboard({ onClose, isDemo, session }: { onClose?: 
       setLeads(data as any || [])
     } catch (error: any) {
       console.error('Error fetching leads:', error)
-      if (!IS_WEB) Alert.alert('Error', 'Failed to load leads')
+      if (!IS_WEB) Alert.alert(t('common.alerts.error'), t('leads.loadFailed'))
     } finally {
       setLoading(false)
       setRefreshing(false)
@@ -156,7 +189,7 @@ export default function LeadDashboard({ onClose, isDemo, session }: { onClose?: 
   const updateLeadStatus = async (leadId: string, newStatus: LeadStatus) => {
     try {
       setUpdatingId(leadId)
-      
+
       const lead = leads.find(l => l.id === leadId)
       if (!lead) return
 
@@ -176,8 +209,8 @@ export default function LeadDashboard({ onClose, isDemo, session }: { onClose?: 
         if (leaseError && !isDemo) {
           console.warn('Lease execution failed but status was updated:', leaseError)
           Alert.alert(
-            'Note',
-            'Lead status updated to "Lease Sent", but the lease document creation failed. Make sure the edge function is deployed.'
+            t('leads.leaseExecNoteTitle'),
+            t('leads.leaseExecFailedMessage', { status: getLeadStatusLabel(newStatus, t) })
           )
         } else if (leaseData?.lease?.id) {
           // Auto-navigate to payment screen after lease execution
@@ -187,18 +220,18 @@ export default function LeadDashboard({ onClose, isDemo, session }: { onClose?: 
 
       // 3. Optimistic local state update
       setLeads(prev => prev.map(l => l.id === leadId ? { ...l, status: newStatus } : l))
-      
+
       if (IS_WEB) {
         console.log(`Status updated to ${newStatus}. Notification sent to renter.`)
       } else {
-        const msg = newStatus === 'Lease Sent' 
-          ? 'Lease has been generated and sent for signature!' 
-          : `The renter has been notified of the change to ${newStatus}.`
-        Alert.alert('Status Updated', msg)
+        const msg = newStatus === 'Lease Sent'
+          ? t('leads.leaseSentMessage')
+          : t('leads.notifiedOfChange', { status: getLeadStatusLabel(newStatus, t) })
+        Alert.alert(t('leads.statusUpdatedTitle'), msg)
       }
     } catch (error: any) {
       console.error('Error updating status:', error)
-      Alert.alert('Error', error.message || 'Failed to update status')
+      Alert.alert(t('common.alerts.error'), error.message || t('leads.updateStatusFailed'))
     } finally {
       setUpdatingId(null)
     }
@@ -210,7 +243,7 @@ export default function LeadDashboard({ onClose, isDemo, session }: { onClose?: 
     const propertyTitle = `${lead.properties.address}${lead.properties.city ? `, ${lead.properties.city}` : ''}`
 
     return (
-      <View key={lead.id} style={styles.leadCard}>
+      <Card key={lead.id} style={styles.leadCard}>
         <LeadListItem
           renterName={renterName}
           propertyTitle={propertyTitle}
@@ -229,49 +262,36 @@ export default function LeadDashboard({ onClose, isDemo, session }: { onClose?: 
             )}
 
             <View style={styles.actionRow}>
-              <Text style={styles.updateLabel}>Update Lead Status:</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.statusStepper}>
-                {STATUS_ORDER.map(status => (
-                  <TouchableOpacity
-                    key={status}
-                    style={[
-                      styles.statusOption,
-                      lead.status === status && styles.statusOptionActive,
-                      updatingId === lead.id && { opacity: 0.5 }
-                    ]}
-                    onPress={() => updateLeadStatus(lead.id, status)}
-                    disabled={updatingId === lead.id}
-                  >
-                    <Text style={[
-                      styles.statusOptionText,
-                      lead.status === status && styles.statusOptionTextActive
-                    ]}>
-                      {status}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
+              <Text style={styles.updateLabel}>{t('leads.updateStatusLabel')}</Text>
+              <StatusStepper
+                current={lead.status}
+                disabled={updatingId === lead.id}
+                onSelect={(s) => updateLeadStatus(lead.id, s)}
+              />
             </View>
 
             <View style={styles.actionRow}>
-              <TouchableOpacity
-                style={styles.chatButton}
+              <Button
+                size="sm"
+                fullWidth={false}
+                label={t('leads.chatButton')}
+                icon={<MessageCircle size={14} color={COLORS.white} strokeWidth={2} />}
                 onPress={() => {
                   setExpandedLeadId(null)
                   setActiveChatLeadId(lead.id)
                 }}
-              >
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <MessageCircle size={12} color={COLORS.white} strokeWidth={2} />
-                  <Text style={styles.chatButtonText}>Chat</Text>
-                </View>
-              </TouchableOpacity>
+                style={styles.inlineAction}
+              />
             </View>
 
             {lead.status === 'Lease Sent' && (
               <View style={[styles.actionRow, { borderTopWidth: 0, paddingTop: 8 }]}>
-                <TouchableOpacity
-                  style={[styles.completeButton, updatingId === lead.id && { opacity: 0.5 }]}
+                <Button
+                  size="sm"
+                  fullWidth={false}
+                  loading={updatingId === lead.id}
+                  label={t('leads.completeLeaseButton')}
+                  icon={<CheckCircle size={14} color={COLORS.white} strokeWidth={2} />}
                   onPress={() => {
                     setRatingTarget({
                       propertyId: lead.property_id,
@@ -279,36 +299,25 @@ export default function LeadDashboard({ onClose, isDemo, session }: { onClose?: 
                       leadId: lead.id
                     })
                   }}
-                >
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                    <CheckCircle size={14} color={COLORS.white} strokeWidth={2} />
-                    <Text style={styles.completeButtonText}>Complete Lease & Rate Renter</Text>
-                  </View>
-                </TouchableOpacity>
+                />
               </View>
             )}
           </View>
         )}
-      </View>
+      </Card>
     )
-  }
-
-  const getStatusColor = (status: LeadStatus) => {
-    switch (status) {
-      case 'Interested': return COLORS.primary
-      case 'Contacted': return COLORS.secondary
-      case 'Viewing Scheduled': return COLORS.accent
-      case 'Lease Sent': return COLORS.accent
-      default: return COLORS.muted
-    }
   }
 
   const activeLeads = leads.filter(l => l.status !== 'Lease Sent')
 
   if (loading && !refreshing) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
+      <View style={styles.container}>
+        <View style={styles.scrollContent}>
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} height={88} radius={RADII.lg} style={styles.skeletonRow} />
+          ))}
+        </View>
       </View>
     )
   }
@@ -317,31 +326,33 @@ export default function LeadDashboard({ onClose, isDemo, session }: { onClose?: 
     <View style={styles.container}>
       {onClose && (
         <View style={styles.header}>
-          <Text style={styles.title}>Lead Management</Text>
-          <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-            <Text style={styles.closeButtonText}>Done</Text>
-          </TouchableOpacity>
+          <Text style={styles.title}>{t('leads.managementTitle')}</Text>
+          <Button
+            variant="secondary"
+            size="sm"
+            fullWidth={false}
+            label={t('leads.doneButton')}
+            onPress={onClose}
+          />
         </View>
       )}
 
-      <ScrollView 
+      <ScrollView
         contentContainerStyle={styles.scrollContent}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Active Leads</Text>
-            <View style={[styles.countBadge, { backgroundColor: COLORS.primary }]}>
-              <Text style={styles.countText}>{activeLeads.length}</Text>
-            </View>
+            <Text style={styles.sectionTitle}>{t('leads.activeLeadsTitle')}</Text>
+            <Badge tone="primary" label={String(activeLeads.length)} />
           </View>
 
           {activeLeads.length === 0 ? (
-            <Text style={styles.emptyActiveLeadsText}>No active leads right now.</Text>
+            <Text style={styles.emptyActiveLeadsText}>{t('leads.noActiveLeads')}</Text>
           ) : (
             <View style={[styles.activeLeadsGrid, isTablet && styles.activeLeadsGridTablet]}>
               {activeLeads.map(lead => (
-                <View
+                <Card
                   key={lead.id}
                   style={[styles.activeLeadCard, isTablet && styles.activeLeadCardTablet]}
                 >
@@ -363,51 +374,30 @@ export default function LeadDashboard({ onClose, isDemo, session }: { onClose?: 
                       )}
 
                       <View style={styles.actionRow}>
-                        <Text style={styles.updateLabel}>Update Lead Status:</Text>
-                        <ScrollView
-                          horizontal
-                          showsHorizontalScrollIndicator={false}
-                          style={styles.statusStepper}
-                        >
-                          {STATUS_ORDER.map(status => (
-                            <TouchableOpacity
-                              key={status}
-                              style={[
-                                styles.statusOption,
-                                lead.status === status && styles.statusOptionActive,
-                                updatingId === lead.id && { opacity: 0.5 }
-                              ]}
-                              onPress={() => updateLeadStatus(lead.id, status)}
-                              disabled={updatingId === lead.id}
-                            >
-                              <Text style={[
-                                styles.statusOptionText,
-                                lead.status === status && styles.statusOptionTextActive
-                              ]}>
-                                {status}
-                              </Text>
-                            </TouchableOpacity>
-                          ))}
-                        </ScrollView>
+                        <Text style={styles.updateLabel}>{t('leads.updateStatusLabel')}</Text>
+                        <StatusStepper
+                          current={lead.status}
+                          disabled={updatingId === lead.id}
+                          onSelect={(s) => updateLeadStatus(lead.id, s)}
+                        />
                       </View>
 
                       <View style={styles.actionRow}>
-                        <TouchableOpacity
-                          style={styles.chatButton}
+                        <Button
+                          size="sm"
+                          fullWidth={false}
+                          label={t('leads.chatButton')}
+                          icon={<MessageCircle size={14} color={COLORS.white} strokeWidth={2} />}
                           onPress={() => {
                             setExpandedLeadId(null)
                             setActiveChatLeadId(lead.id)
                           }}
-                        >
-                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <MessageCircle size={12} color={COLORS.white} strokeWidth={2} />
-                  <Text style={styles.chatButtonText}>Chat</Text>
-                </View>
-                        </TouchableOpacity>
+                          style={styles.inlineAction}
+                        />
                       </View>
                     </View>
                   )}
-                </View>
+                </Card>
               ))}
             </View>
           )}
@@ -420,10 +410,8 @@ export default function LeadDashboard({ onClose, isDemo, session }: { onClose?: 
           return (
             <View key={status} style={styles.section}>
               <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>{status}</Text>
-                <View style={[styles.countBadge, { backgroundColor: getStatusColor(status) }]}>
-                  <Text style={styles.countText}>{statusLeads.length}</Text>
-                </View>
+                <Text style={styles.sectionTitle}>{getLeadStatusLabel(status, t)}</Text>
+                <Badge tone="primary" label={String(statusLeads.length)} />
               </View>
               {statusLeads.map(renderLeadCard)}
             </View>
@@ -431,25 +419,25 @@ export default function LeadDashboard({ onClose, isDemo, session }: { onClose?: 
         })}
 
         {leads.length === 0 && (
-          <View style={styles.emptyContainer}>
-            <TrendingUp size={64} color={COLORS.muted} strokeWidth={2} style={{ marginBottom: 20, opacity: 0.5 }} />
-            <Text style={styles.emptyTitle}>No leads yet</Text>
-            <Text style={styles.emptyText}>When renters are interested in your properties, they'll appear here.</Text>
-          </View>
+          <EmptyState
+            icon={<TrendingUp size={64} color={COLORS.inkMuted} strokeWidth={2} />}
+            title={t('leads.emptyTitle')}
+            description={t('leads.emptySubtitle')}
+          />
         )}
       </ScrollView>
 
       {ratingTarget && (
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            <ReviewSystem 
+            <ReviewSystem
               raterId={session.user.id}
               renterId={ratingTarget.renterId}
               category="renter"
               onSubmitSuccess={() => {
                 updateLeadStatus(ratingTarget.leadId, 'Lease Sent') // Keep status or add 'Archived'
                 setRatingTarget(null)
-                Alert.alert('Success', 'Lease completed and renter rated!')
+                Alert.alert(t('common.alerts.success'), t('leads.leaseCompletedRated'))
               }}
               onCancel={() => setRatingTarget(null)}
             />
@@ -471,7 +459,7 @@ export default function LeadDashboard({ onClose, isDemo, session }: { onClose?: 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.muted,
+    backgroundColor: COLORS.page,
     width: '100%',
     maxWidth: MAX_CONTENT_WIDTH,
     alignSelf: 'center',
@@ -480,30 +468,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: SPACING.md,
     padding: SPACING.lg,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.surface,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.background,
+    borderBottomColor: COLORS.border,
   },
   title: {
-    fontSize: 20,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
-  },
-  closeButton: {
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.sm,
-    backgroundColor: COLORS.cardBackground,
-    borderRadius: 16,
-  },
-  closeButtonText: {
-    fontSize: 14,
-    fontFamily: FONTS.bold,
-    color: COLORS.primary,
+    ...TYPE.h2,
+    color: COLORS.inkStrong,
+    flex: 1,
   },
   scrollContent: {
     padding: SPACING.md,
     paddingBottom: 40,
+  },
+  skeletonRow: {
+    marginBottom: SPACING.md,
   },
   activeLeadsGrid: {
     width: '100%',
@@ -514,25 +495,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   activeLeadCard: {
-    backgroundColor: COLORS.white,
-    borderRadius: 16,
-    padding: SPACING.md,
     marginBottom: SPACING.sm,
-    borderWidth: 1,
-    borderColor: COLORS.background,
-    shadowColor: COLORS.text,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 2,
   },
   activeLeadCardTablet: {
     width: '48%',
   },
   emptyActiveLeadsText: {
-    fontSize: 14,
-    fontFamily: FONTS.regular,
-    color: COLORS.muted,
+    ...TYPE.bodyMedium,
+    color: COLORS.inkMuted,
   },
   section: {
     marginBottom: SPACING.lg,
@@ -544,140 +514,46 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
-  },
-  countBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 12,
-  },
-  countText: {
-    fontSize: 12,
-    color: COLORS.white,
-    fontFamily: FONTS.bold,
+    ...TYPE.h3,
+    color: COLORS.inkStrong,
   },
   leadCard: {
-    backgroundColor: COLORS.white,
-    borderRadius: 16,
-    padding: SPACING.md,
     marginBottom: SPACING.sm,
-    borderWidth: 1,
-    borderColor: COLORS.background,
-    shadowColor: COLORS.text,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 2,
   },
   expandedContent: {
     marginTop: SPACING.md,
     paddingTop: SPACING.md,
     borderTopWidth: 1,
-    borderTopColor: COLORS.background,
+    borderTopColor: COLORS.border,
   },
   leadMessage: {
-    fontSize: 14,
-    fontFamily: FONTS.regular,
-    color: COLORS.text,
-    lineHeight: 20,
+    ...TYPE.bodyMedium,
+    color: COLORS.ink,
     fontStyle: 'italic',
     marginBottom: SPACING.md,
-    backgroundColor: COLORS.cardBackground,
+    backgroundColor: COLORS.surfaceAlt,
     padding: SPACING.sm,
-    borderRadius: 8,
+    borderRadius: RADII.sm,
   },
   actionRow: {
     borderTopWidth: 1,
-    borderTopColor: COLORS.background,
+    borderTopColor: COLORS.border,
     paddingTop: 12,
   },
   updateLabel: {
-    fontSize: 12,
-    fontFamily: FONTS.semiBold,
-    color: COLORS.muted,
+    ...TYPE.label,
+    color: COLORS.inkMuted,
     marginBottom: SPACING.sm,
   },
-  statusStepper: {
+  stepperRow: {
     flexDirection: 'row',
+    gap: SPACING.sm,
   },
-  statusOption: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-    backgroundColor: COLORS.cardBackground,
-    marginRight: 8,
-    borderWidth: 1,
-    borderColor: 'transparent',
-  },
-  statusOptionActive: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
-  },
-  statusOptionText: {
-    fontSize: 12,
-    fontFamily: FONTS.semiBold,
-    color: COLORS.muted,
-  },
-  statusOptionTextActive: {
-    color: COLORS.white,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  emptyContainer: {
-    padding: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 60,
-  },
-  emptyIcon: {
-    fontSize: 64,
-    marginBottom: 20,
+  stepperDisabled: {
     opacity: 0.5,
   },
-  emptyTitle: {
-    fontSize: 20,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
-    marginBottom: SPACING.sm,
-  },
-  emptyText: {
-    fontSize: 15,
-    fontFamily: FONTS.regular,
-    color: COLORS.muted,
-    textAlign: 'center',
-    lineHeight: 22,
-  },
-  chatButton: {
-    marginTop: SPACING.sm,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    backgroundColor: COLORS.primary,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: COLORS.primary,
-    alignItems: 'center',
-  },
-  chatButtonText: {
-    fontSize: 12,
-    fontFamily: FONTS.bold,
-    color: COLORS.white,
-  },
-  completeButton: {
-    backgroundColor: COLORS.primary,
-    paddingVertical: SPACING.sm,
-    paddingHorizontal: SPACING.md,
-    borderRadius: 16,
-    alignItems: 'center',
-  },
-  completeButtonText: {
-    color: COLORS.white,
-    fontSize: 14,
-    fontFamily: FONTS.bold,
+  inlineAction: {
+    alignSelf: 'flex-start',
   },
   modalOverlay: {
     position: 'absolute',

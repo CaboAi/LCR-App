@@ -2,19 +2,21 @@ import React, { useState } from 'react'
 import {
   View,
   Text,
-  TextInput,
   TouchableOpacity,
   StyleSheet,
   Alert,
-  ActivityIndicator,
   SafeAreaView,
 } from 'react-native'
+import { useTranslation } from 'react-i18next'
 import { supabase } from '../../src/lib/supabase'
 import { useSession } from '../../src/providers/SessionProvider'
+import { getErrorMessage } from '../../src/i18n/errors'
 import type { UserRole } from '../../src/types/database'
-import { COLORS, SPACING, FONTS } from '../../src/theme/theme'
+import { COLORS, SPACING, TYPE, RADII } from '../../src/theme/theme'
+import { Input, Button, Chip } from '../../src/ui'
 
 export default function SignInScreen() {
+  const { t } = useTranslation()
   const { enterDemo } = useSession()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -23,10 +25,12 @@ export default function SignInScreen() {
   const [isSignUp, setIsSignUp] = useState(false)
   const [showForgotPassword, setShowForgotPassword] = useState(false)
   const [resetSent, setResetSent] = useState(false)
+  const [emailError, setEmailError] = useState('')
+  const [passwordError, setPasswordError] = useState('')
 
   async function handleForgotPassword() {
     if (!email.trim()) {
-      Alert.alert('Email required', 'Please enter your email address.')
+      setEmailError(t('auth.alerts.emailRequiredMessage'))
       return
     }
     setLoading(true)
@@ -41,7 +45,8 @@ export default function SignInScreen() {
       if (error) throw error
       setResetSent(true)
     } catch (error) {
-      Alert.alert('Error', error instanceof Error ? error.message : 'Failed to send reset email.')
+      console.error('Password reset error:', error)
+      Alert.alert(t('common.alerts.error'), t('auth.alerts.resetFailedMessage'))
     } finally {
       setLoading(false)
     }
@@ -49,7 +54,7 @@ export default function SignInScreen() {
 
   async function handleAuth() {
     if (password.length < 6) {
-      Alert.alert('Weak password', 'Password must be at least 6 characters.')
+      setPasswordError(t('auth.alerts.weakPasswordMessage'))
       return
     }
 
@@ -76,10 +81,8 @@ export default function SignInScreen() {
           if (profileError) console.error('Sign-up profile error:', profileError)
 
           Alert.alert(
-            'Check your email!',
-            'A confirmation link has been sent to ' +
-              email +
-              '. You must click it before you can sign in.'
+            t('auth.alerts.confirmEmailTitle'),
+            t('auth.alerts.confirmEmailMessage', { email })
           )
         }
       } else {
@@ -96,17 +99,17 @@ export default function SignInScreen() {
 
         if (error) {
           if (error.message.includes('Email not confirmed')) {
-            throw new Error(
-              'Please confirm your email first! Check your inbox for the link.'
-            )
+            console.error('Sign-in blocked — email not confirmed:', error)
+            Alert.alert(t('auth.alerts.authErrorTitle'), getErrorMessage('errors.emailNotConfirmed', t))
+            return
           }
           throw error
         }
 
         if (!data.session) {
-          throw new Error(
-            'Sign-in succeeded but no session was returned. Please confirm your email or try again.'
-          )
+          console.error('Sign-in returned no session')
+          Alert.alert(t('auth.alerts.authErrorTitle'), getErrorMessage('errors.noSession', t))
+          return
         }
 
         console.log('[Auth] Sign-in successful, session active. Waiting for navigation…')
@@ -126,9 +129,8 @@ export default function SignInScreen() {
         }
       }
     } catch (error) {
-      const msg = error instanceof Error ? error.message : 'An error occurred'
-      Alert.alert('Auth Error', msg)
       console.error('Auth Full Error:', error)
+      Alert.alert(t('auth.alerts.authErrorTitle'), getErrorMessage('errors.generic', t))
     } finally {
       setLoading(false)
     }
@@ -138,40 +140,36 @@ export default function SignInScreen() {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.content}>
-          <Text style={styles.header}>Los Cabos Rentals</Text>
-          <Text style={styles.subHeader}>Reset your password</Text>
+          <Text style={styles.header}>{t('auth.appTitle')}</Text>
+          <Text style={styles.subHeader}>{t('auth.resetSubtitle')}</Text>
 
           {resetSent ? (
             <View style={styles.successBox}>
               <Text style={styles.successText}>
-                Check your email! A password reset link has been sent to {email}.
+                {t('auth.resetSentMessage', { email })}
               </Text>
             </View>
           ) : (
             <>
               <Text style={styles.resetInstructions}>
-                Enter your email address and we'll send you a link to reset your password.
+                {t('auth.resetInstructions')}
               </Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Email address"
-                placeholderTextColor={COLORS.muted}
+              <Input
+                placeholder={t('auth.emailPlaceholder')}
                 value={email}
-                onChangeText={setEmail}
+                onChangeText={(v) => {
+                  setEmail(v)
+                  if (emailError) setEmailError('')
+                }}
+                error={emailError || undefined}
                 autoCapitalize="none"
                 keyboardType="email-address"
               />
-              <TouchableOpacity
-                style={styles.authButton}
+              <Button
+                label={t('auth.sendResetButton')}
                 onPress={handleForgotPassword}
-                disabled={loading}
-              >
-                {loading ? (
-                  <ActivityIndicator color={COLORS.white} />
-                ) : (
-                  <Text style={styles.authButtonText}>Send Reset Link</Text>
-                )}
-              </TouchableOpacity>
+                loading={loading}
+              />
             </>
           )}
 
@@ -182,7 +180,7 @@ export default function SignInScreen() {
               setResetSent(false)
             }}
           >
-            <Text style={styles.toggleText}>Back to Sign In</Text>
+            <Text style={styles.toggleText}>{t('auth.backToSignIn')}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -192,78 +190,59 @@ export default function SignInScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        <Text style={styles.header}>Los Cabos Rentals</Text>
+        <Text style={styles.header}>{t('auth.appTitle')}</Text>
         <Text style={styles.subHeader}>
-          {isSignUp ? 'Create your account' : 'Welcome back'}
+          {isSignUp ? t('auth.signUpSubtitle') : t('auth.signInSubtitle')}
         </Text>
 
-        <TextInput
-          style={styles.input}
-          placeholder="Email address"
-          placeholderTextColor={COLORS.muted}
+        <Input
+          placeholder={t('auth.emailPlaceholder')}
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
           keyboardType="email-address"
         />
 
-        <TextInput
-          style={styles.input}
-          placeholder="Password"
-          placeholderTextColor={COLORS.muted}
+        <Input
+          placeholder={t('auth.passwordPlaceholder')}
           value={password}
-          onChangeText={setPassword}
+          onChangeText={(v) => {
+            setPassword(v)
+            if (passwordError) setPasswordError('')
+          }}
+          error={passwordError || undefined}
           secureTextEntry
         />
 
         <View style={styles.roleContainer}>
           <Text style={styles.roleLabel}>
-            {isSignUp ? 'I am a:' : 'Sign in as:'}
+            {isSignUp ? t('auth.roleLabelSignUp') : t('auth.roleLabelSignIn')}
           </Text>
           <View style={styles.roleSelector}>
             {(['renter', 'landlord', 'agent'] as UserRole[]).map((r) => (
-              <TouchableOpacity
+              <Chip
                 key={r}
-                style={[
-                  styles.roleButton,
-                  role === r && styles.roleButtonSelected,
-                ]}
+                label={t(`auth.roles.${r}`)}
+                selected={role === r}
                 onPress={() => setRole(r)}
-              >
-                <Text
-                  style={[
-                    styles.roleButtonText,
-                    role === r && styles.roleButtonTextSelected,
-                  ]}
-                >
-                  {r.charAt(0).toUpperCase() + r.slice(1)}
-                </Text>
-              </TouchableOpacity>
+              />
             ))}
           </View>
         </View>
 
-        <TouchableOpacity
-          style={styles.authButton}
+        <Button
+          label={isSignUp ? t('auth.signUpButton') : t('auth.signInButton')}
           onPress={handleAuth}
-          disabled={loading}
-        >
-          {loading ? (
-            <ActivityIndicator color={COLORS.white} />
-          ) : (
-            <Text style={styles.authButtonText}>
-              {isSignUp ? 'Sign Up' : 'Sign In'}
-            </Text>
-          )}
-        </TouchableOpacity>
+          loading={loading}
+        />
 
-        <TouchableOpacity
-          style={styles.demoButton}
+        <Button
+          variant="secondary"
+          label={t('auth.enterDemoButton')}
           onPress={() => enterDemo(role)}
           disabled={loading}
-        >
-          <Text style={styles.demoButtonText}>Enter Demo</Text>
-        </TouchableOpacity>
+          style={styles.demoButton}
+        />
 
         {!isSignUp && (
           <TouchableOpacity
@@ -273,7 +252,7 @@ export default function SignInScreen() {
               setResetSent(false)
             }}
           >
-            <Text style={styles.forgotText}>Forgot password?</Text>
+            <Text style={styles.forgotText}>{t('auth.forgotPasswordLink')}</Text>
           </TouchableOpacity>
         )}
 
@@ -282,9 +261,7 @@ export default function SignInScreen() {
           onPress={() => setIsSignUp(!isSignUp)}
         >
           <Text style={styles.toggleText}>
-            {isSignUp
-              ? 'Already have an account? Sign In'
-              : "Don't have an account? Sign Up"}
+            {isSignUp ? t('auth.toggleToSignIn') : t('auth.toggleToSignUp')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -295,7 +272,7 @@ export default function SignInScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.page,
   },
   content: {
     flex: 1,
@@ -303,129 +280,64 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   header: {
-    fontSize: 32,
-    fontFamily: FONTS.bold,
+    ...TYPE.display,
     color: COLORS.primary,
     textAlign: 'center',
     marginBottom: SPACING.sm,
   },
   subHeader: {
-    fontSize: 16,
-    color: COLORS.muted,
+    ...TYPE.bodyLg,
+    color: COLORS.inkMuted,
     textAlign: 'center',
     marginBottom: SPACING.xl,
-  },
-  input: {
-    backgroundColor: COLORS.white,
-    borderWidth: 1,
-    borderColor: COLORS.secondary,
-    borderRadius: 12,
-    padding: SPACING.md,
-    fontSize: 16,
-    color: COLORS.text,
-    marginBottom: SPACING.md,
   },
   roleContainer: {
     marginBottom: SPACING.lg,
   },
   roleLabel: {
-    fontSize: 14,
-    fontFamily: FONTS.semiBold,
-    color: COLORS.text,
+    ...TYPE.label,
+    color: COLORS.ink,
     marginBottom: 12,
   },
   roleSelector: {
     flexDirection: 'row',
-    backgroundColor: COLORS.cardBackground,
-    borderRadius: 8,
-    padding: 4,
+    flexWrap: 'wrap',
+    gap: SPACING.sm,
   },
-  roleButton: {
-    flex: 1,
-    paddingVertical: 10,
-    alignItems: 'center',
-    borderRadius: 6,
-  },
-  roleButtonSelected: {
-    backgroundColor: COLORS.white,
-    shadowColor: COLORS.text,
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  roleButtonText: {
-    fontSize: 14,
-    fontFamily: FONTS.medium,
-    color: COLORS.muted,
-  },
-  roleButtonTextSelected: {
-    color: COLORS.text,
-    fontFamily: FONTS.semiBold,
-  },
-  authButton: {
-    backgroundColor: COLORS.primary,
-    borderRadius: 12,
-    paddingVertical: 16,
-    alignItems: 'center',
-    marginTop: SPACING.sm,
-  },
-  authButtonText: {
-    color: COLORS.white,
-    fontFamily: FONTS.bold,
-    fontSize: 16,
+  demoButton: {
+    marginTop: 12,
   },
   toggleButton: {
     marginTop: SPACING.lg,
     alignItems: 'center',
   },
   toggleText: {
-    color: COLORS.accent,
-    fontSize: 14,
-    fontFamily: FONTS.medium,
-  },
-  demoButton: {
-    backgroundColor: COLORS.cardBackground,
-    borderRadius: 8,
-    paddingVertical: 14,
-    alignItems: 'center',
-    marginTop: 12,
-    borderWidth: 1,
-    borderColor: COLORS.secondary,
-  },
-  demoButtonText: {
-    color: COLORS.text,
-    fontFamily: FONTS.semiBold,
-    fontSize: 14,
+    ...TYPE.bodyMedium,
+    color: COLORS.trust,
   },
   forgotButton: {
     alignItems: 'center',
-    marginTop: SPACING.sm,
+    marginTop: SPACING.md,
   },
   forgotText: {
-    color: COLORS.muted,
-    fontSize: 14,
-    fontFamily: FONTS.medium,
+    ...TYPE.bodyMedium,
+    color: COLORS.trust,
   },
   resetInstructions: {
-    fontSize: 14,
-    fontFamily: FONTS.regular,
-    color: COLORS.muted,
+    ...TYPE.bodyMedium,
+    color: COLORS.inkMuted,
     textAlign: 'center',
     marginBottom: SPACING.lg,
-    lineHeight: 20,
   },
   successBox: {
-    backgroundColor: '#E8F5E9',
-    borderRadius: 12,
+    backgroundColor: COLORS.successTint,
+    borderRadius: RADII.md,
     padding: SPACING.lg,
     marginBottom: SPACING.lg,
   },
   successText: {
-    fontSize: 14,
-    fontFamily: FONTS.medium,
-    color: '#2E7D32',
+    ...TYPE.bodyMedium,
+    color: COLORS.success,
     textAlign: 'center',
-    lineHeight: 20,
   },
 })

@@ -3,25 +3,24 @@ import {
   View,
   Text,
   StyleSheet,
-  TextInput,
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
   Animated,
-  Dimensions,
   Platform,
   Image,
   Alert,
 } from 'react-native'
 import * as ImagePicker from 'expo-image-picker'
+import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import { processImageForUpload, uploadImageToStorage } from '../utils/images'
 import type { Property, PropertyInsert } from '../types/database'
-import { COLORS, SPACING, FONTS } from '../theme/theme'
-import { formStyles } from '../theme/forms'
+import { PROPERTY_TYPES, DEFAULT_PROPERTY_TYPE } from '../constants/propertyOptions'
+import { COLORS, SPACING, FONTS, TYPE, RADII, ELEVATION, NUMERIC } from '../theme/theme'
 import { Camera, X } from 'lucide-react-native'
+import { Input, Button, Chip } from '../ui'
 
-const { width: WINDOW_WIDTH } = Dimensions.get('window')
 const MAX_CONTENT_WIDTH = 800
 const IS_WEB = Platform.OS === 'web'
 
@@ -32,13 +31,12 @@ interface CreateListingProps {
 }
 
 const AMENITIES_OPTIONS = [
-  'WiFi', 'A/C', 'Pool', 'Parking', 'Gym', 
+  'WiFi', 'A/C', 'Pool', 'Parking', 'Gym',
   'Pet Friendly', 'Furnished', 'Kitchen', 'Ocean View', 'Washer/Dryer'
 ]
 
-const PROPERTY_TYPES = ['Apartment', 'House', 'Villa', 'Condo', 'Loft', 'Studio']
-
 export default function CreateListing({ onClose, onSuccess, initialData }: CreateListingProps) {
+  const { t } = useTranslation()
   const isEditMode = Boolean(initialData)
   const [step, setStep] = useState(1)
   const [loading, setLoading] = useState(false)
@@ -48,7 +46,7 @@ export default function CreateListing({ onClose, onSuccess, initialData }: Creat
   const [formData, setFormData] = useState<Partial<PropertyInsert>>({
     address: initialData?.address ?? '',
     city: initialData?.city ?? '',
-    property_type: initialData?.property_type ?? 'Apartment',
+    property_type: initialData?.property_type ?? DEFAULT_PROPERTY_TYPE,
     bedrooms: initialData?.bedrooms ?? 1,
     bathrooms: initialData?.bathrooms ?? 1,
     monthly_rent_mxn: initialData?.monthly_rent_mxn ?? 0,
@@ -61,13 +59,6 @@ export default function CreateListing({ onClose, onSuccess, initialData }: Creat
 
   const [selectedImages, setSelectedImages] = useState<ImagePicker.ImagePickerAsset[]>([])
   const [existingPhotos, setExistingPhotos] = useState<string[]>(initialData?.photos ?? [])
-  const [focusedInput, setFocusedInput] = useState<string | null>(null)
-
-  const inputStyle = (id: string) => [
-    formStyles.input,
-    focusedInput === id && formStyles.inputFocused,
-    Platform.OS === 'web' && { outlineWidth: 0 },
-  ]
 
   const transitionToStep = (newStep: number) => {
     Animated.timing(fadeAnim, {
@@ -94,7 +85,7 @@ export default function CreateListing({ onClose, onSuccess, initialData }: Creat
 
     if (!result.canceled) {
       if (!isEditMode && result.assets.length < 5) {
-        Alert.alert('Selection Too Small', 'Please select at least 5 images (max 10).')
+        Alert.alert(t('listing.photos.tooFewSelectedTitle'), t('listing.photos.tooFewSelectedMessage'))
         return
       }
       setSelectedImages(result.assets)
@@ -136,11 +127,11 @@ export default function CreateListing({ onClose, onSuccess, initialData }: Creat
   const handleSubmit = async () => {
     const totalPhotos = existingPhotos.length + selectedImages.length
     if (!isEditMode && selectedImages.length < 5) {
-      Alert.alert('Required', 'Please upload 5-10 photos.')
+      Alert.alert(t('common.alerts.required'), t('listing.photos.uploadRequiredMessage'))
       return
     }
     if (isEditMode && totalPhotos < 1) {
-      Alert.alert('Required', 'Please keep at least 1 photo.')
+      Alert.alert(t('common.alerts.required'), t('listing.photos.keepOneMessage'))
       return
     }
 
@@ -166,7 +157,7 @@ export default function CreateListing({ onClose, onSuccess, initialData }: Creat
           .update({
             address: formData.address || '',
             city: formData.city || '',
-            property_type: formData.property_type || 'Apartment',
+            property_type: formData.property_type || DEFAULT_PROPERTY_TYPE,
             bedrooms: formData.bedrooms || 1,
             bathrooms: formData.bathrooms || 1,
             monthly_rent_mxn: formData.monthly_rent_mxn || 0,
@@ -179,7 +170,7 @@ export default function CreateListing({ onClose, onSuccess, initialData }: Creat
 
         if (error) throw error
 
-        Alert.alert('Success', 'Property updated successfully!')
+        Alert.alert(t('common.alerts.success'), t('listing.alerts.updatedMessage'))
       } else {
         // Insert new property
         const finalData: PropertyInsert = {
@@ -189,7 +180,7 @@ export default function CreateListing({ onClose, onSuccess, initialData }: Creat
           photos: allPhotos,
           address: formData.address || '',
           city: formData.city || '',
-          property_type: formData.property_type || 'Apartment',
+          property_type: formData.property_type || DEFAULT_PROPERTY_TYPE,
           bedrooms: formData.bedrooms || 1,
           bathrooms: formData.bathrooms || 1,
           monthly_rent_mxn: formData.monthly_rent_mxn || 0,
@@ -201,13 +192,13 @@ export default function CreateListing({ onClose, onSuccess, initialData }: Creat
 
         if (error) throw error
 
-        Alert.alert('Success', 'Property listed successfully!')
+        Alert.alert(t('common.alerts.success'), t('listing.alerts.createdMessage'))
       }
 
       onSuccess()
     } catch (error: any) {
       console.error('Submit error:', error)
-      Alert.alert('Error', error.message || (isEditMode ? 'Failed to update listing' : 'Failed to create listing'))
+      Alert.alert(t('common.alerts.error'), isEditMode ? t('listing.alerts.updateFailed') : t('listing.alerts.createFailed'))
     } finally {
       setLoading(false)
     }
@@ -224,151 +215,113 @@ export default function CreateListing({ onClose, onSuccess, initialData }: Creat
 
   const renderStep1 = () => (
     <View style={styles.stepContainer}>
-      <Text style={styles.sectionTitle}>Basic Information</Text>
+      <Text style={styles.sectionTitle}>{t('listing.create.step1Title')}</Text>
 
-      <Text style={formStyles.label}>Full Address</Text>
-      <TextInput
-        style={inputStyle('address')}
-        placeholder="e.g. 123 Marina Blvd, Suite 4"
-        placeholderTextColor={COLORS.muted}
+      <Input
+        label={t('listing.create.addressLabel')}
+        placeholder={t('listing.create.addressPlaceholder')}
         value={formData.address}
         onChangeText={(v) => setFormData({ ...formData, address: v })}
-        onFocus={() => setFocusedInput('address')}
-        onBlur={() => setFocusedInput(null)}
       />
 
-      <Text style={formStyles.label}>City</Text>
-      <TextInput
-        style={inputStyle('city')}
-        placeholder="e.g. Cabo San Lucas"
-        placeholderTextColor={COLORS.muted}
+      <Input
+        label={t('listing.create.cityLabel')}
+        placeholder={t('listing.create.cityPlaceholder')}
         value={formData.city}
         onChangeText={(v) => setFormData({ ...formData, city: v })}
-        onFocus={() => setFocusedInput('city')}
-        onBlur={() => setFocusedInput(null)}
       />
 
-      <View style={styles.row}>
-        <View style={{ flex: 1, marginRight: 8 }}>
-          <Text style={formStyles.label}>Property Type</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.typeSelector}>
-            {PROPERTY_TYPES.map(t => (
-              <TouchableOpacity 
-                key={t}
-                style={[styles.typeOption, formData.property_type === t && styles.typeOptionActive]}
-                onPress={() => setFormData({ ...formData, property_type: t })}
-              >
-                <Text style={[styles.typeOptionText, formData.property_type === t && styles.typeOptionTextActive]}>{t}</Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        </View>
+      {/* Property type — canonical slug stays the value; label via i18n (PROPERTY_TYPES) */}
+      <Text style={styles.fieldLabel}>{t('listing.create.propertyTypeLabel')}</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+        {PROPERTY_TYPES.map(option => (
+          <Chip
+            key={option.value}
+            label={t(option.labelKey)}
+            selected={formData.property_type === option.value}
+            onPress={() => setFormData({ ...formData, property_type: option.value })}
+          />
+        ))}
+      </ScrollView>
+
+      <View style={styles.fieldRow}>
+        <Input
+          containerStyle={styles.halfLeft}
+          label={t('listing.create.bedroomsLabel')}
+          keyboardType="numeric"
+          value={formData.bedrooms?.toString()}
+          onChangeText={(v) => setFormData({ ...formData, bedrooms: parseInt(v) || 0 })}
+          style={styles.numericField}
+        />
+        <Input
+          containerStyle={styles.halfRight}
+          label={t('listing.create.bathroomsLabel')}
+          keyboardType="numeric"
+          value={formData.bathrooms?.toString()}
+          onChangeText={(v) => setFormData({ ...formData, bathrooms: parseFloat(v) || 0 })}
+          style={styles.numericField}
+        />
       </View>
 
-      <View style={styles.row}>
-        <View style={{ flex: 1, marginRight: 8 }}>
-          <Text style={formStyles.label}>Bedrooms</Text>
-          <TextInput
-            style={inputStyle('bedrooms')}
-            keyboardType="numeric"
-            placeholderTextColor={COLORS.muted}
-            value={formData.bedrooms?.toString()}
-            onChangeText={(v) => setFormData({ ...formData, bedrooms: parseInt(v) || 0 })}
-            onFocus={() => setFocusedInput('bedrooms')}
-            onBlur={() => setFocusedInput(null)}
-          />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={formStyles.label}>Bathrooms</Text>
-          <TextInput
-            style={inputStyle('bathrooms')}
-            keyboardType="numeric"
-            placeholderTextColor={COLORS.muted}
-            value={formData.bathrooms?.toString()}
-            onChangeText={(v) => setFormData({ ...formData, bathrooms: parseFloat(v) || 0 })}
-            onFocus={() => setFocusedInput('bathrooms')}
-            onBlur={() => setFocusedInput(null)}
-          />
-        </View>
-      </View>
-
-      <Text style={formStyles.label}>Monthly Rent (MXN)</Text>
-      <TextInput
-        style={[inputStyle('rent'), styles.priceInput]}
+      <Input
+        label={t('listing.create.monthlyRentLabel')}
         keyboardType="numeric"
         placeholder="$0.00"
-        placeholderTextColor={COLORS.muted}
         value={formData.monthly_rent_mxn?.toString()}
         onChangeText={(v) => setFormData({ ...formData, monthly_rent_mxn: parseFloat(v) || 0 })}
-        onFocus={() => setFocusedInput('rent')}
-        onBlur={() => setFocusedInput(null)}
+        style={styles.priceField}
       />
 
-      <TouchableOpacity
-        style={formStyles.submitButton}
+      <Button
+        label={t('listing.create.nextDescriptionButton')}
         onPress={() => transitionToStep(2)}
-      >
-        <Text style={styles.primaryButtonText}>Next: Description & Amenities</Text>
-      </TouchableOpacity>
+        style={styles.stepButton}
+      />
     </View>
   )
 
   const renderStep2 = () => (
     <View style={styles.stepContainer}>
-      <Text style={styles.sectionTitle}>Details & Amenities</Text>
+      <Text style={styles.sectionTitle}>{t('listing.create.step2Title')}</Text>
 
-      <Text style={formStyles.label}>Property Description</Text>
-      <TextInput
-        style={[inputStyle('description'), styles.textArea]}
+      <Input
+        label={t('listing.create.descriptionLabel')}
         multiline
-        numberOfLines={4}
-        placeholder="Tell potential renters what makes your property special..."
-        placeholderTextColor={COLORS.muted}
+        placeholder={t('listing.create.descriptionPlaceholder')}
         value={formData.description || ''}
         onChangeText={(v) => setFormData({ ...formData, description: v })}
-        onFocus={() => setFocusedInput('description')}
-        onBlur={() => setFocusedInput(null)}
+        style={styles.textArea}
       />
 
-      <Text style={formStyles.label}>House Rules</Text>
-      <TextInput
-        style={[inputStyle('house_rules'), styles.textArea]}
+      <Input
+        label={t('listing.create.houseRulesLabel')}
         multiline
-        numberOfLines={3}
-        placeholder="e.g. No smoking, Quiet hours after 10 PM..."
-        placeholderTextColor={COLORS.muted}
+        placeholder={t('listing.create.houseRulesPlaceholder')}
         value={formData.house_rules || ''}
         onChangeText={(v) => setFormData({ ...formData, house_rules: v })}
-        onFocus={() => setFocusedInput('house_rules')}
-        onBlur={() => setFocusedInput(null)}
+        style={styles.textArea}
       />
 
-      <Text style={formStyles.label}>Amenities</Text>
+      {/* Amenities — taxonomy intentionally unchanged (decoupling deferred) */}
+      <Text style={styles.fieldLabel}>{t('listing.create.amenitiesLabel')}</Text>
       <View style={styles.amenitiesGrid}>
         {AMENITIES_OPTIONS.map(a => (
-          <TouchableOpacity 
+          <Chip
             key={a}
-            style={[styles.amenityItem, formData.amenities?.includes(a) && styles.amenityItemActive]}
+            label={a}
+            selected={formData.amenities?.includes(a)}
             onPress={() => toggleAmenity(a)}
-          >
-            <Text style={[styles.amenityText, formData.amenities?.includes(a) && styles.amenityTextActive]}>{a}</Text>
-          </TouchableOpacity>
+          />
         ))}
       </View>
 
-      <View style={styles.row}>
-        <TouchableOpacity 
-          style={styles.secondaryButton}
-          onPress={() => transitionToStep(1)}
-        >
-          <Text style={styles.secondaryButtonText}>Back</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[formStyles.submitButton, { flex: 1, marginLeft: 12 }]}
-          onPress={() => transitionToStep(3)}
-        >
-          <Text style={styles.primaryButtonText}>Next: Photo Upload</Text>
-        </TouchableOpacity>
+      <View style={styles.buttonRow}>
+        <View style={styles.backSlot}>
+          <Button variant="secondary" label={t('listing.create.backButton')} onPress={() => transitionToStep(1)} />
+        </View>
+        <View style={styles.nextSlot}>
+          <Button label={t('listing.create.nextPhotosButton')} onPress={() => transitionToStep(3)} />
+        </View>
       </View>
     </View>
   )
@@ -377,16 +330,16 @@ export default function CreateListing({ onClose, onSuccess, initialData }: Creat
     const totalPhotos = existingPhotos.length + selectedImages.length
     return (
       <View style={styles.stepContainer}>
-        <Text style={styles.sectionTitle}>Property Photos</Text>
-        <Text style={formStyles.instructionalText}>
+        <Text style={styles.sectionTitle}>{t('listing.create.step3Title')}</Text>
+        <Text style={styles.instructionalText}>
           {isEditMode
-            ? `${totalPhotos} photo${totalPhotos !== 1 ? 's' : ''} total. Add more or remove existing ones.`
-            : 'Upload 5-10 high-quality photos to attract renters.'}
+            ? t('listing.create.photosTotal', { count: totalPhotos })
+            : t('listing.create.photosInstruction')}
         </Text>
 
         {existingPhotos.length > 0 && (
           <>
-            <Text style={[formStyles.label, { marginTop: SPACING.sm }]}>Current Photos</Text>
+            <Text style={[styles.fieldLabel, { marginTop: SPACING.sm }]}>{t('listing.create.currentPhotosLabel')}</Text>
             <ScrollView horizontal style={styles.previewScroll} showsHorizontalScrollIndicator={false}>
               {existingPhotos.map((url, i) => (
                 <View key={`existing-${i}`} style={styles.previewImageWrapper}>
@@ -404,11 +357,11 @@ export default function CreateListing({ onClose, onSuccess, initialData }: Creat
         )}
 
         <TouchableOpacity style={styles.uploadBox} onPress={pickImages}>
-          <Camera size={32} color={COLORS.muted} strokeWidth={2} style={{ marginBottom: SPACING.sm }} />
+          <Camera size={32} color={COLORS.inkMuted} strokeWidth={2} style={{ marginBottom: SPACING.sm }} />
           <Text style={styles.uploadText}>
             {selectedImages.length > 0
-              ? `${selectedImages.length} New Photo${selectedImages.length !== 1 ? 's' : ''} Selected`
-              : isEditMode ? 'Add More Photos' : 'Select Photos'}
+              ? t('listing.create.photosSelected', { count: selectedImages.length })
+              : isEditMode ? t('listing.create.addMorePhotos') : t('listing.create.selectPhotos')}
           </Text>
         </TouchableOpacity>
 
@@ -423,22 +376,19 @@ export default function CreateListing({ onClose, onSuccess, initialData }: Creat
         {loading ? (
           <View style={styles.loadingOverlay}>
             <ActivityIndicator size="large" color={COLORS.primary} />
-            <Text style={styles.loadingText}>{isEditMode ? 'Saving changes...' : 'Uploading listing...'}</Text>
+            <Text style={styles.loadingText}>{isEditMode ? t('listing.create.savingChanges') : t('listing.create.uploadingListing')}</Text>
           </View>
         ) : (
-          <View style={styles.row}>
-            <TouchableOpacity
-              style={styles.secondaryButton}
-              onPress={() => transitionToStep(2)}
-            >
-              <Text style={styles.secondaryButtonText}>Back</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[formStyles.submitButton, { flex: 1, marginLeft: 12 }]}
-              onPress={handleSubmit}
-            >
-              <Text style={styles.primaryButtonText}>{isEditMode ? 'Save Changes' : 'Publish Listing'}</Text>
-            </TouchableOpacity>
+          <View style={styles.buttonRow}>
+            <View style={styles.backSlot}>
+              <Button variant="secondary" label={t('listing.create.backButton')} onPress={() => transitionToStep(2)} />
+            </View>
+            <View style={styles.nextSlot}>
+              <Button
+                label={isEditMode ? t('listing.create.saveChangesButton') : t('listing.create.publishButton')}
+                onPress={handleSubmit}
+              />
+            </View>
           </View>
         )}
       </View>
@@ -449,9 +399,9 @@ export default function CreateListing({ onClose, onSuccess, initialData }: Creat
     <View style={[styles.overlay, IS_WEB && styles.overlayWeb]}>
       <View style={styles.modalContainer}>
         <View style={styles.header}>
-          <Text style={styles.title}>{isEditMode ? 'Edit Listing' : 'Create New Listing'}</Text>
+          <Text style={styles.title}>{isEditMode ? t('listing.create.editTitle') : t('listing.create.createTitle')}</Text>
           <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-            <X size={16} color={COLORS.muted} strokeWidth={2} />
+            <X size={16} color={COLORS.inkMuted} strokeWidth={2} />
           </TouchableOpacity>
         </View>
 
@@ -490,14 +440,11 @@ const styles = StyleSheet.create({
   modalContainer: {
     width: '100%',
     maxWidth: 600,
-    backgroundColor: COLORS.white,
-    borderRadius: 24,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADII.xl,
     height: Platform.OS === 'web' ? '90%' : '100%',
     overflow: 'hidden',
-    shadowColor: COLORS.text,
-    shadowOffset: { width: 0, height: 20 },
-    shadowOpacity: 0.08,
-    shadowRadius: 40,
+    ...ELEVATION.e3,
   },
   header: {
     flexDirection: 'row',
@@ -505,29 +452,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: SPACING.lg,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.cardBackground,
+    borderBottomColor: COLORS.border,
   },
   title: {
-    fontSize: 22,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
+    ...TYPE.h2,
+    color: COLORS.inkStrong,
+    flex: 1,
   },
   closeButton: {
     width: 32,
     height: 32,
-    borderRadius: 16,
-    backgroundColor: COLORS.cardBackground,
+    borderRadius: RADII.full,
+    backgroundColor: COLORS.surfaceAlt,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  closeText: {
-    fontSize: 16,
-    color: COLORS.muted,
-    fontFamily: FONTS.bold,
+    marginLeft: SPACING.sm,
   },
   progressBar: {
     height: 4,
-    backgroundColor: COLORS.cardBackground,
+    backgroundColor: COLORS.surfaceAlt,
     width: '100%',
   },
   progressFill: {
@@ -541,96 +484,75 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   sectionTitle: {
-    fontSize: 18,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
+    ...TYPE.h3,
+    color: COLORS.inkStrong,
     marginBottom: SPACING.md,
   },
-  priceInput: {
-    fontSize: 24,
+  fieldLabel: {
+    ...TYPE.label,
+    color: COLORS.ink,
+    marginBottom: SPACING.xs,
+    marginTop: SPACING.md,
+  },
+  instructionalText: {
+    ...TYPE.caption,
+    color: COLORS.inkMuted,
+    marginBottom: SPACING.sm,
+  },
+  chipRow: {
+    flexDirection: 'row',
+    gap: SPACING.sm,
+    paddingVertical: 4,
+  },
+  fieldRow: {
+    flexDirection: 'row',
+  },
+  halfLeft: { flex: 1, marginRight: SPACING.sm },
+  halfRight: { flex: 1 },
+  numericField: {
+    ...NUMERIC,
+  },
+  priceField: {
+    ...NUMERIC,
     fontFamily: FONTS.bold,
+    fontSize: 24,
     color: COLORS.primary,
   },
   textArea: {
-    height: 100,
+    minHeight: 100,
     textAlignVertical: 'top',
   },
-  row: {
+  stepButton: {
+    marginTop: SPACING.xl,
+  },
+  buttonRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: SPACING.sm,
+    gap: 12,
+    marginTop: SPACING.xl,
   },
-  typeSelector: {
-    marginTop: 4,
-    flexDirection: 'row',
-  },
-  typeOption: {
-    paddingHorizontal: SPACING.md,
-    paddingVertical: 10,
-    backgroundColor: COLORS.cardBackground,
-    borderRadius: 20,
-    marginRight: SPACING.sm,
-    borderWidth: 1,
-    borderColor: COLORS.secondary,
-  },
-  typeOptionActive: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
-  },
-  typeOptionText: {
-    fontSize: 14,
-    fontFamily: FONTS.semiBold,
-    color: COLORS.muted,
-  },
-  typeOptionTextActive: {
-    color: COLORS.white,
-  },
+  backSlot: { flex: 1 },
+  nextSlot: { flex: 2 },
   amenitiesGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 10,
     marginTop: SPACING.sm,
   },
-  amenityItem: {
-    paddingHorizontal: 14,
-    paddingVertical: SPACING.sm,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: COLORS.secondary,
-  },
-  amenityItemActive: {
-    backgroundColor: COLORS.cardBackground,
-    borderColor: COLORS.primary,
-  },
-  amenityText: {
-    fontSize: 14,
-    color: COLORS.muted,
-    fontFamily: FONTS.medium,
-  },
-  amenityTextActive: {
-    color: COLORS.primary,
-    fontFamily: FONTS.bold,
-  },
   uploadBox: {
     width: '100%',
     height: 120,
-    backgroundColor: COLORS.cardBackground,
-    borderRadius: SPACING.md,
+    backgroundColor: COLORS.surfaceAlt,
+    borderRadius: RADII.md,
     borderStyle: 'dashed',
     borderWidth: 2,
-    borderColor: COLORS.muted,
+    borderColor: COLORS.inkMuted,
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: SPACING.sm,
   },
-  uploadIcon: {
-    fontSize: 32,
-    marginBottom: SPACING.sm,
-  },
   uploadText: {
-    fontSize: 15,
-    color: COLORS.muted,
-    fontFamily: FONTS.semiBold,
+    ...TYPE.bodyMedium,
+    color: COLORS.inkMuted,
   },
   previewScroll: {
     marginTop: SPACING.md,
@@ -643,7 +565,7 @@ const styles = StyleSheet.create({
   previewImage: {
     width: 100,
     height: 100,
-    borderRadius: 12,
+    borderRadius: RADII.md,
     marginRight: 0,
   },
   removePhotoButton: {
@@ -657,44 +579,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  primaryButton: {
-    backgroundColor: COLORS.primary,
-    paddingVertical: SPACING.md,
-    borderRadius: 16,
-    alignItems: 'center',
-    marginTop: SPACING.xl,
-    shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-  },
-  primaryButtonText: {
-    color: COLORS.white,
-    fontSize: 17,
-    fontFamily: FONTS.bold,
-  },
-  secondaryButton: {
-    paddingVertical: SPACING.md,
-    paddingHorizontal: SPACING.lg,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: COLORS.secondary,
-    alignItems: 'center',
-    marginTop: SPACING.xl,
-  },
-  secondaryButtonText: {
-    color: COLORS.muted,
-    fontSize: 17,
-    fontFamily: FONTS.semiBold,
-  },
   loadingOverlay: {
     alignItems: 'center',
     marginTop: SPACING.xl,
   },
   loadingText: {
     marginTop: 12,
-    fontSize: 15,
-    color: COLORS.muted,
-    fontFamily: FONTS.semiBold,
+    ...TYPE.bodyMedium,
+    color: COLORS.inkMuted,
   },
 })

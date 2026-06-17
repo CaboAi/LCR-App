@@ -5,18 +5,18 @@ import {
   StyleSheet,
   ScrollView,
   Image,
-  TouchableOpacity,
-  ActivityIndicator,
   Dimensions,
   Platform,
-  FlatList,
 } from 'react-native'
 import { supabase } from '../lib/supabase'
 import { Property, Rating } from '../types/database'
 import { useTranslation } from 'react-i18next'
-import { COLORS, SPACING, FONTS } from '../theme/theme'
+import { getPropertyTypeLabel } from '../constants/propertyOptions'
+import { COLORS, SPACING, TYPE, RADII, NUMERIC, TONES } from '../theme/theme'
 import { formatPrice } from '../utils/currency'
+import { formatDate } from '../utils/format'
 import { X, Star, BedDouble, ShowerHead, Home } from 'lucide-react-native'
+import { Card, Button, Badge, Skeleton } from '../ui'
 
 const { width: WINDOW_WIDTH } = Dimensions.get('window')
 const IS_WEB = Platform.OS === 'web'
@@ -64,7 +64,7 @@ export default function PropertyDetail({ property, onClose }: PropertyDetailProp
   }
 
   const renderReview = ({ item }: { item: any }) => (
-    <View style={styles.reviewCard}>
+    <Card padded elevation="e1" style={styles.reviewCard}>
       <View style={styles.reviewHeader}>
         <View style={styles.reviewerInfo}>
           <Image
@@ -72,29 +72,34 @@ export default function PropertyDetail({ property, onClose }: PropertyDetailProp
             style={styles.avatar}
           />
           <View>
-            <Text style={styles.reviewerName}>{item.profiles?.full_name || 'Anonymous'}</Text>
-            <Text style={styles.reviewDate}>{new Date(item.created_at).toLocaleDateString()}</Text>
+            <Text style={styles.reviewerName}>{item.profiles?.full_name || t('listing.detail.anonymousReviewer')}</Text>
+            <Text style={styles.reviewDate}>{formatDate(item.created_at)}</Text>
           </View>
         </View>
-        <View style={[styles.ratingBadge, { flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
-          <Star size={13} color={COLORS.secondary} fill={COLORS.secondary} strokeWidth={2} />
-          <Text style={styles.ratingText}>{item.rating}</Text>
-        </View>
+        <Badge
+          tone="warning"
+          label={String(item.rating)}
+          icon={<Star size={12} color={TONES.warning.fg} fill={TONES.warning.fg} strokeWidth={2} />}
+        />
       </View>
       {item.comment && (
         <Text style={styles.reviewComment}>{item.comment}</Text>
       )}
-    </View>
+    </Card>
   )
 
   return (
     <View style={styles.overlay}>
       <View style={styles.container}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={onClose} style={[styles.backButton, { flexDirection: 'row', alignItems: 'center', gap: 4 }]} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-            <X size={14} color={COLORS.muted} strokeWidth={2} />
-            <Text style={styles.backButtonText}>Close</Text>
-          </TouchableOpacity>
+          <Button
+            variant="secondary"
+            size="sm"
+            fullWidth={false}
+            label={t('listing.detail.closeButton')}
+            onPress={onClose}
+            icon={<X size={14} color={COLORS.inkStrong} strokeWidth={2} />}
+          />
           <Text style={styles.headerTitle} numberOfLines={1}>{property.address}</Text>
         </View>
 
@@ -106,47 +111,51 @@ export default function PropertyDetail({ property, onClose }: PropertyDetailProp
 
           <View style={styles.content}>
             <View style={styles.mainInfo}>
-              <View>
-                <Text style={styles.price}>{formatPrice(property.monthly_rent_mxn)}<Text style={styles.priceLabel}>/mo</Text></Text>
+              <View style={styles.mainInfoText}>
+                <Text style={styles.price}>{formatPrice(property.monthly_rent_mxn)}<Text style={styles.priceLabel}>/{t('listing.perMonthAbbrev')}</Text></Text>
                 <Text style={styles.address}>{property.address}, {property.city}</Text>
               </View>
               {avgRating > 0 && (
                 <View style={styles.avgRatingBadge}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                    <Star size={20} color={COLORS.secondary} fill={COLORS.secondary} strokeWidth={2} />
+                  <View style={styles.avgRatingInner}>
+                    <Star size={20} color={COLORS.warning} fill={COLORS.warning} strokeWidth={2} />
                     <Text style={styles.avgRatingText}>{avgRating.toFixed(1)}</Text>
                   </View>
-                  <Text style={styles.reviewCount}>({reviews.length} reviews)</Text>
+                  <Text style={styles.reviewCount}>{t('listing.detail.reviewCount', { count: reviews.length })}</Text>
                 </View>
               )}
             </View>
 
             <View style={styles.statsRow}>
               <View style={styles.statItem}>
-                <BedDouble size={24} color={COLORS.text} strokeWidth={2} />
-                <Text style={styles.statText}>{property.bedrooms} Bed</Text>
+                <BedDouble size={24} color={COLORS.inkStrong} strokeWidth={2} />
+                <Text style={styles.statText}>{t('listing.bedCount', { count: property.bedrooms })}</Text>
               </View>
               <View style={styles.statItem}>
-                <ShowerHead size={24} color={COLORS.text} strokeWidth={2} />
-                <Text style={styles.statText}>{property.bathrooms} Bath</Text>
+                <ShowerHead size={24} color={COLORS.inkStrong} strokeWidth={2} />
+                <Text style={styles.statText}>{t('listing.bathCount', { count: property.bathrooms })}</Text>
               </View>
               <View style={styles.statItem}>
-                <Home size={24} color={COLORS.text} strokeWidth={2} />
-                <Text style={styles.statText}>{property.property_type}</Text>
+                <Home size={24} color={COLORS.inkStrong} strokeWidth={2} />
+                <Text style={styles.statText}>{getPropertyTypeLabel(property.property_type, t)}</Text>
               </View>
             </View>
 
-            <Text style={styles.sectionTitle}>About this property</Text>
+            <Text style={styles.sectionTitle}>{t('listing.detail.aboutTitle')}</Text>
             <Text style={styles.description}>
-              {property.description || 'Stunning rental opportunity in a prime location. Features modern amenities and spacious living areas perfect for comfort and style.'}
+              {property.description || t('listing.detail.descriptionFallback')}
             </Text>
 
             <View style={styles.reviewsSection}>
-              <Text style={styles.sectionTitle}>Guest Reviews</Text>
+              <Text style={styles.sectionTitle}>{t('listing.detail.reviewsTitle')}</Text>
               {loadingReviews ? (
-                <ActivityIndicator size="small" color={COLORS.primary} />
+                <View style={styles.reviewSkeleton}>
+                  <Skeleton width="60%" height={16} />
+                  <Skeleton width="90%" height={14} />
+                  <Skeleton width="80%" height={14} />
+                </View>
               ) : reviews.length === 0 ? (
-                <Text style={styles.emptyReviews}>No reviews yet. Be the first to stay!</Text>
+                <Text style={styles.emptyReviews}>{t('listing.detail.noReviews')}</Text>
               ) : (
                 reviews.map(review => (
                   <View key={review.id}>
@@ -174,7 +183,7 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.surface,
     marginTop: IS_WEB ? 40 : 60,
     borderTopLeftRadius: 30,
     borderTopRightRadius: 30,
@@ -186,27 +195,16 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: SPACING.md,
     padding: SPACING.md,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.surface,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.cardBackground,
-  },
-  backButton: {
-    padding: SPACING.sm,
-    marginRight: 10,
-    backgroundColor: COLORS.cardBackground,
-    borderRadius: 8,
-  },
-  backButtonText: {
-    fontSize: 14,
-    fontFamily: FONTS.bold,
-    color: COLORS.muted,
+    borderBottomColor: COLORS.border,
   },
   headerTitle: {
     flex: 1,
-    fontSize: 18,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
+    ...TYPE.h3,
+    color: COLORS.inkStrong,
   },
   scrollContent: {
     paddingBottom: 100,
@@ -222,39 +220,47 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
+    gap: SPACING.md,
     marginBottom: SPACING.md,
   },
+  mainInfoText: {
+    flex: 1,
+  },
   price: {
-    fontSize: 28,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
+    ...TYPE.display,
+    color: COLORS.inkStrong,
+    ...NUMERIC,
   },
   priceLabel: {
-    fontSize: 16,
-    color: COLORS.muted,
-    fontFamily: FONTS.regular,
+    ...TYPE.bodyLg,
+    color: COLORS.inkMuted,
   },
   address: {
-    fontSize: 16,
-    color: COLORS.muted,
+    ...TYPE.bodyLg,
+    color: COLORS.inkMuted,
     marginTop: 4,
   },
   avgRatingBadge: {
     alignItems: 'flex-end',
   },
+  avgRatingInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
   avgRatingText: {
-    fontSize: 20,
-    fontFamily: FONTS.bold,
-    color: COLORS.secondary,
+    ...TYPE.h2,
+    color: COLORS.inkStrong,
+    ...NUMERIC,
   },
   reviewCount: {
-    fontSize: 12,
-    color: COLORS.muted,
+    ...TYPE.caption,
+    color: COLORS.inkMuted,
   },
   statsRow: {
     flexDirection: 'row',
-    backgroundColor: COLORS.background,
-    borderRadius: 16,
+    backgroundColor: COLORS.sand,
+    borderRadius: RADII.lg,
     padding: SPACING.md,
     justifyContent: 'space-around',
     marginBottom: 30,
@@ -263,44 +269,43 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
   },
-  statIcon: {
-    fontSize: 24,
-  },
   statText: {
-    fontSize: 13,
-    fontFamily: FONTS.semiBold,
-    color: COLORS.text,
+    ...TYPE.bodyMedium,
+    color: COLORS.inkStrong,
+    textAlign: 'center',
   },
   sectionTitle: {
-    fontSize: 20,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
+    ...TYPE.h2,
+    color: COLORS.inkStrong,
     marginBottom: SPACING.md,
   },
   description: {
-    fontSize: 16,
-    color: COLORS.text,
-    lineHeight: 24,
+    ...TYPE.bodyLg,
+    color: COLORS.ink,
     marginBottom: 30,
   },
   reviewsSection: {
     marginTop: 10,
     borderTopWidth: 1,
-    borderTopColor: COLORS.cardBackground,
+    borderTopColor: COLORS.border,
     paddingTop: 30,
   },
+  reviewSkeleton: {
+    gap: SPACING.sm,
+    marginTop: SPACING.sm,
+  },
   reviewCard: {
-    backgroundColor: COLORS.cardBackground,
-    borderRadius: 16,
-    padding: SPACING.md,
     marginBottom: SPACING.md,
   },
   reviewHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    gap: SPACING.sm,
     marginBottom: 12,
   },
   reviewerInfo: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
@@ -311,34 +316,20 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   reviewerName: {
-    fontSize: 15,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
+    ...TYPE.bodyMedium,
+    color: COLORS.inkStrong,
   },
   reviewDate: {
-    fontSize: 12,
-    color: COLORS.muted,
-  },
-  ratingBadge: {
-    backgroundColor: COLORS.cardBackground,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
-    alignSelf: 'flex-start',
-  },
-  ratingText: {
-    fontSize: 13,
-    fontFamily: FONTS.bold,
-    color: COLORS.secondary,
+    ...TYPE.caption,
+    color: COLORS.inkMuted,
   },
   reviewComment: {
-    fontSize: 15,
-    color: COLORS.text,
-    lineHeight: 20,
+    ...TYPE.body,
+    color: COLORS.ink,
   },
   emptyReviews: {
-    fontSize: 15,
-    color: COLORS.muted,
+    ...TYPE.body,
+    color: COLORS.inkMuted,
     fontStyle: 'italic',
     textAlign: 'center',
     marginTop: SPACING.md,

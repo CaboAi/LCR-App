@@ -4,18 +4,19 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  TouchableOpacity,
   ActivityIndicator,
   Platform,
   RefreshControl,
 } from 'react-native'
+import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
-import { COLORS, SPACING, FONTS } from '../theme/theme'
+import { COLORS, SPACING, TYPE, RADII, ELEVATION, NUMERIC } from '../theme/theme'
 import { Commission } from '../types/database'
 import { formatPrice } from '../utils/currency'
+import { formatDate } from '../utils/format'
 import { Banknote } from 'lucide-react-native'
+import { Card, Chip, StatusBadge, EmptyState } from '../ui'
 
-const IS_WEB = Platform.OS === 'web'
 const MAX_CONTENT_WIDTH = 800
 
 interface CommissionWithLease extends Commission {
@@ -66,12 +67,24 @@ const MOCK_COMMISSIONS: any[] = [
   }
 ]
 
-const MONTHS = [
-  'All Time', 'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December'
+const MONTH_KEYS = [
+  'payment.commissions.months.allTime',
+  'payment.commissions.months.january',
+  'payment.commissions.months.february',
+  'payment.commissions.months.march',
+  'payment.commissions.months.april',
+  'payment.commissions.months.may',
+  'payment.commissions.months.june',
+  'payment.commissions.months.july',
+  'payment.commissions.months.august',
+  'payment.commissions.months.september',
+  'payment.commissions.months.october',
+  'payment.commissions.months.november',
+  'payment.commissions.months.december',
 ]
 
 export default function CommissionTracker({ isDemo }: { isDemo?: boolean }) {
+  const { t } = useTranslation()
   const [commissions, setCommissions] = useState<CommissionWithLease[]>([])
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -143,7 +156,7 @@ export default function CommissionTracker({ isDemo }: { isDemo?: boolean }) {
         .reduce((sum, c) => sum + Number(c.amount_mxn), 0)
 
       return {
-        label: new Date(year, monthIndex, 1).toLocaleString(undefined, { month: 'short' }),
+        label: formatDate(new Date(year, monthIndex, 1), { month: 'short' }),
         value: total,
       }
     })
@@ -172,23 +185,23 @@ export default function CommissionTracker({ isDemo }: { isDemo?: boolean }) {
       >
         {/* Summary Card */}
         <View style={styles.summaryCard}>
-          <Text style={styles.summaryLabel}>Total Earned Commissions</Text>
+          <Text style={styles.summaryLabel}>{t('payment.commissions.totalEarnedLabel')}</Text>
           <Text style={styles.summaryAmount} numberOfLines={1} adjustsFontSizeToFit={true}>{formatPrice(totalEarned)}</Text>
           <View style={styles.summaryFooter}>
             <View style={styles.footerItem}>
-              <Text style={styles.footerLabel}>Filtered by</Text>
-              <Text style={styles.footerValue}>{MONTHS[selectedMonth]}</Text>
+              <Text style={styles.footerLabel}>{t('payment.commissions.filteredByLabel')}</Text>
+              <Text style={styles.footerValue}>{t(MONTH_KEYS[selectedMonth])}</Text>
             </View>
             <View style={styles.footerItem}>
-              <Text style={styles.footerLabel}>Total Rentals</Text>
+              <Text style={styles.footerLabel}>{t('payment.commissions.totalRentalsLabel')}</Text>
               <Text style={styles.footerValue}>{filteredCommissions.length}</Text>
             </View>
           </View>
         </View>
 
         {/* Commission Tracker Chart */}
-        <Text style={styles.sectionTitle}>Commission Tracker</Text>
-        <View style={styles.chartCard}>
+        <Text style={styles.sectionTitle}>{t('payment.commissions.trackerTitle')}</Text>
+        <Card padded style={styles.chartCard}>
           <View style={styles.chartArea}>
             {chartSeries.data.map((d) => {
               const pct = chartSeries.maxValue > 0 ? (d.value / chartSeries.maxValue) * 100 : 0
@@ -210,52 +223,45 @@ export default function CommissionTracker({ isDemo }: { isDemo?: boolean }) {
               )
             })}
           </View>
-        </View>
+        </Card>
 
         {/* Month Filter */}
-        <Text style={styles.sectionTitle}>Filter by Month</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterBar}>
-          {MONTHS.map((month, index) => (
-            <TouchableOpacity
-              key={month}
-              style={[styles.filterChip, selectedMonth === index && styles.filterChipActive]}
+        <Text style={styles.sectionTitle}>{t('payment.commissions.filterByMonthTitle')}</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterBar}>
+          {MONTH_KEYS.map((monthKey, index) => (
+            <Chip
+              key={monthKey}
+              label={t(monthKey)}
+              selected={selectedMonth === index}
               onPress={() => setSelectedMonth(index)}
-            >
-              <Text style={[styles.filterChipText, selectedMonth === index && styles.filterChipTextActive]}>
-                {month}
-              </Text>
-            </TouchableOpacity>
+            />
           ))}
         </ScrollView>
 
         {/* Completed Rentals List */}
-        <Text style={styles.sectionTitle}>Completed Rentals</Text>
+        <Text style={styles.sectionTitle}>{t('payment.commissions.completedRentalsTitle')}</Text>
         {filteredCommissions.map(comm => (
-          <View key={comm.id} style={styles.commCard}>
+          <Card key={comm.id} padded style={styles.commCard}>
             <View style={styles.commHeader}>
               <View style={styles.propertyInfo}>
                 <Text style={styles.address}>{comm.leases.properties.address}</Text>
-                <Text style={styles.renterName}>Renter ID: {comm.leases.renter_id.slice(0, 8)}...</Text>
+                <Text style={styles.renterName}>{t('payment.commissions.renterIdLabel', { id: comm.leases.renter_id.slice(0, 8) })}</Text>
               </View>
-              <View style={[styles.statusBadge, comm.status === 'paid' ? styles.statusPaid : styles.statusPending]}>
-                <Text style={[styles.statusText, comm.status === 'pending' && styles.statusTextPending]}>
-                  {comm.status.toUpperCase()}
-                </Text>
-              </View>
+              <StatusBadge domain="commission" value={comm.status} />
             </View>
             <View style={styles.commFooter}>
-              <Text style={styles.date}>{new Date(comm.created_at).toLocaleDateString()}</Text>
+              <Text style={styles.date}>{formatDate(comm.created_at)}</Text>
               <Text style={styles.amount}>{formatPrice(Number(comm.amount_mxn))}</Text>
             </View>
-          </View>
+          </Card>
         ))}
 
         {filteredCommissions.length === 0 && (
-          <View style={styles.emptyContainer}>
-            <Banknote size={64} color={COLORS.muted} strokeWidth={2} style={{ marginBottom: 20, opacity: 0.5 }} />
-            <Text style={styles.emptyTitle}>No commissions found</Text>
-            <Text style={styles.emptyText}>You haven't earned any commissions for the selected period yet.</Text>
-          </View>
+          <EmptyState
+            icon={<Banknote size={64} color={COLORS.inkMuted} strokeWidth={2} />}
+            title={t('payment.commissions.emptyTitle')}
+            description={t('payment.commissions.emptySubtitle')}
+          />
         )}
       </ScrollView>
     </View>
@@ -265,7 +271,7 @@ export default function CommissionTracker({ isDemo }: { isDemo?: boolean }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.page,
     width: '100%',
     maxWidth: MAX_CONTENT_WIDTH,
     alignSelf: 'center',
@@ -279,64 +285,55 @@ const styles = StyleSheet.create({
     padding: SPACING.lg,
     paddingBottom: 40,
   },
+  // Hero card uses primaryPressed (deeper terracotta) so full-opacity white text
+  // clears AA at every size (~6.1:1). Hierarchy via size/weight, not opacity.
   summaryCard: {
-    backgroundColor: COLORS.primary,
-    borderRadius: 24,
+    backgroundColor: COLORS.primaryPressed,
+    borderRadius: RADII.xl,
     padding: SPACING.lg,
     marginBottom: 32,
-    shadowColor: COLORS.primary,
+    shadowColor: COLORS.primaryPressed,
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.3,
     shadowRadius: 16,
     elevation: 8,
   },
   summaryLabel: {
-    color: 'rgba(255, 255, 255, 0.8)',
-    fontSize: 14,
-    fontFamily: FONTS.semiBold,
+    color: COLORS.white,
+    ...TYPE.bodyMedium,
     marginBottom: SPACING.sm,
   },
   summaryAmount: {
     color: COLORS.white,
-    fontSize: 30,
-    fontFamily: FONTS.bold,
+    ...TYPE.display,
     marginBottom: SPACING.lg,
-    letterSpacing: -1,
+    ...NUMERIC,
   },
   summaryFooter: {
     flexDirection: 'row',
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.2)',
+    borderTopColor: 'rgba(255, 255, 255, 0.35)',
     paddingTop: SPACING.md,
     gap: 32,
   },
   footerItem: {},
   footerLabel: {
-    color: 'rgba(255, 255, 255, 0.6)',
-    fontSize: 11,
-    fontFamily: FONTS.semiBold,
-    textTransform: 'uppercase',
+    color: COLORS.white,
+    ...TYPE.micro,
     marginBottom: 4,
   },
   footerValue: {
     color: COLORS.white,
-    fontSize: 14,
-    fontFamily: FONTS.bold,
+    ...TYPE.bodyMedium,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
+    ...TYPE.h3,
+    color: COLORS.inkStrong,
     marginBottom: SPACING.md,
   },
   chartCard: {
     width: '100%',
-    backgroundColor: COLORS.white,
-    borderRadius: 16,
-    padding: SPACING.md,
     marginBottom: SPACING.lg,
-    borderWidth: 1,
-    borderColor: COLORS.background,
     overflow: 'hidden',
   },
   chartArea: {
@@ -360,135 +357,59 @@ const styles = StyleSheet.create({
   chartBar: {
     width: 24,
     maxWidth: '80%',
-    borderRadius: 8,
+    borderRadius: RADII.sm,
     backgroundColor: COLORS.primary,
   },
   chartBarZero: {
     opacity: 0.25,
   },
   chartLabel: {
-    fontSize: 11,
-    fontFamily: FONTS.semiBold,
-    color: COLORS.muted,
+    ...TYPE.micro,
+    color: COLORS.inkMuted,
   },
   filterBar: {
     flexDirection: 'row',
+    gap: SPACING.sm,
     marginBottom: SPACING.lg,
-    marginHorizontal: -4,
-  },
-  filterChip: {
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.sm,
-    backgroundColor: COLORS.white,
-    borderRadius: 16,
-    marginHorizontal: 4,
-    borderWidth: 1,
-    borderColor: COLORS.secondary,
-  },
-  filterChipActive: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
-  },
-  filterChipText: {
-    fontSize: 13,
-    fontFamily: FONTS.semiBold,
-    color: COLORS.muted,
-  },
-  filterChipTextActive: {
-    color: COLORS.white,
-    fontFamily: FONTS.semiBold,
+    paddingVertical: 4,
   },
   commCard: {
-    backgroundColor: COLORS.white,
-    borderRadius: 16,
-    padding: SPACING.md,
     marginBottom: 12,
-    borderWidth: 1,
-    borderColor: COLORS.background,
   },
   commHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
+    gap: 12,
     marginBottom: 12,
   },
   propertyInfo: {
     flex: 1,
-    marginRight: 12,
   },
   address: {
-    fontSize: 16,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
+    ...TYPE.h3,
+    color: COLORS.inkStrong,
     marginBottom: 2,
   },
   renterName: {
-    fontSize: 12,
-    fontFamily: FONTS.regular,
-    color: COLORS.muted,
-  },
-  statusBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-  },
-  statusPaid: {
-    backgroundColor: COLORS.cardBackground,
-    borderWidth: 1,
-    borderColor: COLORS.secondary,
-  },
-  statusPending: {
-    backgroundColor: COLORS.accent,
-  },
-  statusText: {
-    fontSize: 10,
-    fontFamily: FONTS.bold,
-    letterSpacing: 0.5,
-    color: COLORS.text,
-  },
-  statusTextPending: {
-    color: COLORS.white,
+    ...TYPE.caption,
+    color: COLORS.inkMuted,
   },
   commFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'baseline',
     borderTopWidth: 1,
-    borderTopColor: COLORS.background,
+    borderTopColor: COLORS.border,
     paddingTop: 12,
   },
   date: {
-    fontSize: 12,
-    fontFamily: FONTS.regular,
-    color: COLORS.muted,
+    ...TYPE.caption,
+    color: COLORS.inkMuted,
   },
   amount: {
-    fontSize: 18,
-    fontFamily: FONTS.bold,
-    color: COLORS.primary,
-  },
-  emptyContainer: {
-    padding: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 20,
-  },
-  emptyIcon: {
-    fontSize: 64,
-    marginBottom: 20,
-    opacity: 0.5,
-  },
-  emptyTitle: {
-    fontSize: 20,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
-    marginBottom: SPACING.sm,
-  },
-  emptyText: {
-    fontSize: 15,
-    fontFamily: FONTS.regular,
-    color: COLORS.muted,
-    textAlign: 'center',
-    lineHeight: 22,
+    ...TYPE.h3,
+    color: COLORS.inkStrong,
+    ...NUMERIC,
   },
 })

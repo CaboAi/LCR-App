@@ -4,34 +4,27 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  TouchableOpacity,
-  ActivityIndicator,
   Alert,
   RefreshControl,
   Platform,
   Linking,
 } from 'react-native'
+import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import type { Session } from '@supabase/supabase-js'
-import { COLORS, SPACING, FONTS } from '../theme/theme'
+import { COLORS, SPACING, TYPE, RADII, NUMERIC } from '../theme/theme'
 import { formatPrice } from '../utils/currency'
+import { formatDate } from '../utils/format'
 import { MapPin, FileText, Building, User } from 'lucide-react-native'
+import { Card, Button, StatusBadge, EmptyState, Skeleton } from '../ui'
 
 interface LandlordLeaseDashboardProps {
   session: Session
   isDemo?: boolean
 }
 
-type StatusKey = 'active' | 'pending' | 'completed' | 'sent_for_signature'
-
-const STATUS_COLORS: Record<StatusKey, string> = {
-  active: '#27AE60',
-  pending: '#F2994A',
-  completed: COLORS.muted,
-  sent_for_signature: '#2D9CDB',
-}
-
 export default function LandlordLeaseDashboard({ session, isDemo }: LandlordLeaseDashboardProps) {
+  const { t } = useTranslation()
   const [leases, setLeases] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -88,7 +81,7 @@ export default function LandlordLeaseDashboard({ session, isDemo }: LandlordLeas
       setLeases(result)
     } catch (error) {
       console.error('Error fetching landlord leases:', error)
-      if (!isDemo) Alert.alert('Error', 'Failed to load leases.')
+      if (!isDemo) Alert.alert(t('common.alerts.error'), t('lease.loadFailed'))
 
       // Fallback: try using the service-layer query which uses landlord_id/agent_id columns on leases table
       try {
@@ -134,80 +127,68 @@ export default function LandlordLeaseDashboard({ session, isDemo }: LandlordLeas
         Linking.openURL(lease.document_url)
       }
     } else {
-      Alert.alert('Pending Signature', 'The lease document is awaiting signatures and will be available once signed.')
+      Alert.alert(t('lease.pendingSignatureTitle'), t('lease.pendingSignatureMessage'))
     }
-  }
-
-  const getStatusColor = (status: string): string => {
-    return STATUS_COLORS[status as StatusKey] || COLORS.muted
   }
 
   const renderLeaseCard = (lease: any) => {
     const property = lease.properties
     const renter = lease.renter
-    const statusColor = getStatusColor(lease.status)
 
     return (
-      <View key={lease.id} style={styles.card}>
+      <Card key={lease.id} padded style={styles.cardSpacing}>
         {/* Property info */}
         <View style={styles.cardHeader}>
           <View style={{ flex: 1 }}>
             <Text style={styles.propertyTitle} numberOfLines={1}>
-              {property?.address || 'Property'}
+              {property?.address || t('lease.propertyFallback')}
             </Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
-              <MapPin size={14} color={COLORS.muted} strokeWidth={2} />
+            <View style={styles.addressRow}>
+              <MapPin size={14} color={COLORS.inkMuted} strokeWidth={2} />
               <Text style={styles.address}>{property?.city || ''}</Text>
             </View>
           </View>
-          <View style={[styles.statusBadge, { backgroundColor: statusColor + '1A' }]}>
-            <Text style={[styles.statusText, { color: statusColor }]}>
-              {lease.status.replace(/_/g, ' ').toUpperCase()}
-            </Text>
-          </View>
+          <StatusBadge domain="lease" value={lease.status} />
         </View>
 
         <View style={styles.divider} />
 
         {/* Renter info */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: SPACING.md }}>
+        <View style={styles.renterRow}>
           <View style={styles.renterAvatar}>
-            <User size={16} color={COLORS.muted} strokeWidth={2} />
+            <User size={16} color={COLORS.inkMuted} strokeWidth={2} />
           </View>
-          <View>
-            <Text style={styles.label}>Renter</Text>
-            <Text style={styles.renterName}>{renter?.full_name || 'Unknown Renter'}</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.label}>{t('lease.renterLabel')}</Text>
+            <Text style={styles.renterName}>{renter?.full_name || t('lease.unknownRenter')}</Text>
           </View>
         </View>
 
         {/* Lease details */}
         <View style={styles.row}>
           <View>
-            <Text style={styles.label}>Monthly Rent</Text>
+            <Text style={styles.label}>{t('lease.monthlyRentLabel')}</Text>
             <Text style={styles.value}>{formatPrice(lease.monthly_rent || 0)}</Text>
           </View>
           <View style={{ alignItems: 'flex-end' }}>
-            <Text style={styles.label}>Lease Period</Text>
+            <Text style={styles.label}>{t('lease.leasePeriodLabel')}</Text>
             <Text style={styles.value}>
-              {lease.start_date ? new Date(lease.start_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—'}
+              {lease.start_date ? formatDate(lease.start_date, { month: 'short', day: 'numeric' }) : '—'}
               {' - '}
-              {lease.end_date ? new Date(lease.end_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}
+              {lease.end_date ? formatDate(lease.end_date, { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}
             </Text>
           </View>
         </View>
 
         {/* View Document button */}
-        <TouchableOpacity
-          style={[styles.viewDocButton, !lease.document_url && styles.viewDocButtonDisabled]}
+        <Button
+          variant="secondary"
+          label={lease.document_url ? t('lease.viewDocumentButton') : t('lease.pendingSignatureButton')}
+          icon={<FileText size={18} color={lease.document_url ? COLORS.primary : COLORS.inkMuted} strokeWidth={2} />}
           onPress={() => handleViewDocument(lease)}
-          activeOpacity={0.8}
-        >
-          <FileText size={18} color={lease.document_url ? COLORS.primary : COLORS.muted} strokeWidth={2} />
-          <Text style={[styles.viewDocText, !lease.document_url && { color: COLORS.muted }]}>
-            {lease.document_url ? 'View Document' : 'Pending signature'}
-          </Text>
-        </TouchableOpacity>
-      </View>
+          style={styles.viewDocButton}
+        />
+      </Card>
     )
   }
 
@@ -217,17 +198,20 @@ export default function LandlordLeaseDashboard({ session, isDemo }: LandlordLeas
         contentContainerStyle={styles.scrollContent}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        <Text style={styles.title}>Leases</Text>
-        <Text style={styles.subtitle}>Manage leases for your properties</Text>
+        <Text style={styles.title}>{t('lease.landlordTitle')}</Text>
+        <Text style={styles.subtitle}>{t('lease.landlordSubtitle')}</Text>
 
         {loading && !refreshing ? (
-          <ActivityIndicator size="large" color={COLORS.primary} style={{ marginTop: 40 }} />
-        ) : leases.length === 0 ? (
-          <View style={styles.emptyContainer}>
-            <Building size={64} color={COLORS.muted} strokeWidth={2} style={{ marginBottom: SPACING.md, opacity: 0.3 }} />
-            <Text style={styles.emptyTitle}>No active leases</Text>
-            <Text style={styles.emptyText}>Leases for your properties will appear here</Text>
+          <View style={styles.skeletonWrap}>
+            <Skeleton height={160} radius={RADII.lg} />
+            <Skeleton height={160} radius={RADII.lg} />
           </View>
+        ) : leases.length === 0 ? (
+          <EmptyState
+            icon={<Building size={64} color={COLORS.inkMuted} strokeWidth={2} />}
+            title={t('lease.emptyTitleLandlord')}
+            description={t('lease.emptySubtitleLandlord')}
+          />
         ) : (
           leases.map(renderLeaseCard)
         )}
@@ -239,75 +223,67 @@ export default function LandlordLeaseDashboard({ session, isDemo }: LandlordLeas
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.page,
   },
   scrollContent: {
     padding: SPACING.lg,
     paddingBottom: 40,
   },
   title: {
-    fontFamily: FONTS.bold,
-    fontSize: 28,
-    color: COLORS.text,
+    ...TYPE.display,
+    color: COLORS.inkStrong,
     marginBottom: 4,
   },
   subtitle: {
-    fontSize: 16,
-    color: COLORS.muted,
+    ...TYPE.bodyLg,
+    color: COLORS.inkMuted,
     marginBottom: SPACING.lg,
   },
-  card: {
-    backgroundColor: COLORS.white,
-    borderRadius: 20,
-    padding: SPACING.lg,
+  cardSpacing: {
     marginBottom: SPACING.lg,
-    elevation: 2,
-    shadowColor: COLORS.text,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
   },
   cardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
+    gap: SPACING.sm,
   },
   propertyTitle: {
-    fontFamily: FONTS.bold,
-    fontSize: 18,
-    color: COLORS.text,
+    ...TYPE.h3,
+    color: COLORS.inkStrong,
+  },
+  addressRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 4,
   },
   address: {
-    fontFamily: FONTS.regular,
-    fontSize: 14,
-    color: COLORS.muted,
-  },
-  statusBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 20,
-  },
-  statusText: {
-    fontFamily: FONTS.semiBold,
-    fontSize: 11,
+    ...TYPE.bodyMedium,
+    color: COLORS.inkMuted,
   },
   divider: {
     height: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.border,
     marginVertical: SPACING.md,
+  },
+  renterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: SPACING.md,
   },
   renterAvatar: {
     width: 36,
     height: 36,
-    borderRadius: 18,
-    backgroundColor: COLORS.cardBackground,
+    borderRadius: RADII.full,
+    backgroundColor: COLORS.surfaceAlt,
     alignItems: 'center',
     justifyContent: 'center',
   },
   renterName: {
-    fontFamily: FONTS.semiBold,
-    fontSize: 15,
-    color: COLORS.text,
+    ...TYPE.bodyMedium,
+    color: COLORS.inkStrong,
   },
   row: {
     flexDirection: 'row',
@@ -315,52 +291,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   label: {
-    fontFamily: FONTS.medium,
-    fontSize: 12,
-    color: COLORS.muted,
+    ...TYPE.caption,
+    color: COLORS.inkMuted,
   },
   value: {
-    fontFamily: FONTS.bold,
-    fontSize: 15,
-    color: COLORS.text,
+    ...TYPE.bodyMedium,
+    color: COLORS.inkStrong,
     marginTop: 2,
+    ...NUMERIC,
   },
   viewDocButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
     marginTop: SPACING.lg,
-    paddingVertical: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: COLORS.primary,
-    backgroundColor: COLORS.white,
   },
-  viewDocButtonDisabled: {
-    borderColor: COLORS.muted,
-    opacity: 0.6,
-  },
-  viewDocText: {
-    fontFamily: FONTS.semiBold,
-    fontSize: 15,
-    color: COLORS.primary,
-  },
-  emptyContainer: {
-    alignItems: 'center',
-    marginTop: 60,
-    paddingHorizontal: SPACING.lg,
-  },
-  emptyTitle: {
-    fontSize: 20,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
-    marginBottom: SPACING.sm,
-  },
-  emptyText: {
-    fontSize: 15,
-    color: COLORS.muted,
-    textAlign: 'center',
-    lineHeight: 22,
+  skeletonWrap: {
+    gap: SPACING.lg,
+    marginTop: SPACING.md,
   },
 })

@@ -4,15 +4,15 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  TextInput,
-  ActivityIndicator,
   Alert,
   Platform,
 } from 'react-native'
+import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import { RatingCategory } from '../types/database'
-import { COLORS, SPACING, FONTS } from '../theme/theme'
+import { COLORS, SPACING, TYPE, RADII, ELEVATION } from '../theme/theme'
 import { Star } from 'lucide-react-native'
+import { Input, Button } from '../ui'
 
 const IS_WEB = Platform.OS === 'web'
 
@@ -33,19 +33,20 @@ export default function ReviewSystem({
   onSubmitSuccess,
   onCancel,
 }: ReviewSystemProps) {
+  const { t } = useTranslation()
   const [rating, setRating] = useState(0)
   const [comment, setComment] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleSubmit = async () => {
     if (rating === 0) {
-      Alert.alert('Selection Required', 'Please select a star rating.')
+      Alert.alert(t('review.selectionRequiredTitle'), t('review.selectionRequiredMessage'))
       return
     }
 
     try {
       setIsSubmitting(true)
-      
+
       const { error } = await (supabase.from('ratings') as any).insert({
         property_id: propertyId,
         renter_id: renterId,
@@ -58,7 +59,7 @@ export default function ReviewSystem({
       if (error) throw error
 
       if (!IS_WEB) {
-        Alert.alert('Thank You', 'Your review has been submitted.')
+        Alert.alert(t('review.thankYouTitle'), t('review.submittedMessage'))
       } else {
         console.log('Review submitted successfully')
       }
@@ -66,7 +67,7 @@ export default function ReviewSystem({
       if (onSubmitSuccess) onSubmitSuccess()
     } catch (error: any) {
       console.error('Error submitting review:', error)
-      Alert.alert('Error', 'Failed to submit review. Please try again.')
+      Alert.alert(t('common.alerts.error'), t('review.submitFailed'))
     } finally {
       setIsSubmitting(false)
     }
@@ -83,8 +84,8 @@ export default function ReviewSystem({
           >
             <Star
               size={40}
-              color={rating >= star ? COLORS.secondary : COLORS.muted}
-              fill={rating >= star ? COLORS.secondary : 'none'}
+              color={rating >= star ? COLORS.warning : COLORS.inkMuted}
+              fill={rating >= star ? COLORS.warning : 'none'}
               strokeWidth={2}
             />
           </TouchableOpacity>
@@ -96,47 +97,44 @@ export default function ReviewSystem({
   return (
     <View style={styles.container}>
       <Text style={styles.title}>
-        {category === 'property' ? 'Rate this Property' : 'Rate this Renter'}
+        {category === 'property' ? t('review.titleProperty') : t('review.titleRenter')}
       </Text>
       <Text style={styles.subtitle}>
-        {category === 'property' 
-          ? 'How was your experience staying here?' 
-          : 'How was the renter during the lease period?'}
+        {category === 'property'
+          ? t('review.subtitleProperty')
+          : t('review.subtitleRenter')}
       </Text>
 
       {renderStars()}
 
-      <TextInput
+      <Input
+        containerStyle={styles.commentContainer}
         style={styles.commentInput}
-        placeholder="Add a comment (optional)..."
-        placeholderTextColor={COLORS.muted}
+        placeholder={t('review.commentPlaceholder')}
         multiline
-        numberOfLines={4}
         value={comment}
         onChangeText={setComment}
       />
 
       <View style={styles.buttonRow}>
         {onCancel && (
-          <TouchableOpacity 
-            style={styles.cancelButton} 
-            onPress={onCancel}
-            disabled={isSubmitting}
-          >
-            <Text style={styles.cancelButtonText}>Maybe Later</Text>
-          </TouchableOpacity>
+          <View style={styles.cancelSlot}>
+            <Button
+              variant="secondary"
+              label={t('review.cancelButton')}
+              onPress={onCancel}
+              disabled={isSubmitting}
+            />
+          </View>
         )}
-        <TouchableOpacity
-          style={[styles.submitButton, rating === 0 && styles.submitButtonDisabled]}
-          onPress={handleSubmit}
-          disabled={isSubmitting || rating === 0}
-        >
-          {isSubmitting ? (
-            <ActivityIndicator size="small" color={COLORS.white} />
-          ) : (
-            <Text style={styles.submitButtonText}>Submit Review</Text>
-          )}
-        </TouchableOpacity>
+        <View style={styles.submitSlot}>
+          <Button
+            label={t('review.submitButton')}
+            onPress={handleSubmit}
+            loading={isSubmitting}
+            disabled={rating === 0}
+          />
+        </View>
       </View>
     </View>
   )
@@ -144,31 +142,25 @@ export default function ReviewSystem({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: COLORS.white,
-    borderRadius: 20,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADII.xl,
     padding: SPACING.lg,
     width: '100%',
     maxWidth: 400,
     alignSelf: 'center',
-    shadowColor: COLORS.text,
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.1,
-    shadowRadius: 20,
-    elevation: 5,
+    ...ELEVATION.e3,
   },
   title: {
-    fontSize: 22,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
+    ...TYPE.h2,
+    color: COLORS.inkStrong,
     textAlign: 'center',
     marginBottom: SPACING.sm,
   },
   subtitle: {
-    fontSize: 14,
-    color: COLORS.muted,
+    ...TYPE.bodyMedium,
+    color: COLORS.inkMuted,
     textAlign: 'center',
     marginBottom: SPACING.lg,
-    lineHeight: 20,
   },
   starsContainer: {
     flexDirection: 'row',
@@ -179,58 +171,16 @@ const styles = StyleSheet.create({
   starButton: {
     padding: 4,
   },
-  starIcon: {
-    fontSize: 40,
-    color: COLORS.muted,
-  },
-  starIconActive: {
-    color: COLORS.secondary,
+  commentContainer: {
+    marginBottom: SPACING.lg,
   },
   commentInput: {
-    backgroundColor: COLORS.cardBackground,
-    borderRadius: 12,
-    padding: SPACING.md,
-    fontSize: 16,
-    color: COLORS.text,
     minHeight: 120,
-    textAlignVertical: 'top',
-    marginBottom: SPACING.lg,
-    ...(IS_WEB ? { outlineStyle: 'none' } : {}) as any,
   },
   buttonRow: {
     flexDirection: 'row',
     gap: 12,
   },
-  cancelButton: {
-    flex: 1,
-    paddingVertical: 14,
-    borderRadius: 12,
-    alignItems: 'center',
-    backgroundColor: COLORS.cardBackground,
-  },
-  cancelButtonText: {
-    fontSize: 16,
-    fontFamily: FONTS.semiBold,
-    color: COLORS.muted,
-  },
-  submitButton: {
-    flex: 2,
-    paddingVertical: 14,
-    borderRadius: 12,
-    alignItems: 'center',
-    backgroundColor: COLORS.primary,
-    shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-  },
-  submitButtonDisabled: {
-    backgroundColor: COLORS.muted,
-    shadowOpacity: 0,
-  },
-  submitButtonText: {
-    fontSize: 16,
-    fontFamily: FONTS.bold,
-    color: COLORS.white,
-  },
+  cancelSlot: { flex: 1 },
+  submitSlot: { flex: 2 },
 })

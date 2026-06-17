@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { View, ActivityIndicator, Alert, StyleSheet } from 'react-native'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
+import { useTranslation } from 'react-i18next'
 import { useSession } from '../../src/providers/SessionProvider'
 import { supabase } from '../../src/lib/supabase'
 import CreateListing from '../../src/components/CreateListing'
@@ -8,6 +9,7 @@ import { COLORS } from '../../src/theme/theme'
 import type { Property } from '../../src/types/database'
 
 export default function EditListingScreen() {
+  const { t } = useTranslation()
   const { id } = useLocalSearchParams<{ id: string }>()
   const { session, role } = useSession()
   const router = useRouter()
@@ -30,7 +32,7 @@ export default function EditListingScreen() {
         .single()
 
       if (error || !data) {
-        Alert.alert('Error', 'Property not found.')
+        Alert.alert(t('common.alerts.error'), t('listing.detail.notFoundMessage'))
         router.back()
         return
       }
@@ -38,7 +40,7 @@ export default function EditListingScreen() {
       const property = data as Property
 
       if (property.landlord_id !== session.user.id && property.agent_id !== session.user.id) {
-        Alert.alert('Unauthorized', 'You do not own this property.')
+        Alert.alert(t('listing.edit.unauthorizedTitle'), t('listing.edit.unauthorizedMessage'))
         router.back()
         return
       }
@@ -75,6 +77,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.page,
   },
 })

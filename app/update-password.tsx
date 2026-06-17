@@ -2,31 +2,36 @@ import React, { useState } from 'react'
 import {
   View,
   Text,
-  TextInput,
-  TouchableOpacity,
   StyleSheet,
   Alert,
-  ActivityIndicator,
   SafeAreaView,
 } from 'react-native'
 import { useRouter } from 'expo-router'
+import { useTranslation } from 'react-i18next'
 import { supabase } from '../src/lib/supabase'
-import { COLORS, SPACING, FONTS } from '../src/theme/theme'
+import { COLORS, SPACING, TYPE, RADII } from '../src/theme/theme'
+import { Input, Button } from '../src/ui'
 
 export default function UpdatePasswordScreen() {
+  const { t } = useTranslation()
   const router = useRouter()
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
+  const [passwordError, setPasswordError] = useState('')
+  const [confirmError, setConfirmError] = useState('')
   const [loading, setLoading] = useState(false)
   const [done, setDone] = useState(false)
 
   async function handleUpdatePassword() {
+    setPasswordError('')
+    setConfirmError('')
+
     if (password.length < 6) {
-      Alert.alert('Weak password', 'Password must be at least 6 characters.')
+      setPasswordError(t('auth.alerts.weakPasswordMessage'))
       return
     }
     if (password !== confirm) {
-      Alert.alert('Mismatch', 'Passwords do not match.')
+      setConfirmError(t('auth.alerts.passwordMismatchMessage'))
       return
     }
 
@@ -37,7 +42,8 @@ export default function UpdatePasswordScreen() {
       setDone(true)
       setTimeout(() => router.replace('/(tabs)'), 1500)
     } catch (error) {
-      Alert.alert('Error', error instanceof Error ? error.message : 'Failed to update password.')
+      console.error('Update password error:', error)
+      Alert.alert(t('common.alerts.error'), t('auth.alerts.updateFailedMessage'))
     } finally {
       setLoading(false)
     }
@@ -46,44 +52,43 @@ export default function UpdatePasswordScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        <Text style={styles.header}>Los Cabos Rentals</Text>
-        <Text style={styles.subHeader}>Set new password</Text>
+        <Text style={styles.header}>{t('auth.appTitle')}</Text>
+        <Text style={styles.subHeader}>{t('auth.updateSubtitle')}</Text>
 
         {done ? (
           <View style={styles.successBox}>
             <Text style={styles.successText}>
-              Password updated! Redirecting you to the app…
+              {t('auth.updateSuccessMessage')}
             </Text>
           </View>
         ) : (
           <>
-            <TextInput
-              style={styles.input}
-              placeholder="New password"
-              placeholderTextColor={COLORS.muted}
+            <Input
+              placeholder={t('auth.newPasswordPlaceholder')}
               value={password}
-              onChangeText={setPassword}
+              onChangeText={(v) => {
+                setPassword(v)
+                if (passwordError) setPasswordError('')
+              }}
+              error={passwordError || undefined}
               secureTextEntry
             />
-            <TextInput
-              style={styles.input}
-              placeholder="Confirm new password"
-              placeholderTextColor={COLORS.muted}
+            <Input
+              placeholder={t('auth.confirmPasswordPlaceholder')}
               value={confirm}
-              onChangeText={setConfirm}
+              onChangeText={(v) => {
+                setConfirm(v)
+                if (confirmError) setConfirmError('')
+              }}
+              error={confirmError || undefined}
               secureTextEntry
             />
-            <TouchableOpacity
-              style={styles.submitButton}
+            <Button
+              label={t('auth.updatePasswordButton')}
               onPress={handleUpdatePassword}
-              disabled={loading}
-            >
-              {loading ? (
-                <ActivityIndicator color={COLORS.white} />
-              ) : (
-                <Text style={styles.submitButtonText}>Update Password</Text>
-              )}
-            </TouchableOpacity>
+              loading={loading}
+              style={styles.submitButton}
+            />
           </>
         )}
       </View>
@@ -94,7 +99,7 @@ export default function UpdatePasswordScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.page,
   },
   content: {
     flex: 1,
@@ -102,50 +107,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   header: {
-    fontSize: 32,
-    fontFamily: FONTS.bold,
+    ...TYPE.display,
     color: COLORS.primary,
     textAlign: 'center',
     marginBottom: SPACING.sm,
   },
   subHeader: {
-    fontSize: 16,
-    color: COLORS.muted,
+    ...TYPE.bodyLg,
+    color: COLORS.inkMuted,
     textAlign: 'center',
     marginBottom: SPACING.xl,
   },
-  input: {
-    backgroundColor: COLORS.white,
-    borderWidth: 1,
-    borderColor: COLORS.secondary,
-    borderRadius: 12,
-    padding: SPACING.md,
-    fontSize: 16,
-    color: COLORS.text,
-    marginBottom: SPACING.md,
-  },
   submitButton: {
-    backgroundColor: COLORS.primary,
-    borderRadius: 12,
-    paddingVertical: 16,
-    alignItems: 'center',
     marginTop: SPACING.sm,
   },
-  submitButtonText: {
-    color: COLORS.white,
-    fontFamily: FONTS.bold,
-    fontSize: 16,
-  },
   successBox: {
-    backgroundColor: '#E8F5E9',
-    borderRadius: 12,
+    backgroundColor: COLORS.successTint,
+    borderRadius: RADII.md,
     padding: SPACING.lg,
   },
   successText: {
-    fontSize: 14,
-    fontFamily: FONTS.medium,
-    color: '#2E7D32',
+    ...TYPE.bodyMedium,
+    color: COLORS.success,
     textAlign: 'center',
-    lineHeight: 20,
   },
 })

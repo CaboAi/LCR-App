@@ -1,5 +1,5 @@
 import 'react-native-url-polyfill/auto'
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { View, ActivityIndicator, StyleSheet, Text, TouchableOpacity } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { Stack, useRouter, useSegments } from 'expo-router'
@@ -87,15 +87,21 @@ export default function RootLayout() {
     'Poppins-Bold': Poppins_700Bold,
   })
 
+  // Resolve the persisted language BEFORE first paint (piggybacks on the existing
+  // font-load spinner) so the UI never flashes the device locale before the saved choice.
+  const [langReady, setLangReady] = useState(false)
+
   useEffect(() => {
-    AsyncStorage.getItem('app_language').then((lang) => {
-      if (lang && lang !== i18n.language) {
-        i18n.changeLanguage(lang)
-      }
-    })
+    AsyncStorage.getItem('app_language')
+      .then((lang) => {
+        if (lang && lang !== i18n.language) {
+          return i18n.changeLanguage(lang)
+        }
+      })
+      .finally(() => setLangReady(true))
   }, [])
 
-  if (!fontsLoaded) {
+  if (!fontsLoaded || !langReady) {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color={COLORS.primary} />
@@ -115,26 +121,26 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.page,
   },
   configPrompt: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     padding: SPACING.xl,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.page,
   },
   configTitle: {
     fontSize: 20,
     fontFamily: FONTS.bold,
-    color: COLORS.text,
+    color: COLORS.inkStrong,
     marginBottom: SPACING.sm,
     textAlign: 'center',
   },
   configText: {
     fontSize: 14,
     fontFamily: FONTS.regular,
-    color: COLORS.muted,
+    color: COLORS.inkMuted,
     textAlign: 'center',
     marginBottom: SPACING.xl,
   },

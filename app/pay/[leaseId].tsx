@@ -4,23 +4,25 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  TouchableOpacity,
   ActivityIndicator,
   Alert,
   Image,
   Platform,
 } from 'react-native'
 import { useLocalSearchParams, useRouter } from 'expo-router'
+import { useTranslation } from 'react-i18next'
 import { LinearGradient } from 'expo-linear-gradient'
 import { loadStripe } from '@stripe/stripe-js'
 import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js'
 import { useSession } from '../../src/providers/SessionProvider'
 import { supabase } from '../../src/lib/supabase'
-import { createPaymentIntent, confirmPayment } from '../../src/services/paymentService'
+import { createPaymentIntent, confirmPayment, markDepositPaidMock } from '../../src/services/paymentService'
 import { formatPrice } from '../../src/utils/currency'
 import { Home } from 'lucide-react-native'
-import { COLORS, SPACING, FONTS } from '../../src/theme/theme'
+import { COLORS, SPACING, TYPE, RADII, ELEVATION, NUMERIC } from '../../src/theme/theme'
 import CaboCelebration from '../../src/components/CaboCelebration'
+import { PAYMENTS_MOCK } from '../../src/constants/config'
+import { Button, Card } from '../../src/ui'
 import type { Lease, Property, Profile } from '../../src/types/database'
 
 type Phase = 'summary' | 'card_input' | 'processing' | 'celebration'
@@ -32,10 +34,10 @@ const CARD_ELEMENT_STYLE = {
   base: {
     fontSize: '16px',
     fontFamily: 'Poppins, sans-serif',
-    color: '#6D6763',
-    '::placeholder': { color: '#959BAA' },
+    color: COLORS.inkStrong,
+    '::placeholder': { color: COLORS.inkMuted },
   },
-  invalid: { color: '#D55E46' },
+  invalid: { color: COLORS.error },
 }
 
 const DEMO_LEASE = {
@@ -59,7 +61,7 @@ const DEMO_PROPERTY = {
   description: 'Modern Oceanfront Villa',
   photos: [],
   monthly_rent_mxn: 25000,
-  property_type: 'Villa',
+  property_type: 'villa',
   bedrooms: 3,
   bathrooms: 2,
 }
@@ -88,6 +90,7 @@ function CardForm({
   onSuccess: () => void
   onError: (msg: string) => void
 }) {
+  const { t } = useTranslation()
   const stripe = useStripe()
   const elements = useElements()
   const [paying, setPaying] = useState(false)
@@ -98,7 +101,7 @@ function CardForm({
 
     const cardElement = elements.getElement(CardElement)
     if (!cardElement) {
-      onError('Card input not found. Please refresh and try again.')
+      onError(t('payment.cardNotFound'))
       return
     }
 
@@ -117,7 +120,7 @@ function CardForm({
 
       if (error) {
         console.error('[Stripe] confirmCardPayment error:', error.message)
-        onError(error.message || 'Payment failed')
+        onError(error.message || t('payment.paymentFailedFallback'))
         return
       }
 
@@ -125,11 +128,11 @@ function CardForm({
         await confirmPayment(paymentId, paymentIntent.id)
         onSuccess()
       } else {
-        onError(`Unexpected payment status: ${paymentIntent?.status}`)
+        onError(t('payment.unexpectedStatus', { status: paymentIntent?.status }))
       }
     } catch (e: any) {
       console.error('[Payment] error:', e)
-      onError(e.message || 'Failed to process payment')
+      onError(t('payment.processFailed'))
     } finally {
       setPaying(false)
     }
@@ -137,29 +140,21 @@ function CardForm({
 
   return (
     <View style={styles.cardFormContainer}>
-      <Text style={styles.cardFormTitle}>Enter Card Details</Text>
+      <Text style={styles.cardFormTitle}>{t('payment.enterCardDetails')}</Text>
       <View style={styles.cardElementWrapper}>
         <CardElement
           options={{ style: CARD_ELEMENT_STYLE }}
           onChange={(e) => setCardReady(e.complete)}
         />
       </View>
-      <TouchableOpacity
-        style={[styles.payButton, (!cardReady || paying) && styles.payButtonDisabled]}
+      <Button
+        label={t('payment.confirmPaymentButton', { amount: formatPrice(depositAmount) })}
         onPress={handleConfirmPayment}
-        disabled={!cardReady || paying}
-        activeOpacity={0.8}
-      >
-        {paying ? (
-          <ActivityIndicator color={COLORS.white} />
-        ) : (
-          <Text style={styles.payButtonText}>
-            Confirm Payment — {formatPrice(depositAmount)}
-          </Text>
-        )}
-      </TouchableOpacity>
+        loading={paying}
+        disabled={!cardReady}
+      />
       <View style={styles.stripeBadge}>
-        <Text style={styles.stripeBadgeText}>Secured by Stripe</Text>
+        <Text style={styles.stripeBadgeText}>{t('payment.securedByStripe')}</Text>
       </View>
     </View>
   )
@@ -168,6 +163,7 @@ function CardForm({
 // ─── Main Screen ────────────────────────────────────────
 
 export default function PaymentScreen() {
+  const { t } = useTranslation()
   const { leaseId } = useLocalSearchParams<{ leaseId: string }>()
   const { session, isDemo } = useSession()
   const router = useRouter()
@@ -233,7 +229,7 @@ export default function PaymentScreen() {
       }
     } catch (error: any) {
       console.error('Error fetching lease data:', error)
-      Alert.alert('Error', 'Failed to load payment details.')
+      Alert.alert(t('common.alerts.error'), t('payment.loadFailed'))
       router.back()
     } finally {
       setLoading(false)
@@ -249,9 +245,13 @@ export default function PaymentScreen() {
   const handlePayDeposit = async () => {
     if (!lease || !session) return
 
-    if (isDemo) {
+    // Demo accounts and the PAYMENTS_MOCK flag both skip Stripe: brief loading
+    // → celebration, no PaymentIntent and no card form. Flip PAYMENTS_MOCK to
+    // false (src/constants/config.ts) to restore the real Stripe flow below.
+    if (isDemo || PAYMENTS_MOCK) {
       setPhase('processing')
       await new Promise(resolve => setTimeout(resolve, 2000))
+      markDepositPaidMock(lease.id)
       setPhase('celebration')
       return
     }
@@ -264,7 +264,7 @@ export default function PaymentScreen() {
       setPhase('card_input')
     } catch (error: any) {
       console.error('Payment intent error:', error)
-      Alert.alert('Payment Failed', error.message || 'Something went wrong. Please try again.')
+      Alert.alert(t('payment.paymentFailedTitle'), t('payment.somethingWrong'))
     } finally {
       setIntentLoading(false)
     }
@@ -275,7 +275,7 @@ export default function PaymentScreen() {
   }
 
   const handlePaymentError = (msg: string) => {
-    Alert.alert('Payment Failed', msg)
+    Alert.alert(t('payment.paymentFailedTitle'), msg)
     setPhase('card_input') // stay on card form so user can retry
   }
 
@@ -311,19 +311,21 @@ export default function PaymentScreen() {
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* Back Button */}
-        <TouchableOpacity
-          style={styles.backButton}
+        <Button
+          variant="secondary"
+          size="sm"
+          fullWidth={false}
+          label={t('payment.backButton')}
           onPress={() => phase === 'card_input' ? setPhase('summary') : router.back()}
-        >
-          <Text style={styles.backText}>← Back</Text>
-        </TouchableOpacity>
+          style={styles.backButton}
+        />
 
         {/* Property Hero Image */}
         {photoUrl ? (
           <Image source={{ uri: photoUrl }} style={styles.heroImage} />
         ) : (
           <LinearGradient
-            colors={[COLORS.primary, COLORS.accent]}
+            colors={[COLORS.primary, COLORS.sandDeep]}
             style={styles.heroImage}
           >
             <Home size={48} color="#FFFFFF" strokeWidth={2} />
@@ -331,59 +333,50 @@ export default function PaymentScreen() {
         )}
 
         {/* Payment Summary Card */}
-        <View style={styles.card}>
+        <Card padded={false} elevation="e3" style={styles.card}>
           <Text style={styles.propertyAddress}>
-            {property?.address || 'Property'}
+            {property?.address || t('payment.propertyFallback')}
           </Text>
           <Text style={styles.propertyCity}>{property?.city}</Text>
 
           <View style={styles.divider} />
 
-          <Text style={styles.depositLabel}>SECURITY DEPOSIT</Text>
+          <Text style={styles.depositLabel}>{t('payment.securityDepositLabel')}</Text>
           <Text style={styles.depositAmount}>{formatPrice(depositAmount)}</Text>
 
           <View style={styles.divider} />
 
           <View style={styles.breakdownRow}>
-            <Text style={styles.breakdownLabel}>Monthly Rent</Text>
+            <Text style={styles.breakdownLabel}>{t('payment.monthlyRentLabel')}</Text>
             <Text style={styles.breakdownValue}>{formatPrice(monthlyRent)}</Text>
           </View>
           <View style={styles.breakdownRow}>
-            <Text style={styles.breakdownLabel}>Lease Term</Text>
-            <Text style={styles.breakdownValue}>{leaseMonths} months</Text>
+            <Text style={styles.breakdownLabel}>{t('payment.leaseTermLabel')}</Text>
+            <Text style={styles.breakdownValue}>{t('payment.leaseTermMonths', { count: leaseMonths })}</Text>
           </View>
           <View style={styles.breakdownRow}>
-            <Text style={styles.breakdownLabel}>Landlord</Text>
+            <Text style={styles.breakdownLabel}>{t('payment.landlordLabel')}</Text>
             <Text style={styles.breakdownValue}>{landlord?.full_name || '—'}</Text>
           </View>
-        </View>
+        </Card>
 
         {/* Phase: Summary → show Pay button */}
         {phase === 'summary' && (
-          <>
-            <TouchableOpacity
-              style={[styles.payButton, intentLoading && styles.payButtonDisabled]}
+          <View style={styles.ctaWrap}>
+            <Button
+              label={t('payment.payDepositButton', { amount: formatPrice(depositAmount) })}
               onPress={handlePayDeposit}
-              disabled={intentLoading}
-              activeOpacity={0.8}
-            >
-              {intentLoading ? (
-                <ActivityIndicator color={COLORS.white} />
-              ) : (
-                <Text style={styles.payButtonText}>
-                  Pay Deposit — {formatPrice(depositAmount)}
-                </Text>
-              )}
-            </TouchableOpacity>
+              loading={intentLoading}
+            />
             <View style={styles.stripeBadge}>
-              <Text style={styles.stripeBadgeText}>Secured by Stripe</Text>
+              <Text style={styles.stripeBadgeText}>{t('payment.securedByStripe')}</Text>
             </View>
-          </>
+          </View>
         )}
 
         {/* Phase: Card Input → show Stripe CardElement, then Confirm button */}
         {phase === 'card_input' && clientSecret && paymentId && (
-          <View style={{ marginHorizontal: SPACING.lg, marginTop: SPACING.xl }}>
+          <View style={styles.cardInputWrap}>
             <Elements stripe={stripePromise}>
               <CardForm
                 depositAmount={depositAmount}
@@ -402,7 +395,7 @@ export default function PaymentScreen() {
       {phase === 'processing' && (
         <View style={styles.processingOverlay}>
           <ActivityIndicator size="large" color={COLORS.white} />
-          <Text style={styles.processingText}>Processing payment...</Text>
+          <Text style={styles.processingText}>{t('payment.processingPayment')}</Text>
         </View>
       )}
     </View>
@@ -412,13 +405,13 @@ export default function PaymentScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.page,
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.page,
   },
   scrollContent: {
     paddingBottom: 60,
@@ -428,15 +421,6 @@ const styles = StyleSheet.create({
     top: Platform.OS === 'web' ? 20 : 50,
     left: 20,
     zIndex: 10,
-    backgroundColor: 'rgba(255,255,255,0.9)',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-  },
-  backText: {
-    fontFamily: FONTS.semiBold,
-    fontSize: 14,
-    color: COLORS.text,
   },
   heroImage: {
     width: '100%',
@@ -444,115 +428,83 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  heroPlaceholder: {
-    fontSize: 64,
-    opacity: 0.5,
-  },
   card: {
-    backgroundColor: COLORS.white,
     marginHorizontal: SPACING.lg,
     marginTop: -30,
-    borderRadius: 24,
     padding: SPACING.xl,
-    shadowColor: COLORS.text,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    elevation: 4,
   },
   propertyAddress: {
-    fontFamily: FONTS.bold,
-    fontSize: 20,
-    color: COLORS.text,
+    ...TYPE.h2,
+    color: COLORS.inkStrong,
   },
   propertyCity: {
-    fontFamily: FONTS.regular,
-    fontSize: 14,
-    color: COLORS.muted,
+    ...TYPE.bodyMedium,
+    color: COLORS.inkMuted,
     marginTop: 4,
   },
   divider: {
     height: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.border,
     marginVertical: SPACING.md,
   },
   depositLabel: {
-    fontFamily: FONTS.semiBold,
-    fontSize: 12,
-    color: COLORS.muted,
-    letterSpacing: 1.5,
+    ...TYPE.label,
+    color: COLORS.inkMuted,
   },
   depositAmount: {
-    fontFamily: FONTS.bold,
-    fontSize: 36,
-    color: COLORS.text,
+    ...TYPE.display,
+    color: COLORS.inkStrong,
     marginTop: 4,
+    ...NUMERIC,
   },
   breakdownRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: SPACING.md,
     paddingVertical: 8,
   },
   breakdownLabel: {
-    fontFamily: FONTS.regular,
-    fontSize: 15,
-    color: COLORS.muted,
+    ...TYPE.body,
+    color: COLORS.inkMuted,
   },
   breakdownValue: {
-    fontFamily: FONTS.semiBold,
-    fontSize: 15,
-    color: COLORS.text,
+    ...TYPE.bodyMedium,
+    color: COLORS.inkStrong,
+    ...NUMERIC,
+  },
+  ctaWrap: {
+    marginHorizontal: SPACING.lg,
+    marginTop: SPACING.xl,
+  },
+  cardInputWrap: {
+    marginHorizontal: SPACING.lg,
+    marginTop: SPACING.xl,
   },
   // ── Card form ──
   cardFormContainer: {
     marginTop: SPACING.sm,
   },
   cardFormTitle: {
-    fontFamily: FONTS.bold,
-    fontSize: 16,
-    color: COLORS.text,
+    ...TYPE.h3,
+    color: COLORS.inkStrong,
     marginBottom: SPACING.md,
   },
   cardElementWrapper: {
-    backgroundColor: COLORS.white,
-    borderRadius: 12,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADII.md,
     borderWidth: 1,
-    borderColor: COLORS.secondary,
+    borderColor: COLORS.border,
     padding: SPACING.md,
     marginBottom: SPACING.lg,
-  },
-  // ── Buttons ──
-  payButton: {
-    backgroundColor: COLORS.primary,
-    marginHorizontal: SPACING.lg,
-    marginTop: SPACING.xl,
-    height: 56,
-    borderRadius: 16,
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 4,
-  },
-  payButtonDisabled: {
-    opacity: 0.5,
-  },
-  payButtonText: {
-    fontFamily: FONTS.bold,
-    fontSize: 18,
-    color: COLORS.white,
   },
   stripeBadge: {
     alignItems: 'center',
     marginTop: SPACING.lg,
   },
   stripeBadgeText: {
-    fontFamily: FONTS.regular,
-    fontSize: 13,
-    color: COLORS.muted,
+    ...TYPE.caption,
+    color: COLORS.inkMuted,
   },
   processingOverlay: {
     ...StyleSheet.absoluteFillObject,
@@ -562,8 +514,7 @@ const styles = StyleSheet.create({
     zIndex: 100,
   },
   processingText: {
-    fontFamily: FONTS.semiBold,
-    fontSize: 16,
+    ...TYPE.h3,
     color: COLORS.white,
     marginTop: SPACING.md,
   },

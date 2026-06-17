@@ -3,16 +3,18 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   FlatList,
   ActivityIndicator,
   SafeAreaView,
-  Platform,
 } from 'react-native'
+import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import { Notification } from '../types/database'
-import { COLORS, SPACING, FONTS } from '../theme/theme'
+import { COLORS, SPACING, TYPE, RADII } from '../theme/theme'
+import { formatDate } from '../utils/format'
+import { getLeadStatusLabel } from '../constants/statusOptions'
 import { MessageCircle, TrendingUp, FilePen, Bell, BellOff } from 'lucide-react-native'
+import { Card, Button, EmptyState } from '../ui'
 
 interface NotificationCenterProps {
   onClose: () => void
@@ -21,6 +23,7 @@ interface NotificationCenterProps {
 }
 
 export default function NotificationCenter({ onClose, onAction, userId }: NotificationCenterProps) {
+  const { t } = useTranslation()
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -90,7 +93,7 @@ export default function NotificationCenter({ onClose, onAction, userId }: Notifi
   }
 
   const renderNotification = ({ item }: { item: Notification }) => {
-    const time = new Date(item.created_at).toLocaleDateString([], {
+    const time = formatDate(item.created_at, {
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
@@ -98,17 +101,42 @@ export default function NotificationCenter({ onClose, onAction, userId }: Notifi
     })
 
     const getIcon = (type: string) => {
-      const iconProps = { size: 20, color: COLORS.text, strokeWidth: 2 } as const
+      const iconProps = { size: 20, color: COLORS.inkStrong, strokeWidth: 2 } as const
       switch (type) {
         case 'new_message': return <MessageCircle {...iconProps} />
-        case 'lead_update': return <TrendingUp {...iconProps} />
-        case 'lease_signed': return <FilePen {...iconProps} />
+        case 'lease_sent': return <FilePen {...iconProps} />
+        case 'new_lead':
+        case 'lead_status_update':
+        case 'deposit_confirmed':
+        case 'deposit_received': return <TrendingUp {...iconProps} />
         default: return <Bell {...iconProps} />
       }
     }
 
+    // Localize copy from the canonical type + params at read time. Status params
+    // route through the label helper so they localize too. Falls back to the
+    // legacy stored title/content (or a generic title) for unknown types.
+    const rawParams = (item.params ?? {}) as Record<string, unknown>
+    const renderParams: Record<string, unknown> = { ...rawParams }
+    if (typeof rawParams.status === 'string') {
+      renderParams.status = getLeadStatusLabel(rawParams.status, t)
+    }
+    renderParams.renterName = rawParams.renterName || t('notifications.fallbackName')
+    renderParams.senderName = rawParams.senderName || t('notifications.fallbackName')
+    renderParams.propertyName = rawParams.propertyName || t('notifications.fallbackProperty')
+
+    const title = t(`notifications.types.${item.type}.title`, {
+      ...renderParams,
+      defaultValue: item.title ?? t('notifications.fallbackTitle'),
+    })
+    const body = t(`notifications.types.${item.type}.body`, {
+      ...renderParams,
+      defaultValue: item.content ?? '',
+    })
+
     return (
-      <TouchableOpacity
+      <Card
+        elevation="e1"
         style={[styles.notificationCard, !item.is_read && styles.unreadCard]}
         onPress={() => {
           markAsRead(item.id)
@@ -120,23 +148,27 @@ export default function NotificationCenter({ onClose, onAction, userId }: Notifi
         </View>
         <View style={styles.contentContainer}>
           <View style={styles.notifHeader}>
-            <Text style={styles.title} numberOfLines={1}>{item.title}</Text>
+            <Text style={styles.title} numberOfLines={1}>{title}</Text>
             {!item.is_read && <View style={styles.unreadDot} />}
           </View>
-          <Text style={styles.content} numberOfLines={2}>{item.content}</Text>
+          <Text style={styles.content} numberOfLines={2}>{body}</Text>
           <Text style={styles.timestamp}>{time}</Text>
         </View>
-      </TouchableOpacity>
+      </Card>
     )
   }
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Notifications</Text>
-        <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-          <Text style={styles.closeButtonText}>Done</Text>
-        </TouchableOpacity>
+        <Text style={styles.headerTitle}>{t('notifications.headerTitle')}</Text>
+        <Button
+          variant="secondary"
+          size="sm"
+          fullWidth={false}
+          label={t('notifications.doneButton')}
+          onPress={onClose}
+        />
       </View>
 
       {loading && !refreshing ? (
@@ -152,10 +184,10 @@ export default function NotificationCenter({ onClose, onAction, userId }: Notifi
           onRefresh={fetchNotifications}
           refreshing={refreshing}
           ListEmptyComponent={
-            <View style={styles.emptyContainer}>
-              <BellOff size={48} color={COLORS.muted} strokeWidth={2} style={{ marginBottom: SPACING.md, opacity: 0.5 }} />
-              <Text style={styles.emptyText}>All caught up! No new notifications.</Text>
-            </View>
+            <EmptyState
+              icon={<BellOff size={48} color={COLORS.inkMuted} strokeWidth={2} />}
+              title={t('notifications.emptyState')}
+            />
           }
         />
       )}
@@ -166,7 +198,7 @@ export default function NotificationCenter({ onClose, onAction, userId }: Notifi
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.page,
     position: 'absolute',
     top: 0,
     bottom: 0,
@@ -178,67 +210,38 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: SPACING.md,
     padding: SPACING.md,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.surface,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.cardBackground,
+    borderBottomColor: COLORS.border,
   },
   headerTitle: {
-    fontSize: 20,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
-  },
-  closeButton: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    backgroundColor: COLORS.cardBackground,
-    borderRadius: 12,
-  },
-  closeButtonText: {
-    fontSize: 14,
-    fontFamily: FONTS.bold,
-    color: COLORS.primary,
+    ...TYPE.h2,
+    color: COLORS.inkStrong,
+    flex: 1,
   },
   listContent: {
     padding: 12,
+    flexGrow: 1,
   },
   notificationCard: {
     flexDirection: 'row',
-    backgroundColor: COLORS.white,
-    borderRadius: 16,
-    padding: SPACING.md,
     marginBottom: 12,
-    ...Platform.select({
-      ios: {
-        shadowColor: COLORS.text,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 8,
-      },
-      android: {
-        elevation: 2,
-      },
-      web: {
-        boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-      },
-    } as any),
   },
   unreadCard: {
-    backgroundColor: COLORS.cardBackground,
+    backgroundColor: COLORS.trustTint,
     borderLeftWidth: 4,
-    borderLeftColor: COLORS.accent,
+    borderLeftColor: COLORS.trust,
   },
   iconContainer: {
     width: 44,
     height: 44,
-    borderRadius: 22,
-    backgroundColor: COLORS.cardBackground,
+    borderRadius: RADII.full,
+    backgroundColor: COLORS.surfaceAlt,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
-  },
-  icon: {
-    fontSize: 20,
   },
   contentContainer: {
     flex: 1,
@@ -250,48 +253,29 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   title: {
-    fontSize: 15,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
+    ...TYPE.h3,
+    color: COLORS.inkStrong,
     flex: 1,
   },
   unreadDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: COLORS.accent,
+    backgroundColor: COLORS.trust,
     marginLeft: 8,
   },
   content: {
-    fontSize: 14,
-    color: COLORS.text,
-    lineHeight: 20,
+    ...TYPE.bodyMedium,
+    color: COLORS.ink,
     marginBottom: 6,
   },
   timestamp: {
-    fontSize: 11,
-    color: COLORS.muted,
-    fontFamily: FONTS.medium,
+    ...TYPE.micro,
+    color: COLORS.inkMuted,
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  emptyContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 100,
-  },
-  emptyIcon: {
-    fontSize: 48,
-    marginBottom: SPACING.md,
-    opacity: 0.5,
-  },
-  emptyText: {
-    fontSize: 16,
-    color: COLORS.muted,
-    fontFamily: FONTS.medium,
   },
 })

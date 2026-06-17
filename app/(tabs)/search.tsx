@@ -6,20 +6,22 @@ import {
   TextInput,
   TouchableOpacity,
   Image,
-  ActivityIndicator,
   FlatList,
   Dimensions,
   Platform,
   ScrollView,
 } from 'react-native'
+import Animated from 'react-native-reanimated'
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../src/lib/supabase'
-import { COLORS, SPACING, FONTS } from '../../src/theme/theme'
+import { COLORS, SPACING, FONTS, TYPE, RADII, NUMERIC } from '../../src/theme/theme'
 import type { Property as DBProperty } from '../../src/types/database'
+import { getPropertyTypeLabel } from '../../src/constants/propertyOptions'
 import SearchFilterModal from '../../src/components/SearchFilterModal'
 import type { SearchFilters } from '../../src/components/SearchFilterModal'
 import { formatPrice } from '../../src/utils/currency'
+import { formatDate } from '../../src/utils/format'
 import {
   Search as SearchIcon,
   X,
@@ -33,6 +35,7 @@ import {
 } from 'lucide-react-native'
 import { useSavedProperties } from '../../src/hooks/useSavedProperties'
 import { useSession } from '../../src/providers/SessionProvider'
+import { Card, Button, Badge, EmptyState, Skeleton, staggeredEntering } from '../../src/ui'
 
 interface PropertyWithRating extends DBProperty {
   avg_rating?: number
@@ -71,10 +74,23 @@ function countActiveFilters(filters: SearchFilters): number {
 }
 
 function formatChipDate(date: Date): string {
-  return date.toLocaleDateString('es-MX', {
+  return formatDate(date, {
     month: 'short',
     day: 'numeric',
   })
+}
+
+function SkeletonCard() {
+  return (
+    <View style={styles.skeletonCard}>
+      <Skeleton height={220} radius={0} />
+      <View style={styles.skeletonBody}>
+        <Skeleton width="40%" height={22} />
+        <Skeleton width="70%" height={16} />
+        <Skeleton width="50%" height={16} />
+      </View>
+    </View>
+  )
 }
 
 export default function SearchScreen() {
@@ -207,8 +223,7 @@ export default function SearchScreen() {
           onPress={removeBedroomFilter}
         >
           <Text style={styles.chipText}>
-            {filters.bedrooms === 4 ? '3+' : filters.bedrooms}{' '}
-            {t('common.bed', 'bed')}
+            {t('search.bedroomChipLabel', { label: filters.bedrooms === 4 ? t('search.bedrooms3Plus') : filters.bedrooms })}
           </Text>
           <X size={14} color={COLORS.primary} strokeWidth={2} />
         </TouchableOpacity>
@@ -232,7 +247,7 @@ export default function SearchScreen() {
     return chips
   }
 
-  const renderCard = ({ item }: { item: PropertyWithRating }) => {
+  const renderCard = ({ item, index }: { item: PropertyWithRating; index: number }) => {
     const photos =
       item.photos && item.photos.length > 0
         ? item.photos
@@ -242,100 +257,96 @@ export default function SearchScreen() {
           ]
 
     return (
-      <TouchableOpacity
-        style={styles.card}
-        onPress={() => handleCardPress(item)}
-        activeOpacity={0.85}
-      >
-        <View style={styles.photoContainer}>
-          <ScrollView
-            horizontal
-            pagingEnabled
-            showsHorizontalScrollIndicator={false}
-            scrollEventThrottle={16}
-          >
-            {photos.map((photo, index) => (
-              <Image
-                key={index}
-                source={{ uri: photo }}
-                style={styles.photo}
-                resizeMode="cover"
-              />
-            ))}
-          </ScrollView>
-          {photos.length > 1 && (
-            <View style={styles.indicatorContainer}>
-              {photos.map((_, index) => (
-                <View
-                  key={index}
-                  style={[styles.indicator, index === 0 && styles.indicatorActive]}
+      <Animated.View entering={staggeredEntering(index)}>
+        <Card padded={false} onPress={() => handleCardPress(item)} style={styles.card}>
+          <View style={styles.photoContainer}>
+            <ScrollView
+              horizontal
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              scrollEventThrottle={16}
+            >
+              {photos.map((photo, photoIndex) => (
+                <Image
+                  key={photoIndex}
+                  source={{ uri: photo }}
+                  style={styles.photo}
+                  resizeMode="cover"
                 />
               ))}
-            </View>
-          )}
-          {role === 'renter' && (
-            <TouchableOpacity
-              style={styles.heartButton}
-              onPress={() => toggleSave(item.id)}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            >
-              <Heart
-                size={18}
-                color={isPropertySaved(item.id) ? COLORS.primary : COLORS.muted}
-                fill={isPropertySaved(item.id) ? COLORS.primary : 'none'}
-                strokeWidth={2}
-              />
-            </TouchableOpacity>
-          )}
-        </View>
+            </ScrollView>
+            {photos.length > 1 && (
+              <View style={styles.indicatorContainer}>
+                {photos.map((_, photoIndex) => (
+                  <View
+                    key={photoIndex}
+                    style={[styles.indicator, photoIndex === 0 && styles.indicatorActive]}
+                  />
+                ))}
+              </View>
+            )}
+            {role === 'renter' && (
+              <TouchableOpacity
+                style={styles.heartButton}
+                onPress={() => toggleSave(item.id)}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <Heart
+                  size={18}
+                  color={isPropertySaved(item.id) ? COLORS.primary : COLORS.inkMuted}
+                  fill={isPropertySaved(item.id) ? COLORS.primary : 'none'}
+                  strokeWidth={2}
+                />
+              </TouchableOpacity>
+            )}
+          </View>
 
-        <View style={styles.cardContent}>
-          <View style={styles.priceRow}>
-            <Text style={styles.price}>
-              {formatPrice(item.monthly_rent_mxn)}
-              <Text style={styles.priceLabel}>/{t('common.month', 'mo')}</Text>
+          <View style={styles.cardContent}>
+            <View style={styles.priceRow}>
+              <Text style={styles.price}>
+                {formatPrice(item.monthly_rent_mxn)}
+                <Text style={styles.priceLabel}>/{t('listing.perMonth', 'mo')}</Text>
+              </Text>
+              <Badge label={getPropertyTypeLabel(item.property_type, t)} tone="neutral" />
+            </View>
+
+            <View style={styles.ratingRow}>
+              <View style={styles.ratingInner}>
+                <Star
+                  size={14}
+                  color={COLORS.warning}
+                  fill={COLORS.warning}
+                  strokeWidth={2}
+                />
+                <Text style={styles.ratingText}>
+                  {item.avg_rating ? item.avg_rating.toFixed(1) : t('listing.card.ratingNew')}
+                  {item.review_count ? ` (${item.review_count})` : ''}
+                </Text>
+              </View>
+            </View>
+
+            <Text style={styles.address} numberOfLines={1}>
+              {item.address}
             </Text>
-            <View style={styles.typeBadge}>
-              <Text style={styles.typeBadgeText}>{item.property_type}</Text>
+            <Text style={styles.city}>{item.city}</Text>
+
+            <View style={styles.detailsRow}>
+              <View style={styles.detailItem}>
+                <BedDouble size={18} color={COLORS.inkMuted} strokeWidth={2} />
+                <Text style={styles.detailText}>
+                  {t('listing.bedCount', { count: item.bedrooms })}
+                </Text>
+              </View>
+              <View style={styles.detailItem}>
+                <ShowerHead size={18} color={COLORS.inkMuted} strokeWidth={2} />
+                <Text style={styles.detailText}>
+                  {t('listing.bathCount', { count: item.bathrooms })}
+                </Text>
+              </View>
             </View>
           </View>
-
-          <View style={styles.ratingRow}>
-            <View style={styles.ratingInner}>
-              <Star
-                size={14}
-                color={COLORS.secondary}
-                fill={COLORS.secondary}
-                strokeWidth={2}
-              />
-              <Text style={styles.ratingText}>
-                {item.avg_rating ? item.avg_rating.toFixed(1) : 'New'}
-                {item.review_count ? ` (${item.review_count})` : ''}
-              </Text>
-            </View>
-          </View>
-
-          <Text style={styles.address} numberOfLines={1}>
-            {item.address}
-          </Text>
-          <Text style={styles.city}>{item.city}</Text>
-
-          <View style={styles.detailsRow}>
-            <View style={styles.detailItem}>
-              <BedDouble size={18} color={COLORS.muted} strokeWidth={2} />
-              <Text style={styles.detailText}>
-                {item.bedrooms} {t('common.bed', 'bed')}
-              </Text>
-            </View>
-            <View style={styles.detailItem}>
-              <ShowerHead size={18} color={COLORS.muted} strokeWidth={2} />
-              <Text style={styles.detailText}>
-                {item.bathrooms} {t('common.bath', 'bath')}
-              </Text>
-            </View>
-          </View>
-        </View>
-      </TouchableOpacity>
+        </Card>
+      </Animated.View>
     )
   }
 
@@ -350,14 +361,14 @@ export default function SearchScreen() {
           <View style={styles.searchBar}>
             <SearchIcon
               size={16}
-              color={COLORS.muted}
+              color={COLORS.inkMuted}
               strokeWidth={2}
               style={{ marginRight: SPACING.sm }}
             />
             <TextInput
               style={styles.searchInput}
-              placeholder={t('common.search', 'Search by address or city...')}
-              placeholderTextColor={COLORS.muted}
+              placeholder={t('search.placeholder', 'Search by address or city...')}
+              placeholderTextColor={COLORS.inkMuted}
               value={searchQuery}
               onChangeText={setSearchQuery}
               autoCapitalize="words"
@@ -367,7 +378,7 @@ export default function SearchScreen() {
                 onPress={() => setSearchQuery('')}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               >
-                <X size={16} color={COLORS.muted} strokeWidth={2} />
+                <X size={16} color={COLORS.inkMuted} strokeWidth={2} />
               </TouchableOpacity>
             )}
           </View>
@@ -381,7 +392,7 @@ export default function SearchScreen() {
           >
             <SlidersHorizontal
               size={20}
-              color={activeCount > 0 ? COLORS.white : COLORS.muted}
+              color={activeCount > 0 ? COLORS.white : COLORS.inkMuted}
               strokeWidth={2}
             />
             {activeCount > 0 && (
@@ -407,37 +418,32 @@ export default function SearchScreen() {
         {!loading && (
           <View style={styles.resultsContainer}>
             <Text style={styles.resultsText}>
-              {properties.length} {properties.length === 1 ? 'property' : 'properties'} found
+              {t('listing.feed.resultsCount', { count: properties.length })}
             </Text>
           </View>
         )}
 
         {/* Content area */}
         {loading ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={COLORS.primary} />
+          <View style={styles.listContent}>
+            {[0, 1, 2].map((i) => (
+              <SkeletonCard key={i} />
+            ))}
           </View>
         ) : properties.length === 0 ? (
-          <View style={styles.emptyContainer}>
-            <Home
-              size={64}
-              color={COLORS.muted}
-              strokeWidth={2}
-              style={{ marginBottom: SPACING.md, opacity: 0.5 }}
-            />
-            <Text style={styles.emptyTitle}>No properties match your filters</Text>
-            <Text style={styles.emptyText}>
-              Try adjusting your filters or search area
-            </Text>
-            {hasActiveFilters(filters) && (
-              <TouchableOpacity
-                style={styles.clearAllButton}
-                onPress={() => setFilters(DEFAULT_FILTERS)}
-              >
-                <Text style={styles.clearAllButtonText}>Clear all filters</Text>
-              </TouchableOpacity>
-            )}
-          </View>
+          <EmptyState
+            icon={<Home size={64} color={COLORS.inkMuted} strokeWidth={2} />}
+            title={t('search.emptyTitle')}
+            description={t('listing.feed.emptySubtitle')}
+            action={
+              hasActiveFilters(filters) ? (
+                <Button
+                  label={t('search.clearAllFilters')}
+                  onPress={() => setFilters(DEFAULT_FILTERS)}
+                />
+              ) : undefined
+            }
+          />
         ) : (
           <FlatList
             data={properties}
@@ -463,16 +469,16 @@ const styles = StyleSheet.create({
   mainWrapper: {
     flex: 1,
     alignItems: 'center',
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.page,
   },
   container: {
     flex: 1,
     width: '100%',
     maxWidth: MAX_CONTENT_WIDTH,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.surface,
     ...(IS_WEB
       ? {
-          shadowColor: COLORS.text,
+          shadowColor: COLORS.inkStrong,
           shadowOffset: { width: 0, height: 4 },
           shadowOpacity: 0.08,
           shadowRadius: 12,
@@ -482,36 +488,35 @@ const styles = StyleSheet.create({
   searchContainer: {
     flexDirection: 'row',
     padding: SPACING.md,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.surface,
     gap: 12,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.cardBackground,
+    borderBottomColor: COLORS.border,
   },
   searchBar: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.cardBackground,
-    borderRadius: 24,
+    backgroundColor: COLORS.surfaceAlt,
+    borderRadius: RADII.full,
     paddingHorizontal: SPACING.md,
     height: 48,
   },
   searchInput: {
     flex: 1,
-    fontSize: 16,
-    color: COLORS.text,
-    fontFamily: FONTS.regular,
+    ...TYPE.bodyLg,
+    color: COLORS.inkStrong,
     outlineStyle: 'none',
   } as any,
   filterButton: {
     width: 48,
     height: 48,
-    borderRadius: 24,
-    backgroundColor: COLORS.white,
+    borderRadius: RADII.full,
+    backgroundColor: COLORS.surface,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: COLORS.secondary,
+    borderColor: COLORS.border,
   },
   filterButtonActive: {
     backgroundColor: COLORS.primary,
@@ -521,14 +526,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -4,
     right: -4,
-    backgroundColor: COLORS.accent,
+    backgroundColor: COLORS.primary,
     borderRadius: 10,
     minWidth: 20,
     height: 20,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
-    borderColor: COLORS.white,
+    borderColor: COLORS.surface,
   },
   filterBadgeText: {
     color: COLORS.white,
@@ -540,53 +545,41 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.sm,
     gap: 8,
     flexDirection: 'row',
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.surface,
   },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: COLORS.cardBackground,
-    borderRadius: 20,
+    backgroundColor: COLORS.primaryTint,
+    borderRadius: RADII.full,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderWidth: 1,
-    borderColor: COLORS.secondary,
   },
   chipText: {
-    fontSize: 13,
-    fontFamily: FONTS.medium,
-    color: COLORS.text,
+    ...TYPE.bodyMedium,
+    color: COLORS.primary,
   },
   resultsContainer: {
     paddingHorizontal: SPACING.md,
     paddingVertical: 12,
-    backgroundColor: COLORS.cardBackground,
+    backgroundColor: COLORS.surfaceAlt,
   },
   resultsText: {
-    fontSize: 13,
-    color: COLORS.muted,
-    fontFamily: FONTS.medium,
+    ...TYPE.caption,
+    color: COLORS.inkMuted,
   },
   listContent: {
     padding: SPACING.md,
     gap: SPACING.lg,
   },
-  card: {
-    backgroundColor: COLORS.white,
-    borderRadius: 16,
-    overflow: 'hidden',
-    elevation: 4,
-    shadowColor: COLORS.text,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    marginBottom: SPACING.sm,
-  },
+  card: { overflow: 'hidden' },
+  skeletonCard: { backgroundColor: COLORS.surface, borderRadius: RADII.lg, overflow: 'hidden' },
+  skeletonBody: { padding: SPACING.md, gap: SPACING.sm },
   photoContainer: {
     width: '100%',
     height: 280,
-    backgroundColor: COLORS.cardBackground,
+    backgroundColor: COLORS.surfaceAlt,
     position: 'relative' as const,
   },
   heartButton: {
@@ -633,29 +626,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: SPACING.sm,
   },
   price: {
-    fontSize: 22,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
+    ...TYPE.h2,
+    color: COLORS.inkStrong,
+    ...NUMERIC,
   },
   priceLabel: {
-    fontSize: 14,
-    color: COLORS.muted,
-    fontFamily: FONTS.regular,
-  },
-  typeBadge: {
-    backgroundColor: COLORS.cardBackground,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 6,
-  },
-  typeBadgeText: {
-    fontSize: 12,
-    fontFamily: FONTS.semiBold,
-    color: COLORS.muted,
-    textTransform: 'uppercase',
+    ...TYPE.body,
+    color: COLORS.inkMuted,
   },
   ratingRow: {
     marginBottom: SPACING.sm,
@@ -666,19 +646,18 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   ratingText: {
-    fontSize: 14,
-    fontFamily: FONTS.bold,
-    color: COLORS.secondary,
+    ...TYPE.bodyMedium,
+    color: COLORS.inkStrong,
+    ...NUMERIC,
   },
   address: {
-    fontSize: 17,
-    fontFamily: FONTS.semiBold,
-    color: COLORS.text,
-    marginBottom: 4,
+    ...TYPE.h3,
+    color: COLORS.inkStrong,
+    marginBottom: SPACING.xs,
   },
   city: {
-    fontSize: 15,
-    color: COLORS.muted,
+    ...TYPE.body,
+    color: COLORS.inkMuted,
     marginBottom: SPACING.md,
   },
   detailsRow: {
@@ -691,45 +670,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   detailText: {
-    fontSize: 15,
-    color: COLORS.text,
-    fontFamily: FONTS.medium,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    minHeight: 400,
-  },
-  emptyContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: SPACING.lg,
-    minHeight: 400,
-  },
-  emptyTitle: {
-    fontSize: 20,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
-    marginBottom: SPACING.sm,
-  },
-  emptyText: {
-    fontSize: 15,
-    fontFamily: FONTS.regular,
-    color: COLORS.muted,
-    textAlign: 'center',
-  },
-  clearAllButton: {
-    marginTop: SPACING.lg,
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 12,
-    backgroundColor: COLORS.primary,
-  },
-  clearAllButtonText: {
-    fontSize: 15,
-    fontFamily: FONTS.semiBold,
-    color: COLORS.white,
+    ...TYPE.bodyMedium,
+    color: COLORS.ink,
   },
 })

@@ -6,25 +6,27 @@ import {
   TextInput,
   TouchableOpacity,
   Image,
-  ActivityIndicator,
   Dimensions,
   ScrollView,
   FlatList,
   Platform,
   Alert,
 } from 'react-native'
+import Animated from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
+import { getErrorMessage } from '../i18n/errors'
 import { supabase } from '../lib/supabase'
-import { COLORS, SPACING, FONTS } from '../theme/theme'
+import { COLORS, SPACING, FONTS, TYPE, RADII, NUMERIC } from '../theme/theme'
 import { UserRole, Property as DBProperty } from '../types/database'
+import { getPropertyTypeLabel } from '../constants/propertyOptions'
 import SearchFilterModal, { SearchFilters } from './SearchFilterModal'
 import PropertyDetail from './PropertyDetail'
-import ReviewSystem from './ReviewSystem'
 import { Session } from '@supabase/supabase-js'
 import { formatPrice } from '../utils/currency'
 import { BedDouble, ShowerHead, Star, Search as SearchIcon, X, SlidersHorizontal, Home, Heart } from 'lucide-react-native'
 import { useSavedProperties } from '../hooks/useSavedProperties'
 import { useSession } from '../providers/SessionProvider'
+import { Card, Button, Chip, Badge, EmptyState, Skeleton, staggeredEntering } from '../ui'
 
 interface Property extends DBProperty {
   avg_rating?: number
@@ -35,6 +37,19 @@ const { width: WINDOW_WIDTH } = Dimensions.get('window')
 const MAX_CONTENT_WIDTH = 800
 const IS_WEB = Platform.OS === 'web'
 const CARD_WIDTH = IS_WEB ? Math.min(WINDOW_WIDTH - 32, MAX_CONTENT_WIDTH) : WINDOW_WIDTH - 32
+
+function SkeletonCard() {
+  return (
+    <View style={styles.skeletonCard}>
+      <Skeleton height={220} radius={0} />
+      <View style={styles.skeletonBody}>
+        <Skeleton width="40%" height={22} />
+        <Skeleton width="70%" height={16} />
+        <Skeleton width="50%" height={16} />
+      </View>
+    </View>
+  )
+}
 
 const PropertyCard = ({
   item,
@@ -60,12 +75,12 @@ const PropertyCard = ({
       setSendingLead(true)
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) {
-        Alert.alert('Sign In', 'Please sign in to express interest.')
+        Alert.alert(t('listing.interest.signInTitle'), t('listing.interest.signInMessage'))
         return
       }
 
       if (isDemo) {
-        Alert.alert('Success (Demo)', 'Landlord has been notified! They will contact you soon.')
+        Alert.alert(t('listing.interest.successTitleDemo'), t('listing.interest.notifiedMessage'))
         return
       }
 
@@ -78,7 +93,7 @@ const PropertyCard = ({
         .maybeSingle()
 
       if (existing) {
-        Alert.alert('Already Sent', 'You already expressed interest in this property.')
+        Alert.alert(t('listing.interest.alreadySentTitle'), t('listing.interest.alreadySentMessage'))
         return
       }
 
@@ -88,7 +103,7 @@ const PropertyCard = ({
           property_id: item.id,
           renter_id: user.id,
           status: 'Interested',
-          message: 'I am interested in this property!',
+          message: t('listing.interest.defaultMessage'),
         } as any)
 
       if (error) {
@@ -96,11 +111,10 @@ const PropertyCard = ({
         throw error
       }
 
-      Alert.alert('Success', 'Landlord has been notified! They will contact you soon.')
+      Alert.alert(t('common.alerts.success'), t('listing.interest.notifiedMessage'))
     } catch (error: any) {
-      const msg = error?.message || 'Unknown error'
-      console.error('[Lead] handleInterest failed:', msg)
-      Alert.alert('Error', msg)
+      console.error('[Lead] handleInterest failed:', error?.message || error)
+      Alert.alert(t('common.alerts.error'), getErrorMessage('errors.interestFailed', t))
     } finally {
       setSendingLead(false)
     }
@@ -112,8 +126,8 @@ const PropertyCard = ({
     setCurrentPhotoIndex(index)
   }
 
-  const photos = item.photos && item.photos.length > 0 
-    ? item.photos 
+  const photos = item.photos && item.photos.length > 0
+    ? item.photos
     : [
         `https://picsum.photos/seed/${item.id}-1/800/600`,
         `https://picsum.photos/seed/${item.id}-2/800/600`,
@@ -121,7 +135,7 @@ const PropertyCard = ({
       ]
 
   return (
-    <TouchableOpacity style={styles.card} onPress={() => onOpenDetail(item)}>
+    <Card padded={false} onPress={() => onOpenDetail(item)} style={styles.card}>
       <View style={styles.photoCarousel}>
         <ScrollView
           horizontal
@@ -160,7 +174,7 @@ const PropertyCard = ({
           >
             <Heart
               size={18}
-              color={isSaved ? COLORS.primary : COLORS.muted}
+              color={isSaved ? COLORS.primary : COLORS.inkMuted}
               fill={isSaved ? COLORS.primary : 'none'}
               strokeWidth={2}
             />
@@ -172,18 +186,16 @@ const PropertyCard = ({
         <View style={styles.priceRow}>
           <Text style={styles.price}>
             {formatPrice(item.monthly_rent_mxn)}
-            <Text style={styles.priceLabel}>/{t('common.month')}</Text>
+            <Text style={styles.priceLabel}>/{t('listing.perMonth')}</Text>
           </Text>
-          <View style={styles.typeBadge}>
-            <Text style={styles.typeBadgeText}>{item.property_type}</Text>
-          </View>
+          <Badge label={getPropertyTypeLabel(item.property_type, t)} tone="neutral" />
         </View>
 
         <View style={styles.ratingRow}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <Star size={14} color={COLORS.secondary} fill={COLORS.secondary} strokeWidth={2} />
+          <View style={styles.ratingInner}>
+            <Star size={14} color={COLORS.warning} fill={COLORS.warning} strokeWidth={2} />
             <Text style={styles.ratingText}>
-              {item.avg_rating ? item.avg_rating.toFixed(1) : 'New'}
+              {item.avg_rating ? item.avg_rating.toFixed(1) : t('listing.card.ratingNew')}
               {item.review_count ? ` (${item.review_count})` : ''}
             </Text>
           </View>
@@ -196,30 +208,25 @@ const PropertyCard = ({
 
         <View style={styles.detailsRow}>
           <View style={styles.detailItem}>
-            <BedDouble size={18} color={COLORS.muted} strokeWidth={2} />
-            <Text style={styles.detailText}>{item.bedrooms} {t('common.bed')}</Text>
+            <BedDouble size={18} color={COLORS.inkMuted} strokeWidth={2} />
+            <Text style={styles.detailText}>{t('listing.bedCount', { count: item.bedrooms })}</Text>
           </View>
           <View style={styles.detailItem}>
-            <ShowerHead size={18} color={COLORS.muted} strokeWidth={2} />
-            <Text style={styles.detailText}>{item.bathrooms} {t('common.bath')}</Text>
+            <ShowerHead size={18} color={COLORS.inkMuted} strokeWidth={2} />
+            <Text style={styles.detailText}>{t('listing.bathCount', { count: item.bathrooms })}</Text>
           </View>
         </View>
 
         {role === 'renter' && (
-          <TouchableOpacity 
-            style={[styles.interestButton, sendingLead && styles.interestButtonDisabled]}
+          <Button
+            label={t('listing.expressInterestButton')}
             onPress={handleInterest}
-            disabled={sendingLead}
-          >
-            {sendingLead ? (
-              <ActivityIndicator size="small" color={COLORS.white} />
-            ) : (
-              <Text style={styles.interestButtonText}>{t('common.interested')}</Text>
-            )}
-          </TouchableOpacity>
+            loading={sendingLead}
+            style={styles.interestButton}
+          />
         )}
       </View>
-    </TouchableOpacity>
+    </Card>
   )
 }
 
@@ -275,7 +282,7 @@ export default function PropertyFeed({ role, isDemo }: PropertyFeedProps) {
       const orderCol = sortBy === 'newest' ? 'created_at' : 'monthly_rent_mxn'
       const orderAsc = sortBy === 'price_asc'
       const { data, error } = isDemo ? { data: null, error: null } : await query.order(orderCol, { ascending: orderAsc })
-      
+
       let finalProperties: Property[] = []
 
       if (!error && data && data.length > 0) {
@@ -289,8 +296,8 @@ export default function PropertyFeed({ role, isDemo }: PropertyFeedProps) {
 
         finalProperties = data.map((p: any) => {
           const pRatings = ratingsData?.filter((r: any) => r.property_id === p.id) || []
-          const avg = pRatings.length > 0 
-            ? pRatings.reduce((acc: number, r: any) => acc + r.rating, 0) / pRatings.length 
+          const avg = pRatings.length > 0
+            ? pRatings.reduce((acc: number, r: any) => acc + r.rating, 0) / pRatings.length
             : undefined
           return {
             ...p,
@@ -305,7 +312,7 @@ export default function PropertyFeed({ role, isDemo }: PropertyFeedProps) {
             id: 'mock-1',
             address: 'Villa del Mar #45',
             city: 'Cabo San Lucas',
-            property_type: 'Villa',
+            property_type: 'villa',
             bedrooms: 4,
             bathrooms: 4.5,
             monthly_rent_mxn: 85000,
@@ -329,7 +336,7 @@ export default function PropertyFeed({ role, isDemo }: PropertyFeedProps) {
             id: 'mock-2',
             address: 'Condo Pacifico Penthouse',
             city: 'San Jose del Cabo',
-            property_type: 'Condo',
+            property_type: 'condo',
             bedrooms: 2,
             bathrooms: 2,
             monthly_rent_mxn: 35000,
@@ -353,7 +360,7 @@ export default function PropertyFeed({ role, isDemo }: PropertyFeedProps) {
             id: 'mock-3',
             address: 'Baja Sands Loft',
             city: 'Cabo San Lucas',
-            property_type: 'Apartment',
+            property_type: 'apartment',
             bedrooms: 1,
             bathrooms: 1,
             monthly_rent_mxn: 18500,
@@ -400,27 +407,27 @@ export default function PropertyFeed({ role, isDemo }: PropertyFeedProps) {
       <View style={styles.container}>
         <View style={styles.searchContainer}>
           <View style={styles.searchBar}>
-            <SearchIcon size={16} color={COLORS.muted} strokeWidth={2} style={{ marginRight: SPACING.sm }} />
+            <SearchIcon size={16} color={COLORS.inkMuted} strokeWidth={2} style={{ marginRight: SPACING.sm }} />
             <TextInput
               style={styles.searchInput}
-              placeholder={t('common.search')}
-              placeholderTextColor={COLORS.muted}
+              placeholder={t('search.placeholder')}
+              placeholderTextColor={COLORS.inkMuted}
               value={searchQuery}
               onChangeText={setSearchQuery}
               autoCapitalize="words"
             />
             {searchQuery.length > 0 && (
               <TouchableOpacity onPress={() => setSearchQuery('')} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                <X size={16} color={COLORS.muted} strokeWidth={2} />
+                <X size={16} color={COLORS.inkMuted} strokeWidth={2} />
               </TouchableOpacity>
             )}
           </View>
 
-          <TouchableOpacity 
-            style={[styles.filterButton, activeFilterCount() > 0 && styles.filterButtonActive]} 
+          <TouchableOpacity
+            style={[styles.filterButton, activeFilterCount() > 0 && styles.filterButtonActive]}
             onPress={() => setShowFilterModal(true)}
           >
-            <SlidersHorizontal size={20} color={activeFilterCount() > 0 ? COLORS.white : COLORS.muted} strokeWidth={2} />
+            <SlidersHorizontal size={20} color={activeFilterCount() > 0 ? COLORS.white : COLORS.inkMuted} strokeWidth={2} />
             {activeFilterCount() > 0 && (
               <View style={styles.filterBadge}>
                 <Text style={styles.filterBadgeText}>{activeFilterCount()}</Text>
@@ -431,49 +438,50 @@ export default function PropertyFeed({ role, isDemo }: PropertyFeedProps) {
 
         <View style={styles.sortContainer}>
           {(['newest', 'price_asc', 'price_desc'] as const).map((option) => {
-            const label = option === 'newest' ? 'Newest' : option === 'price_asc' ? 'Price ↑' : 'Price ↓'
+            const label = option === 'newest' ? t('listing.sort.newest') : option === 'price_asc' ? t('listing.sort.priceAsc') : t('listing.sort.priceDesc')
             return (
-              <TouchableOpacity
+              <Chip
                 key={option}
-                style={[styles.sortChip, sortBy === option && styles.sortChipActive]}
+                label={label}
+                selected={sortBy === option}
                 onPress={() => setSortBy(option)}
-              >
-                <Text style={[styles.sortChipText, sortBy === option && styles.sortChipTextActive]}>
-                  {label}
-                </Text>
-              </TouchableOpacity>
+              />
             )
           })}
         </View>
 
         {!loading && (
           <View style={styles.resultsContainer}>
-            <Text style={styles.resultsText}>{properties.length} properties found</Text>
+            <Text style={styles.resultsText}>{t('listing.feed.resultsCount', { count: properties.length })}</Text>
           </View>
         )}
 
         {loading ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={COLORS.primary} />
+          <View style={styles.listContent}>
+            {[0, 1, 2].map((i) => (
+              <SkeletonCard key={i} />
+            ))}
           </View>
         ) : properties.length === 0 ? (
-          <View style={styles.emptyContainer}>
-            <Home size={64} color={COLORS.muted} strokeWidth={2} style={{ marginBottom: SPACING.md, opacity: 0.5 }} />
-            <Text style={styles.emptyTitle}>No properties found</Text>
-            <Text style={styles.emptyText}>Try adjusting your filters or search area</Text>
-          </View>
+          <EmptyState
+            icon={<Home size={64} color={COLORS.inkMuted} strokeWidth={2} />}
+            title={t('listing.feed.emptyTitle')}
+            description={t('listing.feed.emptySubtitle')}
+          />
         ) : (
           <FlatList
             data={properties}
-            renderItem={({ item }) => (
-              <PropertyCard
-                item={item}
-                role={role}
-                isDemo={isDemo}
-                onOpenDetail={(p) => setSelectedProperty(p)}
-                onToggleSave={(id) => toggleSave(id)}
-                isSaved={isPropertySaved(item.id)}
-              />
+            renderItem={({ item, index }) => (
+              <Animated.View entering={staggeredEntering(index)}>
+                <PropertyCard
+                  item={item}
+                  role={role}
+                  isDemo={isDemo}
+                  onOpenDetail={(p) => setSelectedProperty(p)}
+                  onToggleSave={(id) => toggleSave(id)}
+                  isSaved={isPropertySaved(item.id)}
+                />
+              </Animated.View>
             )}
             keyExtractor={(item) => item.id}
             contentContainerStyle={styles.listContent}
@@ -489,9 +497,9 @@ export default function PropertyFeed({ role, isDemo }: PropertyFeedProps) {
         />
 
         {selectedProperty && (
-          <PropertyDetail 
-            property={selectedProperty} 
-            onClose={() => setSelectedProperty(null)} 
+          <PropertyDetail
+            property={selectedProperty}
+            onClose={() => setSelectedProperty(null)}
           />
         )}
       </View>
@@ -503,15 +511,15 @@ const styles = StyleSheet.create({
   mainWrapper: {
     flex: 1,
     alignItems: 'center',
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.page,
   },
   container: {
     flex: 1,
     width: '100%',
     maxWidth: MAX_CONTENT_WIDTH,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.surface,
     ...(IS_WEB ? {
-      shadowColor: COLORS.text,
+      shadowColor: COLORS.inkStrong,
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.08,
       shadowRadius: 12,
@@ -520,98 +528,66 @@ const styles = StyleSheet.create({
   searchContainer: {
     flexDirection: 'row',
     padding: SPACING.md,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.surface,
     gap: 12,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.cardBackground,
+    borderBottomColor: COLORS.border,
   },
   searchBar: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.cardBackground,
-    borderRadius: 24,
+    backgroundColor: COLORS.surfaceAlt,
+    borderRadius: RADII.full,
     paddingHorizontal: SPACING.md,
     height: 48,
   },
-  sortContainer: {
-    flexDirection: 'row',
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.sm,
-    gap: 8,
-    backgroundColor: COLORS.white,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.cardBackground,
-  },
-  sortChip: {
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 20,
-    backgroundColor: COLORS.cardBackground,
-    borderWidth: 1,
-    borderColor: COLORS.secondary,
-  },
-  sortChipActive: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
-  },
-  sortChipText: {
-    fontSize: 13,
-    fontFamily: FONTS.medium,
-    color: COLORS.muted,
-  },
-  sortChipTextActive: {
-    color: COLORS.white,
-    fontFamily: FONTS.semiBold,
-  },
-  searchIcon: { fontSize: 16, marginRight: SPACING.sm },
-  searchInput: { flex: 1, fontSize: 16, color: COLORS.text, outlineStyle: 'none' } as any,
-  clearIcon: { fontSize: 16, color: COLORS.muted, padding: 4 },
+  searchInput: { flex: 1, ...TYPE.bodyLg, color: COLORS.inkStrong, outlineStyle: 'none' } as any,
   filterButton: {
     width: 48,
     height: 48,
-    borderRadius: 24,
-    backgroundColor: COLORS.white,
+    borderRadius: RADII.full,
+    backgroundColor: COLORS.surface,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: COLORS.secondary,
+    borderColor: COLORS.border,
   },
   filterButtonActive: {
     backgroundColor: COLORS.primary,
     borderColor: COLORS.primary,
   },
-  filterIcon: { fontSize: 20 },
-  filterIconActive: {},
   filterBadge: {
     position: 'absolute',
     top: -4,
     right: -4,
-    backgroundColor: COLORS.accent,
+    backgroundColor: COLORS.primary,
     borderRadius: 10,
     minWidth: 20,
     height: 20,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
-    borderColor: COLORS.white,
+    borderColor: COLORS.surface,
   },
   filterBadgeText: { color: COLORS.white, fontSize: 11, fontFamily: FONTS.bold },
-  resultsContainer: { paddingHorizontal: SPACING.md, paddingVertical: 12, backgroundColor: COLORS.cardBackground },
-  resultsText: { fontSize: 13, color: COLORS.muted, fontFamily: FONTS.medium },
-  listContent: { padding: SPACING.md, gap: SPACING.lg },
-  card: {
-    backgroundColor: COLORS.white,
-    borderRadius: 16,
-    overflow: 'hidden',
-    elevation: 4,
-    shadowColor: COLORS.text,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    marginBottom: SPACING.sm,
+  sortContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    gap: SPACING.sm,
+    backgroundColor: COLORS.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
   },
-  photoCarousel: { width: '100%', height: 280, backgroundColor: COLORS.cardBackground, position: 'relative' as const },
+  resultsContainer: { paddingHorizontal: SPACING.md, paddingVertical: 12, backgroundColor: COLORS.surfaceAlt },
+  resultsText: { ...TYPE.caption, color: COLORS.inkMuted },
+  listContent: { padding: SPACING.md, gap: SPACING.lg },
+  card: { overflow: 'hidden' },
+  skeletonCard: { backgroundColor: COLORS.surface, borderRadius: RADII.lg, overflow: 'hidden' },
+  skeletonBody: { padding: SPACING.md, gap: SPACING.sm },
+  photoCarousel: { width: '100%', height: 280, backgroundColor: COLORS.surfaceAlt, position: 'relative' as const },
   heartButton: {
     position: 'absolute' as const,
     top: 8,
@@ -638,50 +614,22 @@ const styles = StyleSheet.create({
   indicator: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255, 255, 255, 0.4)' },
   indicatorActive: { backgroundColor: COLORS.white, width: 8, height: 8 },
   cardContent: { padding: SPACING.md },
-  priceRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  price: { fontSize: 22, fontFamily: FONTS.bold, color: COLORS.text },
-  priceLabel: { fontSize: 14, color: COLORS.muted, fontFamily: FONTS.regular },
-  typeBadge: { backgroundColor: COLORS.cardBackground, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6 },
-  typeBadgeText: { fontSize: 12, fontFamily: FONTS.semiBold, color: COLORS.muted, textTransform: 'uppercase' },
-  address: { fontSize: 17, fontFamily: FONTS.semiBold, color: COLORS.text, marginBottom: 4 },
-  city: { fontSize: 15, color: COLORS.muted, marginBottom: SPACING.md },
+  priceRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: SPACING.sm },
+  price: { ...TYPE.h2, color: COLORS.inkStrong, ...NUMERIC },
+  priceLabel: { ...TYPE.body, color: COLORS.inkMuted },
+  address: { ...TYPE.h3, color: COLORS.inkStrong, marginBottom: SPACING.xs },
+  city: { ...TYPE.body, color: COLORS.inkMuted, marginBottom: SPACING.md },
   detailsRow: { flexDirection: 'row', gap: SPACING.md },
   detailItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  detailIcon: { fontSize: 18 },
-  detailText: { fontSize: 15, color: COLORS.text, fontFamily: FONTS.medium },
-  availableRow: { marginTop: SPACING.md, paddingTop: SPACING.md, borderTopWidth: 1, borderTopColor: COLORS.cardBackground },
-  availableText: { fontSize: 13, color: COLORS.primary, fontFamily: FONTS.semiBold },
-  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', minHeight: 400 },
-  emptyContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: SPACING.lg, minHeight: 400 },
-  emptyIcon: { fontSize: 64, marginBottom: SPACING.md, opacity: 0.5 },
-  emptyTitle: { fontSize: 20, fontFamily: FONTS.bold, color: COLORS.text, marginBottom: SPACING.sm },
-  emptyText: { fontSize: 15, fontFamily: FONTS.regular, color: COLORS.muted, textAlign: 'center' },
-  interestButton: {
-    backgroundColor: COLORS.primary,
-    paddingVertical: 12,
-    borderRadius: 12,
-    alignItems: 'center',
-    marginTop: SPACING.md,
-    shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-  },
-  interestButtonDisabled: {
-    opacity: 0.7,
-  },
-  interestButtonText: {
-    color: COLORS.white,
-    fontSize: 15,
-    fontFamily: FONTS.bold,
-  },
+  detailText: { ...TYPE.bodyMedium, color: COLORS.ink },
+  interestButton: { marginTop: SPACING.md },
   ratingRow: {
     marginBottom: SPACING.sm,
   },
+  ratingInner: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   ratingText: {
-    fontSize: 14,
-    fontFamily: FONTS.bold,
-    color: COLORS.secondary,
+    ...TYPE.bodyMedium,
+    color: COLORS.inkStrong,
+    ...NUMERIC,
   },
 })
-

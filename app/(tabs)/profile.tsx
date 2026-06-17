@@ -13,6 +13,7 @@ import {
   Switch,
 } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { useTranslation } from 'react-i18next'
 import i18n from '../../src/i18n'
 import Animated, {
   useSharedValue,
@@ -27,11 +28,14 @@ import Animated, {
 } from 'react-native-reanimated'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useRouter } from 'expo-router'
+import { ChevronRight } from 'lucide-react-native'
 import { useSession } from '../../src/providers/SessionProvider'
 import { supabase } from '../../src/lib/supabase'
 import * as profileService from '../../src/services/profileService'
 import type { Profile } from '../../src/types/database'
-import { COLORS, FONTS, SPACING } from '../../src/theme/theme'
+import { COLORS, FONTS, SPACING, TYPE, RADII, ELEVATION, NUMERIC } from '../../src/theme/theme'
+import { formatDate } from '../../src/utils/format'
+import { Card, Badge, Chip, VerifiedTag } from '../../src/ui'
 
 const CARD_BORDER_RADIUS = 20
 const AVATAR_SIZE = 88
@@ -149,7 +153,7 @@ function AvatarInitials({ name }: { name: string }) {
 
   return (
     <LinearGradient
-      colors={[COLORS.primary, COLORS.accent]}
+      colors={[COLORS.primary, COLORS.sandDeep]}
       style={styles.avatarFallback}
     >
       <Text style={styles.avatarInitials}>{initials || '?'}</Text>
@@ -159,10 +163,10 @@ function AvatarInitials({ name }: { name: string }) {
 
 function StatChip({ label, value }: { label: string; value: string }) {
   return (
-    <View style={styles.statChip}>
+    <Card elevation="e1" style={styles.statChip}>
       <Text style={styles.statValue}>{value}</Text>
       <Text style={styles.statLabel}>{label}</Text>
-    </View>
+    </Card>
   )
 }
 
@@ -182,9 +186,7 @@ function MenuItem({
       >
         {label}
       </Text>
-      <Text style={[styles.menuChevron, destructive && styles.menuItemDestructive]}>
-        {'>'}
-      </Text>
+      <ChevronRight size={18} color={destructive ? COLORS.error : COLORS.inkMuted} strokeWidth={2} />
     </TouchableOpacity>
   )
 }
@@ -192,6 +194,7 @@ function MenuItem({
 // ─── Verified Stamp Overlay ──────────────────────────────
 
 function VerifiedStamp({ visible }: { visible: boolean }) {
+  const { t } = useTranslation()
   const scale = useSharedValue(0)
   const opacity = useSharedValue(0)
 
@@ -214,7 +217,7 @@ function VerifiedStamp({ visible }: { visible: boolean }) {
   return (
     <Animated.View style={[styles.stampOverlay, animatedStyle]}>
       <View style={styles.stampCircle}>
-        <Text style={styles.stampText}>VERIFIED</Text>
+        <Text style={styles.stampText}>{t('profile.verifiedBadge')}</Text>
       </View>
     </Animated.View>
   )
@@ -223,6 +226,7 @@ function VerifiedStamp({ visible }: { visible: boolean }) {
 // ─── Main Screen ─────────────────────────────────────────
 
 export default function ProfileScreen() {
+  const { t } = useTranslation()
   const { session, role, isDemo, signOut } = useSession()
   const router = useRouter()
   const { profile, setProfile, stats, reload } = useProfileData(session?.user.id, isDemo)
@@ -272,9 +276,10 @@ export default function ProfileScreen() {
     await AsyncStorage.setItem('notif_leads', String(value))
   }
 
-  const displayName = profile?.full_name || session?.user.email?.split('@')[0] || 'User'
+  const displayName =
+    profile?.full_name || session?.user.email?.split('@')[0] || t('profile.defaultDisplayName')
   const memberSince = profile?.created_at
-    ? new Date(profile.created_at).toLocaleDateString('en-US', {
+    ? formatDate(profile.created_at, {
         month: 'short',
         year: 'numeric',
       })
@@ -387,7 +392,8 @@ export default function ProfileScreen() {
     setSaving(false)
 
     if (!result.success) {
-      Alert.alert('Error', result.error ?? 'Failed to save profile.')
+      console.error('Profile save failed:', result.error)
+      Alert.alert(t('common.alerts.error'), t('profile.saveFailedMessage'))
       return
     }
 
@@ -423,20 +429,22 @@ export default function ProfileScreen() {
       if (result.success && result.publicUrl) {
         setLocalAvatarUri(result.publicUrl)
         setProfile((prev) => (prev ? { ...prev, avatar_url: result.publicUrl! } : prev))
-      } else if (result.error && result.error !== 'No image selected') {
-        Alert.alert('Upload Error', result.error)
+      } else if (!result.cancelled) {
+        console.error('Avatar upload failed:', result.error)
+        Alert.alert(t('profile.uploadErrorTitle'), t('profile.uploadFailedMessage'))
       }
     } catch (e) {
-      Alert.alert('Upload Error', e instanceof Error ? e.message : 'Upload failed')
+      console.error('Avatar upload error:', e)
+      Alert.alert(t('profile.uploadErrorTitle'), t('profile.uploadFailedMessage'))
     } finally {
       setUploadingAvatar(false)
     }
   }
 
   function handleSignOut() {
-    Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Sign Out', style: 'destructive', onPress: signOut },
+    Alert.alert(t('common.signOut'), t('profile.signOutConfirmMessage'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.signOut'), style: 'destructive', onPress: signOut },
     ])
   }
 
@@ -467,7 +475,7 @@ export default function ProfileScreen() {
           pointerEvents={isEditing ? 'none' : 'auto'}
         >
           <LinearGradient
-            colors={['#D55E46', '#D5B58F', '#E5DCCD']}
+            colors={[COLORS.primary, COLORS.sandDeep, COLORS.sand]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.cardGradient}
@@ -476,19 +484,13 @@ export default function ProfileScreen() {
 
             <View style={styles.cardTopRow}>
               <Text style={styles.cardBrand}>LCR</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <View style={styles.cardTopRight}>
                 {isVerified ? (
-                  <View style={styles.verifiedBadge}>
-                    <Text style={styles.verifiedText}>VERIFIED</Text>
-                  </View>
+                  <VerifiedTag label={t('profile.verifiedBadge')} />
                 ) : (
-                  <View style={styles.unverifiedBadge}>
-                    <Text style={styles.unverifiedText}>UNVERIFIED</Text>
-                  </View>
+                  <Badge tone="neutral" label={t('profile.unverifiedBadge')} />
                 )}
-                <TouchableOpacity style={styles.editBadge} onPress={handleEdit}>
-                  <Text style={styles.editBadgeText}>EDIT</Text>
-                </TouchableOpacity>
+                <Chip label={t('profile.editBadge')} onPress={handleEdit} />
               </View>
             </View>
 
@@ -509,14 +511,14 @@ export default function ProfileScreen() {
                 </Text>
                 <View style={styles.cardRolePill}>
                   <Text style={styles.cardRoleText}>
-                    {role?.toUpperCase() ?? 'N/A'}
+                    {role ? t(`auth.roles.${role}`) : t('common.notAvailable')}
                   </Text>
                 </View>
               </View>
             </View>
 
             <View style={styles.cardFooter}>
-              <Text style={styles.cardFooterLabel}>MEMBER SINCE</Text>
+              <Text style={styles.cardFooterLabel}>{t('profile.memberSinceLabel')}</Text>
               <Text style={styles.cardFooterValue}>{memberSince}</Text>
             </View>
           </LinearGradient>
@@ -534,14 +536,14 @@ export default function ProfileScreen() {
           pointerEvents={isEditing ? 'auto' : 'none'}
         >
           <LinearGradient
-            colors={['#D5B58F', '#D55E46', '#E5DCCD']}
+            colors={[COLORS.sandDeep, COLORS.primary, COLORS.sand]}
             start={{ x: 1, y: 0 }}
             end={{ x: 0, y: 1 }}
             style={styles.cardGradient}
           >
             <HolographicShine />
 
-            <Text style={styles.backTitle}>Edit Profile</Text>
+            <Text style={styles.backTitle}>{t('profile.editProfile')}</Text>
 
             {/* Avatar upload */}
             <TouchableOpacity
@@ -559,7 +561,7 @@ export default function ProfileScreen() {
                 <AvatarInitials name={editFirstName || displayName} />
               )}
               <View style={styles.avatarEditHint}>
-                <Text style={styles.avatarEditHintText}>TAP</Text>
+                <Text style={styles.avatarEditHintText}>{t('profile.avatarTapHint')}</Text>
               </View>
             </TouchableOpacity>
 
@@ -567,14 +569,14 @@ export default function ProfileScreen() {
             <View style={styles.formRow}>
               <TextInput
                 style={[styles.formInput, { flex: 1, marginRight: 8 }]}
-                placeholder="First Name"
+                placeholder={t('profile.firstNamePlaceholder')}
                 placeholderTextColor="rgba(255,255,255,0.4)"
                 value={editFirstName}
                 onChangeText={setEditFirstName}
               />
               <TextInput
                 style={[styles.formInput, { flex: 1 }]}
-                placeholder="Last Name"
+                placeholder={t('profile.lastNamePlaceholder')}
                 placeholderTextColor="rgba(255,255,255,0.4)"
                 value={editLastName}
                 onChangeText={setEditLastName}
@@ -583,7 +585,7 @@ export default function ProfileScreen() {
 
             <TextInput
               style={styles.formInput}
-              placeholder="+52..."
+              placeholder={t('profile.phonePlaceholder')}
               placeholderTextColor="rgba(255,255,255,0.4)"
               value={editPhone}
               onChangeText={setEditPhone}
@@ -592,7 +594,7 @@ export default function ProfileScreen() {
 
             <TextInput
               style={[styles.formInput, styles.formTextarea]}
-              placeholder="Bio (optional)"
+              placeholder={t('profile.bioPlaceholder')}
               placeholderTextColor="rgba(255,255,255,0.4)"
               value={editBio}
               onChangeText={setEditBio}
@@ -607,7 +609,7 @@ export default function ProfileScreen() {
                 onPress={handleCancel}
                 disabled={saving}
               >
-                <Text style={styles.cancelButtonText}>Cancel</Text>
+                <Text style={styles.cancelButtonText}>{t('common.cancel')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.saveButton}
@@ -617,7 +619,7 @@ export default function ProfileScreen() {
                 {saving ? (
                   <ActivityIndicator size="small" color={COLORS.white} />
                 ) : (
-                  <Text style={styles.saveButtonText}>Save</Text>
+                  <Text style={styles.saveButtonText}>{t('common.save')}</Text>
                 )}
               </TouchableOpacity>
             </View>
@@ -633,19 +635,19 @@ export default function ProfileScreen() {
       >
         {isRenter ? (
           <>
-            <StatChip label="Applications" value={String(stats.applications)} />
+            <StatChip label={t('profile.statApplications')} value={String(stats.applications)} />
             <StatChip
-              label="Avg Rating"
+              label={t('profile.statAvgRating')}
               value={stats.rating > 0 ? String(stats.rating) : '--'}
             />
           </>
         ) : (
           <>
-            <StatChip label="Listings" value={String(stats.listings)} />
-            <StatChip label="Applications" value={String(stats.applications)} />
+            <StatChip label={t('profile.statListings')} value={String(stats.listings)} />
+            <StatChip label={t('profile.statApplications')} value={String(stats.applications)} />
             {isAgent && (
               <StatChip
-                label="Avg Rating"
+                label={t('profile.statAvgRating')}
                 value={stats.rating > 0 ? String(stats.rating) : '--'}
               />
             )}
@@ -655,49 +657,49 @@ export default function ProfileScreen() {
 
       {/* === MENU === */}
       <View style={styles.menuCard}>
-        <MenuItem label="Edit Profile" onPress={handleEdit} />
+        <MenuItem label={t('profile.editProfile')} onPress={handleEdit} />
         {isRenter ? (
           <MenuItem
-            label="My Applications"
+            label={t('profile.menuMyApplications')}
             onPress={() => router.push('/(tabs)/leases')}
           />
         ) : (
           <MenuItem
-            label="My Listings"
+            label={t('profile.menuMyListings')}
             onPress={() => router.push('/(tabs)/my-listings')}
           />
         )}
         <MenuItem
-          label={`Language: ${i18n.language.toUpperCase()}`}
+          label={t('profile.menuLanguage', { lang: i18n.language.toUpperCase() })}
           onPress={handleLanguageToggle}
         />
         <MenuItem
-          label="Notification Preferences"
+          label={t('profile.menuNotifications')}
           onPress={() => setShowSettings((v) => !v)}
         />
         {showSettings && (
           <View style={styles.notifContainer}>
             <View style={styles.notifRow}>
-              <Text style={styles.notifLabel}>New Messages</Text>
+              <Text style={styles.notifLabel}>{t('profile.notifNewMessages')}</Text>
               <Switch
                 value={notifMessages}
                 onValueChange={handleNotifMessages}
-                trackColor={{ false: COLORS.cardBackground, true: COLORS.primary }}
+                trackColor={{ false: COLORS.border, true: COLORS.primary }}
                 thumbColor={COLORS.white}
               />
             </View>
             <View style={styles.notifRow}>
-              <Text style={styles.notifLabel}>Lead Updates</Text>
+              <Text style={styles.notifLabel}>{t('profile.notifLeadUpdates')}</Text>
               <Switch
                 value={notifLeads}
                 onValueChange={handleNotifLeads}
-                trackColor={{ false: COLORS.cardBackground, true: COLORS.primary }}
+                trackColor={{ false: COLORS.border, true: COLORS.primary }}
                 thumbColor={COLORS.white}
               />
             </View>
           </View>
         )}
-        <MenuItem label="Sign Out" onPress={handleSignOut} destructive />
+        <MenuItem label={t('common.signOut')} onPress={handleSignOut} destructive />
       </View>
     </ScrollView>
   )
@@ -708,7 +710,7 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.page,
   },
   scrollContent: {
     padding: SPACING.lg,
@@ -718,11 +720,7 @@ const styles = StyleSheet.create({
   // ── Flip Card Container ──
   cardOuter: {
     borderRadius: CARD_BORDER_RADIUS,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.15,
-    shadowRadius: 16,
-    elevation: 8,
+    ...ELEVATION.e3,
   },
   cardFace: {
     borderRadius: CARD_BORDER_RADIUS,
@@ -751,7 +749,7 @@ const styles = StyleSheet.create({
   cardTopRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     marginBottom: SPACING.lg,
   },
   cardBrand: {
@@ -761,45 +759,14 @@ const styles = StyleSheet.create({
     letterSpacing: 3,
     opacity: 0.9,
   },
-  verifiedBadge: {
-    backgroundColor: 'rgba(255,255,255,0.25)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.5)',
-  },
-  verifiedText: {
-    fontSize: 9,
-    fontFamily: FONTS.bold,
-    color: COLORS.white,
-    letterSpacing: 1.5,
-  },
-  unverifiedBadge: {
-    backgroundColor: 'rgba(0,0,0,0.15)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 20,
-  },
-  unverifiedText: {
-    fontSize: 9,
-    fontFamily: FONTS.bold,
-    color: 'rgba(255,255,255,0.6)',
-    letterSpacing: 1,
-  },
-  editBadge: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.4)',
-  },
-  editBadgeText: {
-    fontSize: 9,
-    fontFamily: FONTS.bold,
-    color: COLORS.white,
-    letterSpacing: 1,
+  cardTopRight: {
+    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    gap: 8,
+    marginLeft: SPACING.sm,
   },
   cardBody: {
     flexDirection: 'row',
@@ -850,10 +817,10 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.2)',
     paddingHorizontal: 10,
     paddingVertical: 3,
-    borderRadius: 12,
+    borderRadius: RADII.full,
   },
   cardRoleText: {
-    fontSize: 10,
+    fontSize: 11,
     fontFamily: FONTS.bold,
     color: COLORS.white,
     letterSpacing: 1,
@@ -866,9 +833,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   cardFooterLabel: {
-    fontSize: 9,
+    fontSize: 11,
     fontFamily: FONTS.medium,
-    color: 'rgba(255,255,255,0.5)',
+    color: 'rgba(255,255,255,0.6)',
     letterSpacing: 1,
   },
   cardFooterValue: {
@@ -890,14 +857,10 @@ const styles = StyleSheet.create({
     borderRadius: 70,
     borderWidth: 4,
     borderColor: COLORS.white,
-    backgroundColor: 'rgba(213, 94, 70, 0.85)',
+    backgroundColor: 'rgba(200, 84, 59, 0.9)',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 10,
+    ...ELEVATION.e3,
   },
   stampText: {
     fontSize: 18,
@@ -906,7 +869,7 @@ const styles = StyleSheet.create({
     letterSpacing: 3,
   },
 
-  // ── Back Face (Edit Form) ──
+  // ── Back Face (Edit Form) — on gradient, white-on-translucent ──
   backTitle: {
     fontSize: 16,
     fontFamily: FONTS.bold,
@@ -925,14 +888,14 @@ const styles = StyleSheet.create({
     bottom: 0,
     right: 0,
     backgroundColor: COLORS.primary,
-    borderRadius: 10,
+    borderRadius: RADII.sm,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderWidth: 2,
     borderColor: 'rgba(255,255,255,0.5)',
   },
   avatarEditHintText: {
-    fontSize: 8,
+    fontSize: 11,
     fontFamily: FONTS.bold,
     color: COLORS.white,
     letterSpacing: 0.5,
@@ -945,7 +908,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.15)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.25)',
-    borderRadius: 10,
+    borderRadius: RADII.sm,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 14,
@@ -965,7 +928,7 @@ const styles = StyleSheet.create({
   cancelButton: {
     flex: 1,
     backgroundColor: 'rgba(255,255,255,0.15)',
-    borderRadius: 12,
+    borderRadius: RADII.md,
     paddingVertical: 12,
     alignItems: 'center',
     borderWidth: 1,
@@ -979,7 +942,7 @@ const styles = StyleSheet.create({
   saveButton: {
     flex: 1,
     backgroundColor: 'rgba(255,255,255,0.3)',
-    borderRadius: 12,
+    borderRadius: RADII.md,
     paddingVertical: 12,
     alignItems: 'center',
     borderWidth: 1,
@@ -999,34 +962,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: 2,
   },
   statChip: {
-    backgroundColor: COLORS.white,
-    borderRadius: 14,
     paddingVertical: SPACING.md,
     paddingHorizontal: SPACING.lg,
     alignItems: 'center',
     minWidth: 100,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    elevation: 2,
   },
   statValue: {
-    fontSize: 22,
-    fontFamily: FONTS.bold,
+    ...TYPE.h2,
     color: COLORS.primary,
+    ...NUMERIC,
   },
   statLabel: {
-    fontSize: 11,
-    fontFamily: FONTS.medium,
-    color: COLORS.muted,
+    ...TYPE.caption,
+    color: COLORS.inkMuted,
     marginTop: 2,
   },
 
   // ── Menu ──
   menuCard: {
-    backgroundColor: COLORS.white,
-    borderRadius: 16,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADII.lg,
     marginTop: SPACING.lg,
     overflow: 'hidden',
   },
@@ -1037,25 +992,21 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     paddingHorizontal: SPACING.lg,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.cardBackground,
+    borderBottomColor: COLORS.border,
+    gap: SPACING.md,
   },
   menuItemText: {
-    fontSize: 15,
-    fontFamily: FONTS.medium,
-    color: COLORS.text,
+    ...TYPE.body,
+    color: COLORS.ink,
+    flex: 1,
   },
   menuItemDestructive: {
-    color: COLORS.primary,
-  },
-  menuChevron: {
-    fontSize: 16,
-    fontFamily: FONTS.medium,
-    color: COLORS.muted,
+    color: COLORS.error,
   },
   notifContainer: {
     paddingHorizontal: SPACING.lg,
     paddingBottom: SPACING.sm,
-    backgroundColor: COLORS.cardBackground,
+    backgroundColor: COLORS.surfaceAlt,
   },
   notifRow: {
     flexDirection: 'row',
@@ -1063,11 +1014,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.white,
+    borderBottomColor: COLORS.surface,
+    gap: SPACING.md,
   },
   notifLabel: {
-    fontSize: 14,
-    fontFamily: FONTS.medium,
-    color: COLORS.text,
+    ...TYPE.bodyMedium,
+    color: COLORS.ink,
+    flex: 1,
   },
 })

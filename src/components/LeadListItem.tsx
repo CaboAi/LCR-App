@@ -1,7 +1,9 @@
 import React from 'react'
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
-import { COLORS, SPACING, FONTS } from '../theme/theme'
+import { ChevronRight } from 'lucide-react-native'
+import { COLORS, SPACING, TYPE, RADII, NUMERIC } from '../theme/theme'
 import type { LeadStatus } from '../types/database'
+import { StatusBadge } from '../ui'
 
 type LeadListItemProps = {
   renterName: string
@@ -26,53 +28,41 @@ export const LeadListItem = ({
     <TouchableOpacity style={cardStyle} onPress={onPress} activeOpacity={0.7}>
       <View style={styles.content}>
         <View style={styles.header}>
-          <Text style={styles.renterName}>{renterName}</Text>
+          <Text style={styles.renterName} numberOfLines={1}>{renterName}</Text>
           <Text style={styles.date}>{date}</Text>
         </View>
-        <Text style={styles.propertyTitle}>{propertyTitle}</Text>
+        <Text style={styles.propertyTitle} numberOfLines={1}>{propertyTitle}</Text>
 
-        <View style={[styles.statusBadge, status === 'Interested' && styles.urgentBadge]}>
-          <Text style={styles.statusText}>{status}</Text>
-        </View>
+        <StatusBadge domain="lead" value={status} />
       </View>
-      <Text style={styles.chevron}>›</Text>
+      <ChevronRight size={20} color={COLORS.inkMuted} strokeWidth={2} style={styles.chevron} />
     </TouchableOpacity>
   )
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.surface,
     padding: SPACING.md,
-    borderRadius: 16,
+    borderRadius: RADII.lg,
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: SPACING.sm,
     borderWidth: 1,
-    borderColor: COLORS.background,
+    borderColor: COLORS.border,
   },
   cardEmbedded: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   content: { flex: 1 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
-  renterName: { fontFamily: FONTS.bold, fontSize: 16, color: COLORS.text },
-  date: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.muted },
+  header: { flexDirection: 'row', justifyContent: 'space-between', gap: SPACING.sm, marginBottom: SPACING.xs },
+  renterName: { ...TYPE.h3, color: COLORS.inkStrong, flex: 1 },
+  date: { ...TYPE.caption, color: COLORS.inkMuted, ...NUMERIC },
   propertyTitle: {
-    fontFamily: FONTS.medium,
-    fontSize: 14,
-    color: COLORS.muted,
+    ...TYPE.bodyMedium,
+    color: COLORS.inkMuted,
     marginBottom: SPACING.sm,
   },
-  statusBadge: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 6,
-    backgroundColor: COLORS.cardBackground,
-  },
-  urgentBadge: { backgroundColor: '#FDECEA' },
-  statusText: { fontFamily: FONTS.semiBold, fontSize: 12, color: COLORS.primary },
-  chevron: { fontSize: 24, color: COLORS.secondary, marginLeft: SPACING.sm },
+  chevron: { marginLeft: SPACING.sm },
 })

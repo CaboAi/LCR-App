@@ -11,6 +11,7 @@ import {
 } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter } from 'expo-router'
+import { useTranslation } from 'react-i18next'
 import { LinearGradient } from 'expo-linear-gradient'
 import SignatureCanvas from 'react-signature-canvas'
 import Animated, {
@@ -24,7 +25,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { useSession } from '../../src/providers/SessionProvider'
 import { supabase } from '../../src/lib/supabase'
-import { generateLeasePreviewHtml } from '../../src/templates/leaseTemplate'
+import { getLeaseTemplatePreview } from '../../src/templates/leaseTemplate'
 import {
   generateLeasePdf,
   uploadSignature,
@@ -33,11 +34,14 @@ import {
 } from '../../src/services/leaseDocumentService'
 import { formatPrice } from '../../src/utils/currency'
 import { PenLine, X, Check } from 'lucide-react-native'
-import { COLORS, SPACING, FONTS } from '../../src/theme/theme'
+import { COLORS, SPACING, FONTS, TYPE, RADII, ELEVATION, NUMERIC } from '../../src/theme/theme'
+import { Button, Card } from '../../src/ui'
 import type { LeaseTemplateData } from '../../src/templates/leaseTemplate'
 
 type Phase = 'preview' | 'signing' | 'processing'
 
+// Document-signing aesthetic constants — intentional "legal document" theme,
+// kept distinct from the app's terracotta tokens.
 const INK_BLUE = '#000080'
 const PARCHMENT = '#F5F0E8'
 const PARCHMENT_DARK = '#E8E0D0'
@@ -107,7 +111,7 @@ function ProcessingScreen({ text }: { text: string }) {
 
   return (
     <View style={styles.processingContainer}>
-      <View style={styles.processingCard}>
+      <Card elevation="e3" style={styles.processingCard}>
         <Animated.View style={[styles.processingPen, penStyle]}>
           <PenLine size={40} color={COLORS.primary} strokeWidth={2} />
         </Animated.View>
@@ -118,7 +122,7 @@ function ProcessingScreen({ text }: { text: string }) {
           <Animated.View style={[styles.dot, dot2]} />
           <Animated.View style={[styles.dot, dot3]} />
         </View>
-      </View>
+      </Card>
     </View>
   )
 }
@@ -136,6 +140,7 @@ function SigningPhase({
   onClear: () => void
   onDone: () => void
 }) {
+  const { t } = useTranslation()
   const insets = useSafeAreaInsets()
   const bottomPad = Math.max(insets.bottom, 16)
   const [canvasSize, setCanvasSize] = useState({ width: 400, height: 300 })
@@ -161,14 +166,14 @@ function SigningPhase({
         >
           <X size={18} color={COLORS.white} strokeWidth={2} />
         </TouchableOpacity>
-        <Text style={styles.sigTitle}>Your Signature</Text>
+        <Text style={styles.sigTitle}>{t('lease.sign.signatureTitle')}</Text>
         <View style={{ width: 32 }} />
       </View>
 
       {/* Parchment signature area — flex: 1 fills available space */}
       <View style={styles.parchmentFrame}>
         <Text style={styles.parchmentLabel}>
-          I, {renterName}, hereby sign this lease agreement
+          {t('lease.sign.signatureStatement', { name: renterName })}
         </Text>
 
         <View style={styles.parchmentRule} />
@@ -207,17 +212,17 @@ function SigningPhase({
       {/* Ink color indicator */}
       <View style={styles.inkIndicator}>
         <View style={[styles.inkDot, { backgroundColor: INK_BLUE }]} />
-        <Text style={styles.inkLabel}>Ink Blue</Text>
+        <Text style={styles.inkLabel}>{t('lease.sign.inkBlue')}</Text>
       </View>
 
       {/* Sticky bottom control bar */}
       <View style={[styles.sigBottomBar, { paddingBottom: bottomPad }]}>
-        <TouchableOpacity style={styles.sigClearBtn} onPress={onClear}>
-          <Text style={styles.sigClearText}>Clear</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.sigDoneBtn} onPress={onDone}>
-          <Text style={styles.sigDoneText}>Complete</Text>
-        </TouchableOpacity>
+        <View style={styles.sigClearSlot}>
+          <Button variant="secondary" label={t('lease.sign.clearButton')} onPress={onClear} />
+        </View>
+        <View style={styles.sigDoneSlot}>
+          <Button label={t('lease.sign.completeButton')} onPress={onDone} />
+        </View>
       </View>
     </SafeAreaView>
   )
@@ -242,6 +247,7 @@ function PreviewPhase({
   onSign: () => void
   onBack: () => void
 }) {
+  const { t } = useTranslation()
   const insets = useSafeAreaInsets()
   const bottomPad = Math.max(insets.bottom, 16)
 
@@ -249,9 +255,14 @@ function PreviewPhase({
     <View style={styles.container}>
       <ScrollView contentContainerStyle={[styles.scrollContent, { paddingBottom: FLOATING_BAR_HEIGHT + bottomPad + 20 }]}>
         {/* Back button */}
-        <TouchableOpacity style={styles.backButton} onPress={onBack}>
-          <Text style={styles.backText}>← Back</Text>
-        </TouchableOpacity>
+        <Button
+          variant="secondary"
+          size="sm"
+          fullWidth={false}
+          label={t('lease.sign.backButton')}
+          onPress={onBack}
+          style={styles.backButton}
+        />
 
         {/* Document header */}
         <View style={styles.docHeader}>
@@ -259,7 +270,7 @@ function PreviewPhase({
             <Text style={styles.sealText}>LCR</Text>
           </View>
           <View style={styles.docHeaderText}>
-            <Text style={styles.title}>Lease Agreement</Text>
+            <Text style={styles.title}>{t('lease.sign.agreementTitle')}</Text>
             <Text style={styles.subtitle}>
               {property?.address}, {property?.city}
             </Text>
@@ -267,29 +278,29 @@ function PreviewPhase({
         </View>
 
         {/* Quick terms summary */}
-        <View style={styles.termsSummary}>
+        <Card padded style={styles.termsSummary}>
           <View style={styles.termItem}>
-            <Text style={styles.termLabel}>Rent</Text>
+            <Text style={styles.termLabel}>{t('lease.sign.rentLabel')}</Text>
             <Text style={styles.termValue}>{formatPrice(lease?.monthly_rent || 0)}</Text>
           </View>
           <View style={styles.termDivider} />
           <View style={styles.termItem}>
-            <Text style={styles.termLabel}>Deposit</Text>
+            <Text style={styles.termLabel}>{t('lease.sign.depositLabel')}</Text>
             <Text style={styles.termValue}>{formatPrice(lease?.deposit_amount || 0)}</Text>
           </View>
           <View style={styles.termDivider} />
           <View style={styles.termItem}>
-            <Text style={styles.termLabel}>Term</Text>
+            <Text style={styles.termLabel}>{t('lease.sign.termLabel')}</Text>
             <Text style={styles.termValue}>
-              {lease ? Math.round((new Date(lease.end_date).getTime() - new Date(lease.start_date).getTime()) / (30.44 * 86400000)) : 12} mo
+              {t('lease.sign.termMonthsAbbrev', { count: lease ? Math.round((new Date(lease.end_date).getTime() - new Date(lease.start_date).getTime()) / (30.44 * 86400000)) : 12 })}
             </Text>
           </View>
-        </View>
+        </Card>
 
         {/* Lease document preview */}
-        <View style={styles.leasePreviewCard}>
+        <Card padded={false} elevation="e2" style={styles.leasePreviewCard}>
           <View style={styles.previewHeader}>
-            <Text style={styles.previewHeaderText}>FULL AGREEMENT</Text>
+            <Text style={styles.previewHeaderText}>{t('lease.sign.fullAgreementHeader')}</Text>
             <View style={styles.previewHeaderLine} />
           </View>
           {Platform.OS === 'web' ? (
@@ -306,10 +317,10 @@ function PreviewPhase({
             />
           ) : (
             <Text style={styles.leasePreviewFallback}>
-              Lease preview is available on web. Please review and sign.
+              {t('lease.sign.previewWebOnly')}
             </Text>
           )}
-        </View>
+        </Card>
 
         {/* Agreement checkbox — stays inline so user scrolls to it */}
         <TouchableOpacity
@@ -321,7 +332,7 @@ function PreviewPhase({
             {agreed && <Check size={16} color={COLORS.white} strokeWidth={2} />}
           </View>
           <Text style={styles.checkboxLabel}>
-            I have read and agree to the terms of this lease agreement
+            {t('lease.sign.agreeCheckboxLabel')}
           </Text>
         </TouchableOpacity>
       </ScrollView>
@@ -329,29 +340,19 @@ function PreviewPhase({
       {/* Floating Sign button with gradient fade */}
       <View style={[styles.floatingBar, { paddingBottom: bottomPad }]}>
         <LinearGradient
-          colors={['rgba(229,220,205,0)', 'rgba(229,220,205,0.95)', COLORS.background]}
+          colors={['rgba(250,248,245,0)', 'rgba(250,248,245,0.95)', COLORS.page]}
           style={styles.floatingBarGradient}
           pointerEvents="none"
         />
         <View style={styles.floatingBarContent}>
-          <TouchableOpacity
-            style={[styles.signButton, !agreed && styles.signButtonDisabled]}
+          <Button
+            label={t('lease.sign.signButton')}
+            icon={<PenLine size={20} color={COLORS.white} strokeWidth={2} />}
             onPress={onSign}
             disabled={!agreed}
-            activeOpacity={0.8}
-          >
-            <LinearGradient
-              colors={agreed ? [INK_BLUE, '#000066'] : ['#999', '#888']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={styles.signButtonGradient}
-            >
-              <PenLine size={20} color={COLORS.white} strokeWidth={2} />
-              <Text style={styles.signButtonText}>Sign Lease Agreement</Text>
-            </LinearGradient>
-          </TouchableOpacity>
+          />
           <Text style={styles.legalNote}>
-            By signing, you enter a binding residential lease under the laws of Baja California Sur, Mexico.
+            {t('lease.sign.legalNote')}
           </Text>
         </View>
       </View>
@@ -360,6 +361,7 @@ function PreviewPhase({
 }
 
 export default function SignLeaseScreen() {
+  const { t, i18n } = useTranslation()
   const { leaseId } = useLocalSearchParams<{ leaseId: string }>()
   const { session, isDemo } = useSession()
   const router = useRouter()
@@ -373,7 +375,7 @@ export default function SignLeaseScreen() {
   const [loading, setLoading] = useState(true)
   const [agreed, setAgreed] = useState(false)
   const [previewHtml, setPreviewHtml] = useState('')
-  const [processingText, setProcessingText] = useState('Preparing your lease...')
+  const [processingText, setProcessingText] = useState(t('lease.sign.preparingLease'))
 
   const fetchLeaseData = useCallback(async () => {
     try {
@@ -405,7 +407,7 @@ export default function SignLeaseScreen() {
           .select('full_name')
           .eq('id', leaseData.properties.landlord_id)
           .single()
-        setLandlordName(ll?.full_name || 'Landlord')
+        setLandlordName(ll?.full_name || t('lease.sign.landlordFallback'))
       }
 
       if (session?.user?.id) {
@@ -414,11 +416,11 @@ export default function SignLeaseScreen() {
           .select('full_name')
           .eq('id', session.user.id)
           .single()
-        setRenterName(renter?.full_name || 'Tenant')
+        setRenterName(renter?.full_name || t('lease.sign.tenantFallback'))
       }
     } catch (err: any) {
       console.error('Error fetching lease:', err)
-      Alert.alert('Error', 'Failed to load lease details.')
+      Alert.alert(t('common.alerts.error'), t('lease.sign.loadFailed'))
       router.back()
     } finally {
       setLoading(false)
@@ -436,7 +438,8 @@ export default function SignLeaseScreen() {
       (new Date(lease.end_date).getTime() - new Date(lease.start_date).getTime()) / (30.44 * 86400000)
     )
 
-    const html = generateLeasePreviewHtml({
+    // Pick the template by the signing party's current language (default es).
+    const html = getLeaseTemplatePreview(i18n.language, {
       landlordName,
       renterName,
       propertyAddress: property.address || '',
@@ -448,11 +451,11 @@ export default function SignLeaseScreen() {
       leaseMonths: months,
     })
     setPreviewHtml(html)
-  }, [lease, property, landlordName, renterName])
+  }, [lease, property, landlordName, renterName, i18n.language])
 
   const handleSign = () => {
     if (!agreed) {
-      Alert.alert('Agreement Required', 'Please check the box to confirm you have read the lease terms.')
+      Alert.alert(t('lease.sign.agreementRequiredTitle'), t('lease.sign.agreementRequiredMessage'))
       return
     }
     setPhase('signing')
@@ -464,7 +467,7 @@ export default function SignLeaseScreen() {
 
   const handleDoneSignature = async () => {
     if (!sigCanvasRef.current || sigCanvasRef.current.isEmpty()) {
-      Alert.alert('Signature Required', 'Please sign before continuing.')
+      Alert.alert(t('lease.sign.signatureRequiredTitle'), t('lease.sign.signatureRequiredMessage'))
       return
     }
 
@@ -491,32 +494,32 @@ export default function SignLeaseScreen() {
       }
 
       if (isDemo) {
-        setProcessingText('Generating PDF...')
+        setProcessingText(t('lease.sign.generatingPdf'))
         await new Promise(r => setTimeout(r, 800))
-        setProcessingText('Uploading documents...')
+        setProcessingText(t('lease.sign.uploadingDocuments'))
         await new Promise(r => setTimeout(r, 700))
-        setProcessingText('Finalizing lease...')
+        setProcessingText(t('lease.sign.finalizingLease'))
         await new Promise(r => setTimeout(r, 500))
         router.replace(`/pay/${leaseId}`)
         return
       }
 
-      setProcessingText('Generating your lease document...')
-      const pdfBlob = await generateLeasePdf(templateData)
+      setProcessingText(t('lease.sign.generatingDocument'))
+      const pdfBlob = await generateLeasePdf(templateData, i18n.language)
 
-      setProcessingText('Uploading signature...')
+      setProcessingText(t('lease.sign.uploadingSignature'))
       const signatureUrl = await uploadSignature(lease.id, signatureBase64)
 
-      setProcessingText('Uploading lease document...')
+      setProcessingText(t('lease.sign.uploadingLeaseDocument'))
       const documentUrl = await uploadLeasePdf(lease.id, pdfBlob)
 
-      setProcessingText('Finalizing lease...')
+      setProcessingText(t('lease.sign.finalizingLease'))
       await finalizeLease(lease.id, signatureUrl, documentUrl)
 
       router.replace(`/pay/${leaseId}`)
     } catch (err: any) {
       console.error('Signing error:', err)
-      Alert.alert('Error', err.message || 'Failed to process signature. Please try again.')
+      Alert.alert(t('common.alerts.error'), t('lease.sign.processFailed'))
       setPhase('signing')
     }
   }
@@ -559,13 +562,13 @@ export default function SignLeaseScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.page,
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.page,
   },
   scrollContent: {
     padding: SPACING.lg,
@@ -576,16 +579,7 @@ const styles = StyleSheet.create({
   },
   backButton: {
     alignSelf: 'flex-start',
-    backgroundColor: COLORS.white,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
     marginBottom: SPACING.lg,
-  },
-  backText: {
-    fontFamily: FONTS.semiBold,
-    fontSize: 14,
-    color: COLORS.text,
   },
   // Document header with seal
   docHeader: {
@@ -617,63 +611,44 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    fontFamily: FONTS.bold,
-    fontSize: 26,
-    color: COLORS.text,
+    ...TYPE.h1,
+    color: COLORS.inkStrong,
     marginBottom: 2,
   },
   subtitle: {
-    fontFamily: FONTS.regular,
-    fontSize: 14,
-    color: COLORS.muted,
+    ...TYPE.bodyMedium,
+    color: COLORS.inkMuted,
   },
   // Terms summary bar
   termsSummary: {
     flexDirection: 'row',
-    backgroundColor: COLORS.white,
-    borderRadius: 16,
-    padding: SPACING.md,
     marginBottom: SPACING.lg,
     alignItems: 'center',
-    shadowColor: COLORS.text,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 2,
   },
   termItem: {
     flex: 1,
     alignItems: 'center',
   },
   termLabel: {
-    fontFamily: FONTS.regular,
-    fontSize: 11,
-    color: COLORS.muted,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
+    ...TYPE.label,
+    color: COLORS.inkMuted,
     marginBottom: 2,
+    textAlign: 'center',
   },
   termValue: {
-    fontFamily: FONTS.bold,
-    fontSize: 16,
-    color: COLORS.text,
+    ...TYPE.h3,
+    color: COLORS.inkStrong,
+    ...NUMERIC,
   },
   termDivider: {
     width: 1,
     height: 30,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.border,
   },
   // Lease preview
   leasePreviewCard: {
-    backgroundColor: COLORS.white,
-    borderRadius: 16,
     overflow: 'hidden',
     marginBottom: SPACING.lg,
-    shadowColor: COLORS.text,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    elevation: 3,
   },
   previewHeader: {
     paddingHorizontal: 24,
@@ -681,21 +656,18 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   previewHeaderText: {
-    fontFamily: FONTS.semiBold,
-    fontSize: 11,
-    color: COLORS.muted,
-    letterSpacing: 2,
+    ...TYPE.label,
+    color: COLORS.inkMuted,
     marginBottom: 8,
   },
   previewHeaderLine: {
     height: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.border,
   },
   leasePreviewFallback: {
     padding: SPACING.lg,
-    fontFamily: FONTS.regular,
-    fontSize: 14,
-    color: COLORS.muted,
+    ...TYPE.bodyMedium,
+    color: COLORS.inkMuted,
     textAlign: 'center',
   },
   // Checkbox
@@ -710,7 +682,7 @@ const styles = StyleSheet.create({
     height: 24,
     borderRadius: 6,
     borderWidth: 2,
-    borderColor: COLORS.muted,
+    borderColor: COLORS.inkMuted,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -719,54 +691,16 @@ const styles = StyleSheet.create({
     backgroundColor: INK_BLUE,
     borderColor: INK_BLUE,
   },
-  checkmark: {
-    color: COLORS.white,
-    fontSize: 14,
-    fontWeight: 'bold',
-  },
   checkboxLabel: {
     flex: 1,
-    fontFamily: FONTS.regular,
-    fontSize: 14,
-    color: COLORS.text,
-    lineHeight: 20,
-  },
-  // Sign button
-  signButton: {
-    borderRadius: 16,
-    overflow: 'hidden',
-    shadowColor: INK_BLUE,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 14,
-    elevation: 5,
-  },
-  signButtonDisabled: {
-    opacity: 0.4,
-    shadowOpacity: 0,
-  },
-  signButtonGradient: {
-    minHeight: 58,
-    paddingVertical: 16,
-    paddingHorizontal: 24,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 10,
-  },
-  signButtonText: {
-    fontFamily: FONTS.bold,
-    fontSize: 17,
-    color: COLORS.white,
-    textAlign: 'center',
+    ...TYPE.bodyMedium,
+    color: COLORS.ink,
   },
   legalNote: {
-    fontFamily: FONTS.regular,
-    fontSize: 11,
-    color: COLORS.muted,
+    ...TYPE.caption,
+    color: COLORS.inkMuted,
     textAlign: 'center',
     marginTop: SPACING.sm,
-    lineHeight: 16,
   },
   // Floating bottom bar
   floatingBar: {
@@ -783,7 +717,7 @@ const styles = StyleSheet.create({
     height: 32,
   },
   floatingBarContent: {
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.page,
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.sm,
     maxWidth: 680,
@@ -896,54 +830,22 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     gap: 12,
   },
-  sigClearBtn: {
-    flex: 1,
-    paddingVertical: 14,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
-    alignItems: 'center',
-  },
-  sigClearText: {
-    fontFamily: FONTS.semiBold,
-    fontSize: 14,
-    color: COLORS.white,
-  },
-  sigDoneBtn: {
-    flex: 2,
-    paddingVertical: 14,
-    borderRadius: 12,
-    backgroundColor: INK_BLUE,
-    alignItems: 'center',
-  },
-  sigDoneText: {
-    fontFamily: FONTS.bold,
-    fontSize: 14,
-    color: COLORS.white,
-  },
+  sigClearSlot: { flex: 1 },
+  sigDoneSlot: { flex: 2 },
   // ── Processing (Phase 3) ──
   processingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.page,
     padding: SPACING.xl,
   },
   processingCard: {
     alignItems: 'center',
-    backgroundColor: COLORS.white,
-    borderRadius: 24,
-    padding: 40,
+    paddingVertical: 40,
     paddingHorizontal: 50,
-    shadowColor: COLORS.text,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.08,
-    shadowRadius: 20,
-    elevation: 4,
   },
   processingPen: {
-    fontSize: 48,
     marginBottom: 8,
   },
   processingLine: {
@@ -955,9 +857,8 @@ const styles = StyleSheet.create({
     opacity: 0.3,
   },
   processingText: {
-    fontFamily: FONTS.semiBold,
-    fontSize: 16,
-    color: COLORS.text,
+    ...TYPE.h3,
+    color: COLORS.inkStrong,
     textAlign: 'center',
     marginBottom: 16,
   },

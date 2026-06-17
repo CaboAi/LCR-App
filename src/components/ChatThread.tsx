@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  TextInput,
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
@@ -12,10 +11,15 @@ import {
   SafeAreaView,
   FlatList,
 } from 'react-native'
+import Animated, { FadeIn } from 'react-native-reanimated'
+import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import { Message, Profile, Lead } from '../types/database'
 import { ChatBubble } from './ChatBubble'
-import { COLORS } from '../theme/theme'
+import { COLORS, SPACING, TYPE, RADII } from '../theme/theme'
+import { formatTime } from '../utils/format'
+import { ChevronLeft, Send } from 'lucide-react-native'
+import { Input, Button } from '../ui'
 
 interface ChatThreadProps {
   leadId: string
@@ -28,6 +32,7 @@ interface MessageWithProfile extends Message {
 }
 
 export default function ChatThread({ leadId, currentUserId, onClose }: ChatThreadProps) {
+  const { t } = useTranslation()
   const [messages, setMessages] = useState<MessageWithProfile[]>([])
   const [loading, setLoading] = useState(true)
   const [inputText, setInputText] = useState('')
@@ -47,7 +52,7 @@ export default function ChatThread({ leadId, currentUserId, onClose }: ChatThrea
   const fetchChatDetails = async () => {
     try {
       setLoading(true)
-      
+
       // 1. Fetch Lead and Profiles
       const { data: leadData, error: leadError } = await supabase
         .from('leads')
@@ -73,7 +78,7 @@ export default function ChatThread({ leadId, currentUserId, onClose }: ChatThrea
 
       const renterProfile = (profileData as any[]).find(p => p.id === renterId)
       const landlordProfile = (profileData as any[]).find(p => p.id === landlordId)
-      
+
       setProfiles({ renter: renterProfile, landlord: landlordProfile })
 
       // 2. Fetch Messages
@@ -138,15 +143,15 @@ export default function ChatThread({ leadId, currentUserId, onClose }: ChatThrea
 
   const renderMessage = ({ item }: { item: MessageWithProfile }) => {
     const isMe = item.sender_id === currentUserId
-    const timestamp = new Date(item.created_at).toLocaleTimeString([], {
+    const timestamp = formatTime(item.created_at, {
       hour: '2-digit',
       minute: '2-digit',
     })
 
     return (
-      <View style={styles.messageWrapper}>
+      <Animated.View entering={FadeIn.duration(200)} style={styles.messageWrapper}>
         <ChatBubble message={item.content} isSender={isMe} timestamp={timestamp} />
-      </View>
+      </Animated.View>
     )
   }
 
@@ -164,10 +169,10 @@ export default function ChatThread({ leadId, currentUserId, onClose }: ChatThrea
     <SafeAreaView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={onClose} style={styles.backButton}>
-          <Text style={styles.backButtonText}>←</Text>
+        <TouchableOpacity onPress={onClose} style={styles.backButton} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+          <ChevronLeft size={26} color={COLORS.primary} strokeWidth={2} />
         </TouchableOpacity>
-        
+
         <View style={styles.profileInfo}>
           {otherParticipant?.avatar_url ? (
             <Image source={{ uri: otherParticipant.avatar_url }} style={styles.avatar} />
@@ -178,9 +183,9 @@ export default function ChatThread({ leadId, currentUserId, onClose }: ChatThrea
               </Text>
             </View>
           )}
-          <View>
-            <Text style={styles.profileName}>{otherParticipant?.full_name || 'User'}</Text>
-            <Text style={styles.profileStatus}>Online</Text>
+          <View style={styles.profileText}>
+            <Text style={styles.profileName} numberOfLines={1}>{otherParticipant?.full_name || t('chat.userFallback')}</Text>
+            <Text style={styles.profileStatus}>{t('chat.online')}</Text>
           </View>
         </View>
       </View>
@@ -203,28 +208,23 @@ export default function ChatThread({ leadId, currentUserId, onClose }: ChatThrea
         keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
       >
         <View style={styles.inputContainer}>
-          <TextInput
-            style={[
-              styles.input,
-              inputText.trim().length > 0 && styles.inputActive,
-            ]}
-            placeholder="Type a message..."
-            placeholderTextColor={COLORS.muted}
+          <Input
+            containerStyle={styles.composerInput}
+            style={styles.composerField}
+            placeholder={t('chat.inputPlaceholder')}
             value={inputText}
             onChangeText={setInputText}
             multiline
           />
-          <TouchableOpacity
-            style={[styles.sendButton, !inputText.trim() && styles.sendButtonDisabled]}
+          <Button
+            size="sm"
+            fullWidth={false}
+            label={t('chat.sendButton')}
+            icon={<Send size={16} color={COLORS.white} strokeWidth={2} />}
             onPress={sendMessage}
-            disabled={!inputText.trim() || sending}
-          >
-            {sending ? (
-              <ActivityIndicator size="small" color={COLORS.white} />
-            ) : (
-              <Text style={styles.sendButtonText}>Send</Text>
-            )}
-          </TouchableOpacity>
+            loading={sending}
+            disabled={!inputText.trim()}
+          />
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -234,7 +234,7 @@ export default function ChatThread({ leadId, currentUserId, onClose }: ChatThrea
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.surface,
     position: 'absolute',
     top: 0,
     bottom: 0,
@@ -246,26 +246,22 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.surface,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F2F2F7',
-    backgroundColor: '#FFFFFF',
+    borderBottomColor: COLORS.border,
+    backgroundColor: COLORS.surface,
   },
   backButton: {
-    padding: 8,
-    marginRight: 12,
-  },
-  backButtonText: {
-    fontSize: 24,
-    color: '#007AFF',
-    fontWeight: '600',
+    padding: 4,
+    marginRight: 8,
   },
   profileInfo: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -279,25 +275,25 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#E5E5EA',
+    backgroundColor: COLORS.surfaceAlt,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
   },
   avatarInitial: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#8E8E93',
+    ...TYPE.h3,
+    color: COLORS.inkMuted,
+  },
+  profileText: {
+    flex: 1,
   },
   profileName: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#1C1C1E',
+    ...TYPE.h3,
+    color: COLORS.inkStrong,
   },
   profileStatus: {
-    fontSize: 12,
-    color: '#34C759',
-    fontWeight: '500',
+    ...TYPE.caption,
+    color: COLORS.success,
   },
   listContent: {
     padding: 16,
@@ -308,42 +304,22 @@ const styles = StyleSheet.create({
   },
   inputContainer: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-end',
+    gap: SPACING.sm,
     padding: 12,
     borderTopWidth: 1,
-    borderTopColor: '#F2F2F7',
-    backgroundColor: '#FFFFFF',
+    borderTopColor: COLORS.border,
+    backgroundColor: COLORS.surface,
   },
-  input: {
+  composerInput: {
     flex: 1,
-    backgroundColor: COLORS.cardBackground,
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    paddingTop: 8,
-    fontSize: 15,
-    maxHeight: 100,
-    marginRight: 12,
-    borderWidth: 2,
-    borderColor: 'transparent',
+    marginBottom: 0,
   },
-  inputActive: {
-    borderColor: COLORS.accent,
+  composerField: {
+    minHeight: 44,
+    maxHeight: 100,
   },
   sendButton: {
-    backgroundColor: COLORS.primary,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 16,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  sendButtonDisabled: {
-    backgroundColor: COLORS.muted,
-  },
-  sendButtonText: {
-    color: '#FFFFFF',
-    fontWeight: '600',
-    fontSize: 15,
+    alignSelf: 'flex-end',
   },
 })

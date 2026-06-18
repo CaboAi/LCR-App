@@ -19,7 +19,7 @@ import { ChatBubble } from './ChatBubble'
 import { COLORS, SPACING, TYPE, RADII } from '../theme/theme'
 import { formatTime } from '../utils/format'
 import { ChevronLeft, Send } from 'lucide-react-native'
-import { Input, Button } from '../ui'
+import { Input, Button, ScreenContainer } from '../ui'
 
 interface ChatThreadProps {
   leadId: string
@@ -167,6 +167,7 @@ export default function ChatThread({ leadId, currentUserId, onClose }: ChatThrea
 
   return (
     <SafeAreaView style={styles.container}>
+      <ScreenContainer fill width="content">
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={onClose} style={styles.backButton} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
@@ -227,6 +228,7 @@ export default function ChatThread({ leadId, currentUserId, onClose }: ChatThrea
           />
         </View>
       </KeyboardAvoidingView>
+      </ScreenContainer>
     </SafeAreaView>
   )
 }

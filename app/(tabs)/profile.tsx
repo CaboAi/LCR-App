@@ -35,7 +35,7 @@ import * as profileService from '../../src/services/profileService'
 import type { Profile } from '../../src/types/database'
 import { COLORS, FONTS, SPACING, TYPE, RADII, ELEVATION, NUMERIC } from '../../src/theme/theme'
 import { formatDate } from '../../src/utils/format'
-import { Card, Badge, Chip, VerifiedTag } from '../../src/ui'
+import { Card, Badge, Chip, VerifiedTag, ScreenContainer } from '../../src/ui'
 
 const CARD_BORDER_RADIUS = 20
 const AVATAR_SIZE = 88
@@ -463,6 +463,7 @@ export default function ProfileScreen() {
       style={styles.screen}
       contentContainerStyle={styles.scrollContent}
     >
+      <ScreenContainer width="content">
       {/* === FLIP CARD === */}
       <View style={styles.cardOuter}>
         {/* FRONT FACE — flows normally when !isEditing, absolute when isEditing */}
@@ -701,6 +702,7 @@ export default function ProfileScreen() {
         )}
         <MenuItem label={t('common.signOut')} onPress={handleSignOut} destructive />
       </View>
+      </ScreenContainer>
     </ScrollView>
   )
 }

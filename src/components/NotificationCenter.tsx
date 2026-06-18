@@ -14,7 +14,7 @@ import { COLORS, SPACING, TYPE, RADII } from '../theme/theme'
 import { formatDate } from '../utils/format'
 import { getLeadStatusLabel } from '../constants/statusOptions'
 import { MessageCircle, TrendingUp, FilePen, Bell, BellOff } from 'lucide-react-native'
-import { Card, Button, EmptyState } from '../ui'
+import { Card, Button, EmptyState, ScreenContainer } from '../ui'
 
 interface NotificationCenterProps {
   onClose: () => void
@@ -160,6 +160,7 @@ export default function NotificationCenter({ onClose, onAction, userId }: Notifi
 
   return (
     <SafeAreaView style={styles.container}>
+      <ScreenContainer fill width="content">
       <View style={styles.header}>
         <Text style={styles.headerTitle}>{t('notifications.headerTitle')}</Text>
         <Button
@@ -191,6 +192,7 @@ export default function NotificationCenter({ onClose, onAction, userId }: Notifi
           }
         />
       )}
+      </ScreenContainer>
     </SafeAreaView>
   )
 }

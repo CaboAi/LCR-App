@@ -22,7 +22,7 @@ import { Home } from 'lucide-react-native'
 import { COLORS, SPACING, TYPE, RADII, ELEVATION, NUMERIC } from '../../src/theme/theme'
 import CaboCelebration from '../../src/components/CaboCelebration'
 import { PAYMENTS_MOCK } from '../../src/constants/config'
-import { Button, Card } from '../../src/ui'
+import { Button, Card, ScreenContainer } from '../../src/ui'
 import type { Lease, Property, Profile } from '../../src/types/database'
 
 type Phase = 'summary' | 'card_input' | 'processing' | 'celebration'
@@ -310,6 +310,7 @@ export default function PaymentScreen() {
   return (
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
+        <ScreenContainer width="content">
         {/* Back Button */}
         <Button
           variant="secondary"
@@ -389,6 +390,7 @@ export default function PaymentScreen() {
             </Elements>
           </View>
         )}
+        </ScreenContainer>
       </ScrollView>
 
       {/* Processing Overlay */}

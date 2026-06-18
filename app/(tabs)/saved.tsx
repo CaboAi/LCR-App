@@ -21,7 +21,7 @@ import { useSavedProperties } from '../../src/hooks/useSavedProperties'
 import { getPropertyTypeLabel } from '../../src/constants/propertyOptions'
 import { COLORS, SPACING, TYPE, RADII, NUMERIC } from '../../src/theme/theme'
 import { formatPrice } from '../../src/utils/currency'
-import { Card, Badge, EmptyState, staggeredEntering } from '../../src/ui'
+import { Card, Badge, EmptyState, staggeredEntering, ScreenContainer } from '../../src/ui'
 import type { SavedPropertyWithDetails } from '../../src/services/savedPropertyService'
 
 const { width: WINDOW_WIDTH } = Dimensions.get('window')
@@ -186,6 +186,7 @@ export default function SavedScreen() {
 
   return (
     <View style={styles.container}>
+      <ScreenContainer fill width="wide">
       <Text style={styles.screenTitle}>{t('listing.saved.screenTitle')}</Text>
       {error && <Text style={styles.errorText}>{t('errors.savedLoadFailed')}</Text>}
       <FlatList
@@ -213,6 +214,7 @@ export default function SavedScreen() {
         }
         showsVerticalScrollIndicator={false}
       />
+      </ScreenContainer>
     </View>
   )
 }

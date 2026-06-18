@@ -16,7 +16,7 @@ import { COLORS, SPACING, TYPE, RADII, NUMERIC } from '../theme/theme'
 import { formatPrice } from '../utils/currency'
 import { formatDate } from '../utils/format'
 import { MapPin, FileText, Building, User } from 'lucide-react-native'
-import { Card, Button, StatusBadge, EmptyState, Skeleton } from '../ui'
+import { Card, Button, StatusBadge, EmptyState, Skeleton, ScreenContainer } from '../ui'
 
 interface LandlordLeaseDashboardProps {
   session: Session
@@ -198,6 +198,7 @@ export default function LandlordLeaseDashboard({ session, isDemo }: LandlordLeas
         contentContainerStyle={styles.scrollContent}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
+        <ScreenContainer width="content">
         <Text style={styles.title}>{t('lease.landlordTitle')}</Text>
         <Text style={styles.subtitle}>{t('lease.landlordSubtitle')}</Text>
 
@@ -215,6 +216,7 @@ export default function LandlordLeaseDashboard({ session, isDemo }: LandlordLeas
         ) : (
           leases.map(renderLeaseCard)
         )}
+        </ScreenContainer>
       </ScrollView>
     </View>
   )

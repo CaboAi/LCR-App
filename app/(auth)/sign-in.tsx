@@ -13,7 +13,7 @@ import { useSession } from '../../src/providers/SessionProvider'
 import { getErrorMessage } from '../../src/i18n/errors'
 import type { UserRole } from '../../src/types/database'
 import { COLORS, SPACING, TYPE, RADII } from '../../src/theme/theme'
-import { Input, Button, Chip } from '../../src/ui'
+import { Input, Button, Chip, ScreenContainer } from '../../src/ui'
 
 export default function SignInScreen() {
   const { t } = useTranslation()
@@ -139,7 +139,7 @@ export default function SignInScreen() {
   if (showForgotPassword) {
     return (
       <SafeAreaView style={styles.container}>
-        <View style={styles.content}>
+        <ScreenContainer width="auth" style={styles.content}>
           <Text style={styles.header}>{t('auth.appTitle')}</Text>
           <Text style={styles.subHeader}>{t('auth.resetSubtitle')}</Text>
 
@@ -182,14 +182,14 @@ export default function SignInScreen() {
           >
             <Text style={styles.toggleText}>{t('auth.backToSignIn')}</Text>
           </TouchableOpacity>
-        </View>
+        </ScreenContainer>
       </SafeAreaView>
     )
   }
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
+      <ScreenContainer width="auth" style={styles.content}>
         <Text style={styles.header}>{t('auth.appTitle')}</Text>
         <Text style={styles.subHeader}>
           {isSignUp ? t('auth.signUpSubtitle') : t('auth.signInSubtitle')}
@@ -264,7 +264,7 @@ export default function SignInScreen() {
             {isSignUp ? t('auth.toggleToSignIn') : t('auth.toggleToSignUp')}
           </Text>
         </TouchableOpacity>
-      </View>
+      </ScreenContainer>
     </SafeAreaView>
   )
 }

@@ -13,7 +13,7 @@
     "nav": {
       "search": "Search",
       "saved": "Saved",
-      "messages": "Messages",
+      "messages": "Chat",
       "myListings": "My Listings",
       "leases": "Leases",
       "rentalIncome": "Rental Income",
@@ -71,7 +71,7 @@
     }
   },
   "listing": {
-    "feedTitle": "Properties",
+    "feedTitle": "Homes",
     "price": "Price",
     "rent": "Rent",
     "perMonth": "month",

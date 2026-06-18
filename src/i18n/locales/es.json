@@ -13,8 +13,8 @@
     "nav": {
       "search": "Buscar",
       "saved": "Guardados",
-      "messages": "Mensajes",
-      "myListings": "Mis propiedades",
+      "messages": "Chat",
+      "myListings": "Propiedades",
       "leases": "Contratos",
       "rentalIncome": "Ingresos por renta",
       "income": "Ingresos",
@@ -71,7 +71,7 @@
     }
   },
   "listing": {
-    "feedTitle": "Propiedades",
+    "feedTitle": "Casas",
     "price": "Precio",
     "rent": "Renta",
     "perMonth": "mes",

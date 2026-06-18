@@ -7,7 +7,23 @@ import { useSession } from '../../src/providers/SessionProvider'
 import { useRouter } from 'expo-router'
 import { COLORS, FONTS, SPACING } from '../../src/theme/theme'
 import i18n from '../../src/i18n'
-import { Home, Search, Heart, Building, Users, FileText, Banknote, User, Bell, MessageSquare, TrendingUp } from 'lucide-react-native'
+import { Home, Heart, Building, Users, FileText, Banknote, User, Bell, MessageSquare, TrendingUp } from 'lucide-react-native'
+
+// Tab labels: single line that shrinks to fit (down to ~10px) instead of
+// ellipsizing, so the longest Spanish labels stay readable on the phone bar.
+const renderTabLabel =
+  (label: string) =>
+  ({ color }: { color: string }) =>
+    (
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.9}
+        style={[styles.tabLabel, { color }]}
+      >
+        {label}
+      </Text>
+    )
 
 function HeaderRight() {
   const { session, signOut } = useSession()
@@ -80,26 +96,17 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: t('listing.feedTitle'),
-          tabBarLabel: t('listing.feedTitle'),
+          tabBarLabel: renderTabLabel(t('listing.feedTitle')),
           headerTitle: 'LCR App',
           href: isRenter ? undefined : null,
           tabBarIcon: ({ color }) => <Home size={22} color={color} strokeWidth={2} />,
         }}
       />
       <Tabs.Screen
-        name="search"
-        options={{
-          title: t('common.nav.search'),
-          tabBarLabel: t('common.nav.search'),
-          href: isRenter ? undefined : null,
-          tabBarIcon: ({ color }) => <Search size={22} color={color} strokeWidth={2} />,
-        }}
-      />
-      <Tabs.Screen
         name="saved"
         options={{
           title: t('common.nav.saved'),
-          tabBarLabel: t('common.nav.saved'),
+          tabBarLabel: renderTabLabel(t('common.nav.saved')),
           href: isRenter ? undefined : null,
           tabBarIcon: ({ color }) => <Heart size={22} color={color} strokeWidth={2} />,
         }}
@@ -108,7 +115,7 @@ export default function TabsLayout() {
         name="messages"
         options={{
           title: t('common.nav.messages'),
-          tabBarLabel: t('common.nav.messages'),
+          tabBarLabel: renderTabLabel(t('common.nav.messages')),
           href: isRenter ? undefined : null,
           tabBarIcon: ({ color }) => <MessageSquare size={22} color={color} strokeWidth={2} />,
         }}
@@ -118,7 +125,7 @@ export default function TabsLayout() {
         name="my-listings"
         options={{
           title: t('common.nav.myListings'),
-          tabBarLabel: t('common.nav.myListings'),
+          tabBarLabel: renderTabLabel(t('common.nav.myListings')),
           href: isLandlord || isAgent ? undefined : null,
           tabBarIcon: ({ color }) => <Building size={22} color={color} strokeWidth={2} />,
         }}
@@ -127,7 +134,7 @@ export default function TabsLayout() {
         name="leads"
         options={{
           title: t('leads.navTitle'),
-          tabBarLabel: t('leads.navTitle'),
+          tabBarLabel: renderTabLabel(t('leads.navTitle')),
           href: isLandlord || isAgent ? undefined : null,
           tabBarIcon: ({ color }) => <Users size={22} color={color} strokeWidth={2} />,
         }}
@@ -136,7 +143,7 @@ export default function TabsLayout() {
         name="leases"
         options={{
           title: t('common.nav.leases'),
-          tabBarLabel: t('common.nav.leases'),
+          tabBarLabel: renderTabLabel(t('common.nav.leases')),
           tabBarIcon: ({ color }) => <FileText size={22} color={color} strokeWidth={2} />,
         }}
       />
@@ -144,7 +151,7 @@ export default function TabsLayout() {
         name="rental-income"
         options={{
           title: t('common.nav.rentalIncome'),
-          tabBarLabel: t('common.nav.income'),
+          tabBarLabel: renderTabLabel(t('common.nav.income')),
           href: isLandlord ? undefined : null,
           tabBarIcon: ({ color }) => <TrendingUp size={22} color={color} strokeWidth={2} />,
         }}
@@ -154,7 +161,7 @@ export default function TabsLayout() {
         name="commissions"
         options={{
           title: t('payment.earnings'),
-          tabBarLabel: t('payment.earnings'),
+          tabBarLabel: renderTabLabel(t('payment.earnings')),
           href: isAgent ? undefined : null,
           tabBarIcon: ({ color }) => <Banknote size={22} color={color} strokeWidth={2} />,
         }}
@@ -164,7 +171,7 @@ export default function TabsLayout() {
         name="profile"
         options={{
           title: t('common.nav.profile'),
-          tabBarLabel: t('common.nav.profile'),
+          tabBarLabel: renderTabLabel(t('common.nav.profile')),
           tabBarIcon: ({ color }) => <User size={22} color={color} strokeWidth={2} />,
         }}
       />
@@ -173,6 +180,11 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
+  tabLabel: {
+    fontFamily: FONTS.semiBold,
+    fontSize: 11,
+    textAlign: 'center',
+  },
   headerRight: {
     flexDirection: 'row',
     alignItems: 'center',

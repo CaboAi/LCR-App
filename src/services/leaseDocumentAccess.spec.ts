@@ -533,3 +533,73 @@ test("lease navigation: native platform failure rejects without exposing details
     genericNavigationError,
   );
 });
+
+const versionId = "5def0000-0000-4000-8000-000000000001";
+const versionPrefix = `${leaseId}/versions/${versionId}`;
+for (const filename of ["signature.png", "lease-signed.pdf"]) {
+  const path = `${versionPrefix}/${filename}`;
+  test(`versioned lease reference accepts canonical ${filename} path`, async () => {
+    assert.equal(resolveLeaseObjectPath(leaseId, path, backend), path);
+    const context = storageFixture();
+    assert.equal(
+      await getLeaseDownloadUrl(context.storage, backend, leaseId, path),
+      `${signedPrefix}${path}?token=synthetic-1`,
+    );
+    assert.deepEqual(context.calls.signatures, [
+      { path, seconds: 60, options: { download: true } },
+    ]);
+  });
+  test(`versioned lease reference accepts same-backend public-style ${filename} reference`, () => {
+    assert.equal(
+      resolveLeaseObjectPath(leaseId, `${legacyPrefix}${path}`, backend),
+      path,
+    );
+  });
+}
+
+for (const [label, reference] of [
+  ["other lease", `${otherLease}/versions/${versionId}/lease-signed.pdf`],
+  [
+    "other lease public URL",
+    `${legacyPrefix}${otherLease}/versions/${versionId}/lease-signed.pdf`,
+  ],
+  [
+    "uppercase version",
+    `${leaseId}/versions/${versionId.toUpperCase()}/lease-signed.pdf`,
+  ],
+  ["invalid version", `${leaseId}/versions/invalid/lease-signed.pdf`],
+  ["missing version", `${leaseId}/versions/lease-signed.pdf`],
+  ["extra path segment", `${versionPrefix}/nested/lease-signed.pdf`],
+  ["unsupported file", `${versionPrefix}/lease.html`],
+  [
+    "dot traversal",
+    `${leaseId}/versions/other/../${versionId}/lease-signed.pdf`,
+  ],
+  [
+    "public dot traversal",
+    `${legacyPrefix}${leaseId}/versions/other/../${versionId}/lease-signed.pdf`,
+  ],
+  [
+    "encoded version",
+    `${leaseId}/versions/${versionId.replace("d", "%64")}/lease-signed.pdf`,
+  ],
+  ["encoded separator", `${leaseId}/versions/${versionId}%2Flease-signed.pdf`],
+  ["backslash", `${leaseId}/versions/${versionId}\\lease-signed.pdf`],
+  ["query", `${versionPrefix}/lease-signed.pdf?token=old`],
+  ["fragment", `${versionPrefix}/lease-signed.pdf#fragment`],
+  ["trailing whitespace", `${versionPrefix}/lease-signed.pdf `],
+  ["token URL", `${signedPrefix}${versionPrefix}/lease-signed.pdf?token=old`],
+  [
+    "external public origin",
+    `https://synthetic.invalid/storage/v1/object/public/leases/${versionPrefix}/lease-signed.pdf`,
+  ],
+] as const) {
+  test(`versioned lease reference rejects ${label} before storage`, async () => {
+    assert.throws(() => resolveLeaseObjectPath(leaseId, reference, backend));
+    const context = storageFixture();
+    await assert.rejects(() =>
+      getLeaseDownloadUrl(context.storage, backend, leaseId, reference),
+    );
+    assert.deepEqual(context.calls, { buckets: [], signatures: [] });
+  });
+}

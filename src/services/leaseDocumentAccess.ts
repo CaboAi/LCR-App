@@ -35,7 +35,10 @@ export function resolveLeaseObjectPath(
     : reference;
   if (
     path !== `${leaseId}/lease-signed.pdf` &&
-    path !== `${leaseId}/signature.png`
+    path !== `${leaseId}/signature.png` &&
+    !new RegExp(
+      `^${leaseId}/versions/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/(signature\\.png|lease-signed\\.pdf)$`,
+    ).test(path)
   ) {
     throw new Error("Invalid lease document reference");
   }

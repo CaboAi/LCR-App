@@ -3,6 +3,8 @@ import { getLeaseTemplate } from "../templates/leaseTemplate";
 import type { LeaseTemplateData } from "../templates/leaseTemplate";
 import { Platform, Linking } from "react-native";
 import { getLeaseDownloadUrl, openLeaseDownload } from "./leaseDocumentAccess";
+import { uploadLeaseDocument } from "./leaseDocumentUploads";
+import type { LeaseDocumentVersion } from "./leaseDocumentUploads";
 
 export function openLeaseDocument(
   leaseId: string,
@@ -67,39 +69,19 @@ export async function generateLeasePdf(
 }
 
 export async function uploadSignature(
-  leaseId: string,
+  version: LeaseDocumentVersion,
   base64Png: string,
 ): Promise<string> {
   const blob = base64ToBlob(base64Png, "image/png");
 
-  const path = `${leaseId}/signature.png`;
-  const { error } = await supabase.storage.from("leases").upload(path, blob, {
-    contentType: "image/png",
-    cacheControl: "0",
-    upsert: true,
-  });
-
-  if (error) throw new Error(`Failed to upload signature: ${error.message}`);
-
-  return path;
+  return uploadLeaseDocument(supabase.storage, version, "signature", blob);
 }
 
 export async function uploadLeasePdf(
-  leaseId: string,
+  version: LeaseDocumentVersion,
   pdfBlob: Blob,
 ): Promise<string> {
-  const path = `${leaseId}/lease-signed.pdf`;
-  const { error } = await supabase.storage
-    .from("leases")
-    .upload(path, pdfBlob, {
-      contentType: "application/pdf",
-      cacheControl: "0",
-      upsert: true,
-    });
-
-  if (error) throw new Error(`Failed to upload lease PDF: ${error.message}`);
-
-  return path;
+  return uploadLeaseDocument(supabase.storage, version, "pdf", pdfBlob);
 }
 
 export async function finalizeLease(

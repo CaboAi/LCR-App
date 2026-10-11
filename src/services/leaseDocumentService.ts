@@ -1,10 +1,9 @@
 import { supabase } from "../lib/supabase";
-import { getLeaseTemplate } from "../templates/leaseTemplate";
-import type { LeaseTemplateData } from "../templates/leaseTemplate";
 import { Platform, Linking } from "react-native";
 import { getLeaseDownloadUrl, openLeaseDownload } from "./leaseDocumentAccess";
 import { uploadLeaseDocument } from "./leaseDocumentUploads";
 import type { LeaseDocumentVersion } from "./leaseDocumentUploads";
+import { parseLeaseSignaturePng } from "../templates/leaseTemplateSafety";
 
 export function openLeaseDocument(
   leaseId: string,
@@ -24,55 +23,14 @@ export function openLeaseDocument(
   );
 }
 
-function base64ToBlob(base64: string, mimeType: string): Blob {
-  const byteString = atob(base64.split(",")[1]);
-  const ab = new ArrayBuffer(byteString.length);
-  const ia = new Uint8Array(ab);
-  for (let i = 0; i < byteString.length; i++) {
-    ia[i] = byteString.charCodeAt(i);
-  }
-  return new Blob([ab], { type: mimeType });
-}
-
-export async function generateLeasePdf(
-  data: LeaseTemplateData,
-  locale: string,
-): Promise<Blob> {
-  const html = getLeaseTemplate(locale, data);
-
-  const html2pdf = (await import("html2pdf.js")).default;
-
-  const container = document.createElement("div");
-  container.innerHTML = html;
-  container.style.position = "absolute";
-  container.style.left = "-9999px";
-  container.style.top = "0";
-  container.style.width = "800px";
-  document.body.appendChild(container);
-
-  try {
-    const pdfBlob: Blob = await html2pdf()
-      .set({
-        margin: 0,
-        filename: "lease.pdf",
-        image: { type: "jpeg", quality: 0.95 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: "px", format: [800, 1130], orientation: "portrait" },
-      })
-      .from(container)
-      .outputPdf("blob");
-
-    return pdfBlob;
-  } finally {
-    document.body.removeChild(container);
-  }
-}
+export { generateLeasePdf } from "./leasePdf";
 
 export async function uploadSignature(
   version: LeaseDocumentVersion,
   base64Png: string,
 ): Promise<string> {
-  const blob = base64ToBlob(base64Png, "image/png");
+  const { bytes } = parseLeaseSignaturePng(base64Png);
+  const blob = new Blob([bytes], { type: "image/png" });
 
   return uploadLeaseDocument(supabase.storage, version, "signature", blob);
 }

@@ -223,6 +223,7 @@
     "loadFailed": "Failed to load leases.",
     "loadFailedRenter": "Failed to load your leases.",
     "docUnavailableTitle": "Document Unavailable",
+    "downloadFailed": "Unable to open the lease document. Check your access and allow pop-ups, then try again.",
     "docUnavailableMessage": "The lease document is being prepared and will be available soon.",
     "noChatTitle": "No Chat Available",
     "noChatMessage": "No active conversation found for this lease.",

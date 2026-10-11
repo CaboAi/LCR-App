@@ -223,6 +223,7 @@
     "loadFailed": "No se pudieron cargar los contratos.",
     "loadFailedRenter": "No se pudieron cargar tus contratos.",
     "docUnavailableTitle": "Documento no disponible",
+    "downloadFailed": "No se pudo abrir el contrato. Verifica tu acceso y permite ventanas emergentes; luego intenta de nuevo.",
     "docUnavailableMessage": "El contrato se está preparando y estará disponible pronto.",
     "noChatTitle": "Chat no disponible",
     "noChatMessage": "No se encontró una conversación activa para este contrato.",

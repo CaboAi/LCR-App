@@ -16,7 +16,7 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const payableLeaseStates = new Set(["pending", "sent_for_signature", "active"]);
+const payableLeaseStates = new Set(["signed"]);
 
 export function isTestPaymentMode(
   mode: string | undefined,
@@ -253,10 +253,15 @@ export function confirmPaymentHandler(deps: PaymentDependencies) {
           .update({ status: "paused", updated_at: new Date().toISOString() })
           .eq("id", lease.properties.id);
       }
-      await admin
+      const { data: activatedLease, error: activationError } = await admin
         .from("leases")
         .update({ status: "active", updated_at: new Date().toISOString() })
-        .eq("id", lease.id);
+        .eq("id", lease.id)
+        .eq("status", "signed")
+        .select()
+        .single();
+      if (activationError || !activatedLease)
+        return json({ error: "Lease activation failed" }, 409);
       if (lease.properties?.agent_id) {
         await admin.from("commissions").insert({
           lease_id: lease.id,

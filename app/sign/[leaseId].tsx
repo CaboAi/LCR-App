@@ -1,4 +1,10 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  useMemo,
+} from "react";
 import {
   View,
   Text,
@@ -8,6 +14,7 @@ import {
   ActivityIndicator,
   Alert,
   Platform,
+  Image,
 } from "react-native";
 import {
   SafeAreaView,
@@ -28,7 +35,10 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSession } from "../../src/providers/SessionProvider";
 import { supabase } from "../../src/lib/supabase";
-import { getLeaseTemplatePreview } from "../../src/templates/leaseTemplate";
+import {
+  getLeaseTemplatePreview,
+  resolveLeaseLocale,
+} from "../../src/templates/leaseTemplate";
 import {
   generateLeasePdf,
   uploadSignature,
@@ -36,6 +46,13 @@ import {
   finalizeLease,
 } from "../../src/services/leaseDocumentService";
 import { createLeaseDocumentVersion } from "../../src/services/leaseDocumentUploads";
+import type { LeaseDocumentVersion } from "../../src/services/leaseDocumentUploads";
+import {
+  canSignLeaseSignature,
+  leaseSignatureConsentContext,
+  LEASE_SIGNATURE_CONSENT_VERSION,
+} from "../../src/services/leaseFinalization";
+import type { LeaseSignatureConsent } from "../../src/services/leaseFinalization";
 import { formatPrice } from "../../src/utils/currency";
 import { PenLine, X, Check } from "lucide-react-native";
 import {
@@ -51,6 +68,14 @@ import { Button, Card } from "../../src/ui";
 import type { LeaseTemplateData } from "../../src/templates/leaseTemplate";
 
 type Phase = "preview" | "signing" | "processing";
+type PreparedSignature = {
+  version: LeaseDocumentVersion;
+  consent: LeaseSignatureConsent;
+  signatureBase64: string;
+  pdfBlob: Blob;
+  signatureUploaded: boolean;
+  pdfUploaded: boolean;
+};
 
 // Document-signing aesthetic constants — intentional "legal document" theme,
 // kept distinct from the app's terracotta tokens.
@@ -162,12 +187,14 @@ function ProcessingScreen({ text }: { text: string }) {
 function SigningPhase({
   sigCanvasRef,
   renterName,
+  preparedSignature,
   onCancel,
   onClear,
   onDone,
 }: {
-  sigCanvasRef: React.RefObject<SignatureCanvas>;
+  sigCanvasRef: React.RefObject<SignatureCanvas | null>;
   renterName: string;
+  preparedSignature: string;
   onCancel: () => void;
   onClear: () => void;
   onDone: () => void;
@@ -212,24 +239,33 @@ function SigningPhase({
 
         {/* Canvas container: parchment background, touch-action: none */}
         <View style={styles.sigCanvasOuter} onLayout={handleCanvasLayout}>
-          <SignatureCanvas
-            key={`${canvasSize.width}x${canvasSize.height}`}
-            ref={sigCanvasRef}
-            penColor={INK_BLUE}
-            minWidth={1.5}
-            maxWidth={3.5}
-            velocityFilterWeight={0.7}
-            canvasProps={{
-              width: canvasSize.width,
-              height: canvasSize.height,
-              style: {
-                backgroundColor: "transparent",
-                touchAction: "none",
-                width: "100%",
-                height: "100%",
-              },
-            }}
-          />
+          {preparedSignature ? (
+            <Image
+              source={{ uri: preparedSignature }}
+              resizeMode="contain"
+              style={{ width: "100%", height: "100%" }}
+              accessibilityLabel={t("lease.sign.preparedSignatureLabel")}
+            />
+          ) : (
+            <SignatureCanvas
+              key={`${canvasSize.width}x${canvasSize.height}`}
+              ref={sigCanvasRef}
+              penColor={INK_BLUE}
+              minWidth={1.5}
+              maxWidth={3.5}
+              velocityFilterWeight={0.7}
+              canvasProps={{
+                width: canvasSize.width,
+                height: canvasSize.height,
+                style: {
+                  backgroundColor: "transparent",
+                  touchAction: "none",
+                  width: "100%",
+                  height: "100%",
+                },
+              }}
+            />
+          )}
         </View>
 
         <View style={styles.signatureXRow}>
@@ -254,7 +290,14 @@ function SigningPhase({
           />
         </View>
         <View style={styles.sigDoneSlot}>
-          <Button label={t("lease.sign.completeButton")} onPress={onDone} />
+          <Button
+            label={t(
+              preparedSignature
+                ? "lease.sign.retryButton"
+                : "lease.sign.completeButton",
+            )}
+            onPress={onDone}
+          />
         </View>
       </View>
     </SafeAreaView>
@@ -421,6 +464,8 @@ export default function SignLeaseScreen() {
   const router = useRouter();
   const sigCanvasRef = useRef<SignatureCanvas>(null);
   const signingInProgress = useRef(false);
+  const preparedSignature = useRef<PreparedSignature | null>(null);
+  const consentEpoch = useRef(0);
 
   const [phase, setPhase] = useState<Phase>("preview");
   const [lease, setLease] = useState<any>(null);
@@ -428,13 +473,45 @@ export default function SignLeaseScreen() {
   const [landlordName, setLandlordName] = useState("");
   const [renterName, setRenterName] = useState("");
   const [loading, setLoading] = useState(true);
-  const [agreed, setAgreed] = useState(false);
-  const [previewHtml, setPreviewHtml] = useState("");
+  const [acceptedContext, setAcceptedContext] = useState<string | null>(null);
+  const [retrySignature, setRetrySignature] = useState("");
+  const leaseLanguage = resolveLeaseLocale(i18n.language);
+  const canSign = isDemo || canSignLeaseSignature(lease, session?.user ?? null);
   const [processingText, setProcessingText] = useState(
     t("lease.sign.preparingLease"),
   );
 
+  const previewHtml = useMemo(() => {
+    if (!lease || !property) return "";
+    const months = Math.round(
+      (new Date(lease.end_date).getTime() -
+        new Date(lease.start_date).getTime()) /
+        (30.44 * 86400000),
+    );
+    return getLeaseTemplatePreview(i18n.language, {
+      landlordName,
+      renterName,
+      propertyAddress: property.address || "",
+      propertyCity: property.city || "",
+      monthlyRent: lease.monthly_rent || 0,
+      depositAmount: lease.deposit_amount || 0,
+      startDate: lease.start_date,
+      endDate: lease.end_date,
+      leaseMonths: months,
+    });
+  }, [lease, property, landlordName, renterName, i18n.language]);
+  const signingContext = leaseSignatureConsentContext({
+    leaseId: lease?.id || "",
+    actorId: isDemo ? "demo-renter" : session?.user?.id || "",
+    language: i18n.language,
+    previewHtml,
+  });
+  const currentContext = useRef(signingContext);
+  currentContext.current = signingContext;
+  const agreed = Boolean(previewHtml && acceptedContext === signingContext);
+
   const fetchLeaseData = useCallback(async () => {
+    setLoading(true);
     try {
       if (isDemo) {
         setLease(DEMO_LEASE_DATA);
@@ -457,26 +534,30 @@ export default function SignLeaseScreen() {
 
       if (error || !leaseData) throw new Error("Lease not found");
 
-      setLease(leaseData);
-      setProperty(leaseData.properties);
-
+      let loadedLandlordName = t("lease.sign.landlordFallback");
+      let loadedRenterName = t("lease.sign.tenantFallback");
       if (leaseData.properties?.landlord_id) {
         const { data: ll } = await supabase
           .from("profiles")
           .select("full_name")
           .eq("id", leaseData.properties.landlord_id)
           .single();
-        setLandlordName(ll?.full_name || t("lease.sign.landlordFallback"));
+        loadedLandlordName = ll?.full_name || loadedLandlordName;
       }
 
-      if (session?.user?.id) {
+      if (leaseData.renter_id) {
         const { data: renter } = await supabase
           .from("profiles")
           .select("full_name")
-          .eq("id", session.user.id)
+          .eq("id", leaseData.renter_id)
           .single();
-        setRenterName(renter?.full_name || t("lease.sign.tenantFallback"));
+        loadedRenterName = renter?.full_name || loadedRenterName;
       }
+      // Publish a complete document snapshot after both party lookups finish.
+      setLandlordName(loadedLandlordName);
+      setRenterName(loadedRenterName);
+      setProperty(leaseData.properties);
+      setLease(leaseData);
     } catch (err: any) {
       console.error("Error fetching lease:", err);
       Alert.alert(t("common.alerts.error"), t("lease.sign.loadFailed"));
@@ -491,30 +572,15 @@ export default function SignLeaseScreen() {
   }, [fetchLeaseData]);
 
   useEffect(() => {
-    if (!lease || !property) return;
-
-    const months = Math.round(
-      (new Date(lease.end_date).getTime() -
-        new Date(lease.start_date).getTime()) /
-        (30.44 * 86400000),
-    );
-
-    // Pick the template by the signing party's current language (default es).
-    const html = getLeaseTemplatePreview(i18n.language, {
-      landlordName,
-      renterName,
-      propertyAddress: property.address || "",
-      propertyCity: property.city || "",
-      monthlyRent: lease.monthly_rent || 0,
-      depositAmount: lease.deposit_amount || 0,
-      startDate: lease.start_date,
-      endDate: lease.end_date,
-      leaseMonths: months,
-    });
-    setPreviewHtml(html);
-  }, [lease, property, landlordName, renterName, i18n.language]);
+    consentEpoch.current += 1;
+    setAcceptedContext(null);
+    preparedSignature.current = null;
+    setRetrySignature("");
+    setPhase("preview");
+  }, [signingContext, lease, session?.user?.is_anonymous, isDemo]);
 
   const handleSign = () => {
+    if (!canSign) return;
     if (!agreed) {
       Alert.alert(
         t("lease.sign.agreementRequiredTitle"),
@@ -526,12 +592,28 @@ export default function SignLeaseScreen() {
   };
 
   const handleClearSignature = () => {
+    preparedSignature.current = null;
+    setRetrySignature("");
     sigCanvasRef.current?.clear();
   };
 
   const handleDoneSignature = async () => {
     if (signingInProgress.current) return;
-    if (!sigCanvasRef.current || sigCanvasRef.current.isEmpty()) {
+    if (!canSign || !agreed) {
+      if (Platform.OS === "web")
+        window.alert(t("lease.sign.signingUnavailable"));
+      else
+        Alert.alert(
+          t("common.alerts.error"),
+          t("lease.sign.signingUnavailable"),
+        );
+      setPhase("preview");
+      return;
+    }
+    if (
+      !preparedSignature.current &&
+      (!sigCanvasRef.current || sigCanvasRef.current.isEmpty())
+    ) {
       Alert.alert(
         t("lease.sign.signatureRequiredTitle"),
         t("lease.sign.signatureRequiredMessage"),
@@ -541,11 +623,20 @@ export default function SignLeaseScreen() {
 
     signingInProgress.current = true;
     setPhase("processing");
+    const attemptEpoch = consentEpoch.current;
+    const attemptContext = signingContext;
+    const assertCurrentConsent = () => {
+      if (
+        consentEpoch.current !== attemptEpoch ||
+        currentContext.current !== attemptContext
+      )
+        throw new Error("Signing consent changed");
+    };
 
     try {
-      const signatureBase64 = sigCanvasRef.current
-        .getTrimmedCanvas()
-        .toDataURL("image/png");
+      const signatureBase64 =
+        preparedSignature.current?.signatureBase64 ||
+        sigCanvasRef.current!.getTrimmedCanvas().toDataURL("image/png");
       const months = Math.round(
         (new Date(lease.end_date).getTime() -
           new Date(lease.start_date).getTime()) /
@@ -578,25 +669,52 @@ export default function SignLeaseScreen() {
       }
 
       setProcessingText(t("lease.sign.generatingDocument"));
-      const version = createLeaseDocumentVersion(lease.id, () =>
-        globalThis.crypto.randomUUID(),
-      );
-      const pdfBlob = await generateLeasePdf(templateData, i18n.language);
+      let prepared = preparedSignature.current;
+      if (!prepared) {
+        const version = createLeaseDocumentVersion(lease.id, () =>
+          globalThis.crypto.randomUUID(),
+        );
+        const pdfBlob = await generateLeasePdf(templateData, leaseLanguage);
+        assertCurrentConsent();
+        prepared = {
+          version,
+          consent: Object.freeze({
+            version: LEASE_SIGNATURE_CONSENT_VERSION,
+            language: leaseLanguage,
+            accepted: true,
+          }),
+          signatureBase64,
+          pdfBlob,
+          signatureUploaded: false,
+          pdfUploaded: false,
+        };
+        preparedSignature.current = prepared;
+        setRetrySignature(signatureBase64);
+      }
 
-      setProcessingText(t("lease.sign.uploadingSignature"));
-      const signatureUrl = await uploadSignature(version, signatureBase64);
+      assertCurrentConsent();
+      if (!prepared.signatureUploaded) {
+        setProcessingText(t("lease.sign.uploadingSignature"));
+        await uploadSignature(prepared.version, prepared.signatureBase64);
+        prepared.signatureUploaded = true;
+      }
 
-      setProcessingText(t("lease.sign.uploadingLeaseDocument"));
-      const documentUrl = await uploadLeasePdf(version, pdfBlob);
+      assertCurrentConsent();
+      if (!prepared.pdfUploaded) {
+        setProcessingText(t("lease.sign.uploadingLeaseDocument"));
+        await uploadLeasePdf(prepared.version, prepared.pdfBlob);
+        prepared.pdfUploaded = true;
+      }
 
+      assertCurrentConsent();
       setProcessingText(t("lease.sign.finalizingLease"));
-      await finalizeLease(lease.id, signatureUrl, documentUrl);
+      await finalizeLease(prepared.version, prepared.consent);
 
       router.replace(`/pay/${leaseId}`);
     } catch {
       if (Platform.OS === "web") window.alert(t("lease.sign.processFailed"));
       else Alert.alert(t("common.alerts.error"), t("lease.sign.processFailed"));
-      setPhase("signing");
+      setPhase(consentEpoch.current === attemptEpoch ? "signing" : "preview");
     } finally {
       signingInProgress.current = false;
     }
@@ -606,6 +724,18 @@ export default function SignLeaseScreen() {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color={COLORS.primary} />
+      </View>
+    );
+  }
+
+  if (!canSign) {
+    return (
+      <View style={styles.loadingContainer}>
+        <Text>{t("lease.sign.signingUnavailable")}</Text>
+        <Button
+          label={t("lease.sign.backButton")}
+          onPress={() => router.back()}
+        />
       </View>
     );
   }
@@ -620,6 +750,7 @@ export default function SignLeaseScreen() {
       <SigningPhase
         sigCanvasRef={sigCanvasRef}
         renterName={renterName}
+        preparedSignature={retrySignature}
         onCancel={() => router.back()}
         onClear={handleClearSignature}
         onDone={handleDoneSignature}
@@ -634,7 +765,7 @@ export default function SignLeaseScreen() {
       lease={lease}
       previewHtml={previewHtml}
       agreed={agreed}
-      onToggleAgreed={() => setAgreed(!agreed)}
+      onToggleAgreed={() => setAcceptedContext(agreed ? null : signingContext)}
       onSign={handleSign}
       onBack={() => router.back()}
     />

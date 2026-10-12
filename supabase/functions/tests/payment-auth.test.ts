@@ -29,6 +29,7 @@ type FixtureOptions = {
   leaseStatus?: string | null;
   paymentStatus?: string;
   authThrows?: boolean;
+  leaseActivation?: "no-row" | "error";
 };
 
 function fixture(options: FixtureOptions = {}) {
@@ -38,6 +39,11 @@ function fixture(options: FixtureOptions = {}) {
     stripe: 0,
     stripeCalls: [] as { operation: string; value: unknown }[],
     writes: [] as { table: string; operation: string; payload: unknown }[],
+    queries: [] as {
+      table: string;
+      operation: string;
+      filters: [string, unknown][];
+    }[],
   };
   const lease = {
     id: ids.lease,
@@ -45,7 +51,7 @@ function fixture(options: FixtureOptions = {}) {
     renter_id: options.leaseRenter ?? ids.renter,
     deposit_amount: 12000,
     monthly_rent: 12000,
-    status: options.leaseStatus === undefined ? "pending" : options.leaseStatus,
+    status: options.leaseStatus === undefined ? "signed" : options.leaseStatus,
     properties: {
       id: ids.property,
       landlord_id: ids.owner,
@@ -69,7 +75,34 @@ function fixture(options: FixtureOptions = {}) {
       let payload: unknown;
       const filters = new Map<string, unknown>();
       const result = () => {
-        if (table === "leases") return { data: lease, error: null };
+        calls.queries.push({ table, operation, filters: [...filters] });
+        if (table === "leases") {
+          if (operation === "update") {
+            if (options.leaseActivation) {
+              return {
+                data: null,
+                error:
+                  options.leaseActivation === "error"
+                    ? { message: "sensitive_backend_detail" }
+                    : null,
+              };
+            }
+            if (
+              filters.get("id") !== lease.id ||
+              filters.get("status") !== lease.status
+            ) {
+              return { data: null, error: null };
+            }
+            return {
+              data: {
+                ...lease,
+                ...(typeof payload === "object" ? payload : {}),
+              },
+              error: null,
+            };
+          }
+          return { data: lease, error: null };
+        }
         if (table === "payments") {
           if (operation === "select" && filters.get("status") === "completed") {
             return { data: null, error: null };
@@ -368,7 +401,14 @@ for (const endpoint of endpoints) {
 }
 
 for (const endpoint of endpoints) {
-  for (const leaseStatus of ["unknown", null, "rejected"]) {
+  for (const leaseStatus of [
+    "unknown",
+    null,
+    "rejected",
+    "pending",
+    "sent_for_signature",
+    "active",
+  ]) {
     test(`${endpoint.name}: rejects unsupported lease status ${JSON.stringify(leaseStatus)}`, async () => {
       const context = fixture({ leaseStatus });
       const response = await endpoint.factory(context.deps)(
@@ -378,7 +418,7 @@ for (const endpoint of endpoints) {
       noPrivilegedSideEffects(context.calls);
     });
   }
-  for (const leaseStatus of ["sent_for_signature", "active"]) {
+  for (const leaseStatus of ["signed"]) {
     test(`${endpoint.name}: preserves authorized renter compatibility for ${leaseStatus} leases`, async () => {
       const context = fixture({ leaseStatus });
       const response = await endpoint.factory(context.deps)(
@@ -390,6 +430,55 @@ for (const endpoint of endpoints) {
       assert.ok(context.calls.writes.length > 0);
     });
   }
+}
+
+test("confirm-payment: activation matches the signed lease state and returns its affected row", async () => {
+  const context = fixture();
+  const response = await confirmPaymentHandler(context.deps)(
+    request(endpoints[1].body),
+  );
+  assert.equal(response.status, 200);
+  const query = context.calls.queries.find(
+    (entry) => entry.table === "leases" && entry.operation === "update",
+  );
+  assert.ok(query);
+  assert.deepEqual(query.filters, [
+    ["id", ids.lease],
+    ["status", "signed"],
+  ]);
+});
+
+for (const leaseActivation of ["no-row", "error"] as const) {
+  test(`confirm-payment: failed guarded activation (${leaseActivation}) returns conflict without downstream notifications`, async () => {
+    const context = fixture({ leaseActivation });
+    const response = await confirmPaymentHandler(context.deps)(
+      request(endpoints[1].body),
+    );
+    assert.equal(response.status, 409);
+    const body = await response.json();
+    assert.ok(typeof body.error === "string");
+    assert.ok(!body.error.includes("sensitive_backend_detail"));
+    assert.ok(
+      !context.calls.writes.some((write) =>
+        ["commissions", "notifications"].includes(write.table),
+      ),
+    );
+    assert.deepEqual(
+      context.calls.queries.find(
+        (entry) => entry.table === "leases" && entry.operation === "update",
+      )?.filters,
+      [
+        ["id", ids.lease],
+        ["status", "signed"],
+      ],
+    );
+    // Payment completion/earlier settlement writes are not atomic yet (F08).
+    assert.ok(
+      context.calls.writes.some(
+        (write) => write.table === "payments" && write.operation === "update",
+      ),
+    );
+  });
 }
 
 test("create-payment-intent: rejects forged payer identity", async () => {

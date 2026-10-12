@@ -4,6 +4,12 @@ import { getLeaseDownloadUrl, openLeaseDownload } from "./leaseDocumentAccess";
 import { uploadLeaseDocument } from "./leaseDocumentUploads";
 import type { LeaseDocumentVersion } from "./leaseDocumentUploads";
 import { parseLeaseSignaturePng } from "../templates/leaseTemplateSafety";
+import { finalizeLeaseSignature } from "./leaseFinalization";
+import type {
+  LeaseSignatureConsent,
+  LeaseFinalizationResult,
+  LeaseFinalizationClient,
+} from "./leaseFinalization";
 
 export function openLeaseDocument(
   leaseId: string,
@@ -43,20 +49,13 @@ export async function uploadLeasePdf(
 }
 
 export async function finalizeLease(
-  leaseId: string,
-  signatureUrl: string,
-  documentUrl: string,
-): Promise<void> {
-  const { error } = await (supabase.from("leases") as any)
-    .update({
-      signature_url: signatureUrl,
-      document_url: documentUrl,
-      signed_at: new Date().toISOString(),
-      status: "active",
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", leaseId)
-    .eq("status", "sent_for_signature");
-
-  if (error) throw new Error(`Failed to finalize lease: ${error.message}`);
+  version: LeaseDocumentVersion,
+  consent: LeaseSignatureConsent,
+): Promise<LeaseFinalizationResult> {
+  // Keep the legacy generated-schema typing workaround at this RPC boundary.
+  return finalizeLeaseSignature(
+    supabase as unknown as LeaseFinalizationClient,
+    version,
+    consent,
+  );
 }

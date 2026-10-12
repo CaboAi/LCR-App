@@ -17,6 +17,7 @@ const sources = [
   "src/templates/leaseTemplate.ts",
   "src/services/leasePdf.ts",
   "src/services/leaseDocumentService.ts",
+  "src/services/leaseFinalization.ts",
   "src/services/leaseDocumentAccess.ts",
   "src/services/leaseDocumentUploads.ts",
 ];
@@ -520,7 +521,7 @@ if (process.argv.includes("--check")) {
           "Content-Type": "text/html; charset=utf-8",
         });
         response.end(
-          '<!doctype html><html><head><meta charset="UTF-8"><title>Lease template browser verification</title></head><body><h1>Local lease verification</h1><p>Call window.runTests() to exercise actual renderers and PDF conversion. Synthetic data; storage is stubbed.</p><pre id="results">Ready</pre><script src="/html2pdf.js"></script><script src="/bundle.js"></script></body></html>',
+          '<!doctype html><html><head><meta charset="UTF-8"><title>Lease template browser verification</title></head><body><h1>Local lease verification</h1><p>Synthetic data; storage is stubbed.</p><button id="run">Run render and PDF checks</button><pre id="results">Ready</pre><script src="/html2pdf.js"></script><script src="/bundle.js"></script><script>document.getElementById("run").onclick=async()=>{try{await window.runTests({pdf:true})}catch(error){document.getElementById("results").textContent="FAILED: "+error.message}}</script></body></html>',
         );
       } else if (request.url === "/bundle.js") {
         response.writeHead(200, {

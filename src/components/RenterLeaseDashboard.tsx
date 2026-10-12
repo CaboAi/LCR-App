@@ -208,6 +208,7 @@ export default function RenterLeaseDashboard({
   const renderLeaseCard = (lease: any) => {
     const isCompleted = lease.status === "completed";
     const isActive = lease.status === "active";
+    const isSigned = lease.status === "signed";
     const needsSignature =
       lease.status === "sent_for_signature" || lease.status === "pending";
     const hasSigned = !!lease.document_url;
@@ -302,7 +303,7 @@ export default function RenterLeaseDashboard({
             <Text style={styles.infoValue}>{nextRentDue}</Text>
           </View>
 
-          {isActive && !hasDepositPaid && (
+          {(isActive || isSigned) && !hasDepositPaid && (
             <Button
               label={t("lease.payDepositButton", {
                 amount: formatPrice(lease.deposit_amount || 0),

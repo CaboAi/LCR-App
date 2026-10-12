@@ -1,4 +1,10 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react'
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  useMemo,
+} from "react";
 import {
   View,
   Text,
@@ -8,12 +14,16 @@ import {
   ActivityIndicator,
   Alert,
   Platform,
-} from 'react-native'
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
-import { useLocalSearchParams, useRouter } from 'expo-router'
-import { useTranslation } from 'react-i18next'
-import { LinearGradient } from 'expo-linear-gradient'
-import SignatureCanvas from 'react-signature-canvas'
+  Image,
+} from "react-native";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
+import { LinearGradient } from "expo-linear-gradient";
+import SignatureCanvas from "react-signature-canvas";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -22,92 +32,139 @@ import Animated, {
   withSequence,
   withSpring,
   Easing,
-} from 'react-native-reanimated'
-import { useSession } from '../../src/providers/SessionProvider'
-import { supabase } from '../../src/lib/supabase'
-import { getLeaseTemplatePreview } from '../../src/templates/leaseTemplate'
+} from "react-native-reanimated";
+import { useSession } from "../../src/providers/SessionProvider";
+import { supabase } from "../../src/lib/supabase";
+import {
+  getLeaseTemplatePreview,
+  resolveLeaseLocale,
+} from "../../src/templates/leaseTemplate";
 import {
   generateLeasePdf,
   uploadSignature,
   uploadLeasePdf,
   finalizeLease,
-} from '../../src/services/leaseDocumentService'
-import { formatPrice } from '../../src/utils/currency'
-import { PenLine, X, Check } from 'lucide-react-native'
-import { COLORS, SPACING, FONTS, TYPE, RADII, ELEVATION, NUMERIC } from '../../src/theme/theme'
-import { Button, Card } from '../../src/ui'
-import type { LeaseTemplateData } from '../../src/templates/leaseTemplate'
+} from "../../src/services/leaseDocumentService";
+import { createLeaseDocumentVersion } from "../../src/services/leaseDocumentUploads";
+import type { LeaseDocumentVersion } from "../../src/services/leaseDocumentUploads";
+import {
+  canSignLeaseSignature,
+  leaseSignatureConsentContext,
+  LEASE_SIGNATURE_CONSENT_VERSION,
+} from "../../src/services/leaseFinalization";
+import type { LeaseSignatureConsent } from "../../src/services/leaseFinalization";
+import { formatPrice } from "../../src/utils/currency";
+import { PenLine, X, Check } from "lucide-react-native";
+import {
+  COLORS,
+  SPACING,
+  FONTS,
+  TYPE,
+  RADII,
+  ELEVATION,
+  NUMERIC,
+} from "../../src/theme/theme";
+import { Button, Card } from "../../src/ui";
+import type { LeaseTemplateData } from "../../src/templates/leaseTemplate";
 
-type Phase = 'preview' | 'signing' | 'processing'
+type Phase = "preview" | "signing" | "processing";
+type PreparedSignature = {
+  version: LeaseDocumentVersion;
+  consent: LeaseSignatureConsent;
+  signatureBase64: string;
+  pdfBlob: Blob;
+  signatureUploaded: boolean;
+  pdfUploaded: boolean;
+};
 
 // Document-signing aesthetic constants — intentional "legal document" theme,
 // kept distinct from the app's terracotta tokens.
-const INK_BLUE = '#000080'
-const PARCHMENT = '#F5F0E8'
-const PARCHMENT_DARK = '#E8E0D0'
-const SEAL_RED = '#8B0000'
+const INK_BLUE = "#000080";
+const PARCHMENT = "#F5F0E8";
+const PARCHMENT_DARK = "#E8E0D0";
+const SEAL_RED = "#8B0000";
 
 // Dimensions are now read reactively inside components via useWindowDimensions()
 
 const DEMO_LEASE_DATA = {
-  id: 'demo-lease-1',
-  property_id: 'demo-prop-1',
-  renter_id: 'demo-renter',
-  start_date: new Date().toISOString().split('T')[0],
-  end_date: new Date(Date.now() + 365 * 86400000).toISOString().split('T')[0],
-  status: 'sent_for_signature',
+  id: "demo-lease-1",
+  property_id: "demo-prop-1",
+  renter_id: "demo-renter",
+  start_date: new Date().toISOString().split("T")[0],
+  end_date: new Date(Date.now() + 365 * 86400000).toISOString().split("T")[0],
+  status: "sent_for_signature",
   monthly_rent: 25000,
   deposit_amount: 25000,
-}
+};
 
 function ProcessingScreen({ text }: { text: string }) {
-  const penX = useSharedValue(0)
-  const penRotate = useSharedValue(-15)
-  const dotOpacity1 = useSharedValue(0)
-  const dotOpacity2 = useSharedValue(0)
-  const dotOpacity3 = useSharedValue(0)
+  const penX = useSharedValue(0);
+  const penRotate = useSharedValue(-15);
+  const dotOpacity1 = useSharedValue(0);
+  const dotOpacity2 = useSharedValue(0);
+  const dotOpacity3 = useSharedValue(0);
 
   useEffect(() => {
     penX.value = withRepeat(
       withSequence(
-        withTiming(60, { duration: 1200, easing: Easing.bezier(0.4, 0, 0.6, 1) }),
-        withTiming(0, { duration: 1200, easing: Easing.bezier(0.4, 0, 0.6, 1) })
+        withTiming(60, {
+          duration: 1200,
+          easing: Easing.bezier(0.4, 0, 0.6, 1),
+        }),
+        withTiming(0, {
+          duration: 1200,
+          easing: Easing.bezier(0.4, 0, 0.6, 1),
+        }),
       ),
       -1,
-      false
-    )
+      false,
+    );
     penRotate.value = withRepeat(
       withSequence(
         withTiming(-5, { duration: 1200 }),
-        withTiming(-15, { duration: 1200 })
+        withTiming(-15, { duration: 1200 }),
       ),
       -1,
-      false
-    )
+      false,
+    );
     dotOpacity1.value = withRepeat(
-      withSequence(withTiming(1, { duration: 400 }), withTiming(0.3, { duration: 400 })),
-      -1, true
-    )
+      withSequence(
+        withTiming(1, { duration: 400 }),
+        withTiming(0.3, { duration: 400 }),
+      ),
+      -1,
+      true,
+    );
     dotOpacity2.value = withRepeat(
-      withSequence(withTiming(0.3, { duration: 200 }), withTiming(1, { duration: 400 }), withTiming(0.3, { duration: 400 })),
-      -1, true
-    )
+      withSequence(
+        withTiming(0.3, { duration: 200 }),
+        withTiming(1, { duration: 400 }),
+        withTiming(0.3, { duration: 400 }),
+      ),
+      -1,
+      true,
+    );
     dotOpacity3.value = withRepeat(
-      withSequence(withTiming(0.3, { duration: 400 }), withTiming(0.3, { duration: 200 }), withTiming(1, { duration: 400 })),
-      -1, true
-    )
-  }, [])
+      withSequence(
+        withTiming(0.3, { duration: 400 }),
+        withTiming(0.3, { duration: 200 }),
+        withTiming(1, { duration: 400 }),
+      ),
+      -1,
+      true,
+    );
+  }, []);
 
   const penStyle = useAnimatedStyle(() => ({
     transform: [
       { translateX: penX.value },
       { rotate: `${penRotate.value}deg` },
     ],
-  }))
+  }));
 
-  const dot1 = useAnimatedStyle(() => ({ opacity: dotOpacity1.value }))
-  const dot2 = useAnimatedStyle(() => ({ opacity: dotOpacity2.value }))
-  const dot3 = useAnimatedStyle(() => ({ opacity: dotOpacity3.value }))
+  const dot1 = useAnimatedStyle(() => ({ opacity: dotOpacity1.value }));
+  const dot2 = useAnimatedStyle(() => ({ opacity: dotOpacity2.value }));
+  const dot3 = useAnimatedStyle(() => ({ opacity: dotOpacity3.value }));
 
   return (
     <View style={styles.processingContainer}>
@@ -124,39 +181,41 @@ function ProcessingScreen({ text }: { text: string }) {
         </View>
       </Card>
     </View>
-  )
+  );
 }
 
 function SigningPhase({
   sigCanvasRef,
   renterName,
+  preparedSignature,
   onCancel,
   onClear,
   onDone,
 }: {
-  sigCanvasRef: React.RefObject<SignatureCanvas>
-  renterName: string
-  onCancel: () => void
-  onClear: () => void
-  onDone: () => void
+  sigCanvasRef: React.RefObject<SignatureCanvas | null>;
+  renterName: string;
+  preparedSignature: string;
+  onCancel: () => void;
+  onClear: () => void;
+  onDone: () => void;
 }) {
-  const { t } = useTranslation()
-  const insets = useSafeAreaInsets()
-  const bottomPad = Math.max(insets.bottom, 16)
-  const [canvasSize, setCanvasSize] = useState({ width: 400, height: 300 })
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const bottomPad = Math.max(insets.bottom, 16);
+  const [canvasSize, setCanvasSize] = useState({ width: 400, height: 300 });
 
   const handleCanvasLayout = useCallback(
     (e: { nativeEvent: { layout: { width: number; height: number } } }) => {
-      const { width, height } = e.nativeEvent.layout
+      const { width, height } = e.nativeEvent.layout;
       if (width > 0 && height > 0) {
-        setCanvasSize({ width: Math.floor(width), height: Math.floor(height) })
+        setCanvasSize({ width: Math.floor(width), height: Math.floor(height) });
       }
     },
-    []
-  )
+    [],
+  );
 
   return (
-    <SafeAreaView style={styles.sigContainer} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={styles.sigContainer} edges={["top", "left", "right"]}>
       {/* Top bar: Cancel (X) + Title */}
       <View style={styles.sigHeader}>
         <TouchableOpacity
@@ -166,41 +225,47 @@ function SigningPhase({
         >
           <X size={18} color={COLORS.white} strokeWidth={2} />
         </TouchableOpacity>
-        <Text style={styles.sigTitle}>{t('lease.sign.signatureTitle')}</Text>
+        <Text style={styles.sigTitle}>{t("lease.sign.signatureTitle")}</Text>
         <View style={{ width: 32 }} />
       </View>
 
       {/* Parchment signature area — flex: 1 fills available space */}
       <View style={styles.parchmentFrame}>
         <Text style={styles.parchmentLabel}>
-          {t('lease.sign.signatureStatement', { name: renterName })}
+          {t("lease.sign.signatureStatement", { name: renterName })}
         </Text>
 
         <View style={styles.parchmentRule} />
 
         {/* Canvas container: parchment background, touch-action: none */}
-        <View
-          style={styles.sigCanvasOuter}
-          onLayout={handleCanvasLayout}
-        >
-          <SignatureCanvas
-            key={`${canvasSize.width}x${canvasSize.height}`}
-            ref={sigCanvasRef}
-            penColor={INK_BLUE}
-            minWidth={1.5}
-            maxWidth={3.5}
-            velocityFilterWeight={0.7}
-            canvasProps={{
-              width: canvasSize.width,
-              height: canvasSize.height,
-              style: {
-                backgroundColor: 'transparent',
-                touchAction: 'none',
-                width: '100%',
-                height: '100%',
-              },
-            }}
-          />
+        <View style={styles.sigCanvasOuter} onLayout={handleCanvasLayout}>
+          {preparedSignature ? (
+            <Image
+              source={{ uri: preparedSignature }}
+              resizeMode="contain"
+              style={{ width: "100%", height: "100%" }}
+              accessibilityLabel={t("lease.sign.preparedSignatureLabel")}
+            />
+          ) : (
+            <SignatureCanvas
+              key={`${canvasSize.width}x${canvasSize.height}`}
+              ref={sigCanvasRef}
+              penColor={INK_BLUE}
+              minWidth={1.5}
+              maxWidth={3.5}
+              velocityFilterWeight={0.7}
+              canvasProps={{
+                width: canvasSize.width,
+                height: canvasSize.height,
+                style: {
+                  backgroundColor: "transparent",
+                  touchAction: "none",
+                  width: "100%",
+                  height: "100%",
+                },
+              }}
+            />
+          )}
         </View>
 
         <View style={styles.signatureXRow}>
@@ -212,23 +277,34 @@ function SigningPhase({
       {/* Ink color indicator */}
       <View style={styles.inkIndicator}>
         <View style={[styles.inkDot, { backgroundColor: INK_BLUE }]} />
-        <Text style={styles.inkLabel}>{t('lease.sign.inkBlue')}</Text>
+        <Text style={styles.inkLabel}>{t("lease.sign.inkBlue")}</Text>
       </View>
 
       {/* Sticky bottom control bar */}
       <View style={[styles.sigBottomBar, { paddingBottom: bottomPad }]}>
         <View style={styles.sigClearSlot}>
-          <Button variant="secondary" label={t('lease.sign.clearButton')} onPress={onClear} />
+          <Button
+            variant="secondary"
+            label={t("lease.sign.clearButton")}
+            onPress={onClear}
+          />
         </View>
         <View style={styles.sigDoneSlot}>
-          <Button label={t('lease.sign.completeButton')} onPress={onDone} />
+          <Button
+            label={t(
+              preparedSignature
+                ? "lease.sign.retryButton"
+                : "lease.sign.completeButton",
+            )}
+            onPress={onDone}
+          />
         </View>
       </View>
     </SafeAreaView>
-  )
+  );
 }
 
-const FLOATING_BAR_HEIGHT = 120
+const FLOATING_BAR_HEIGHT = 120;
 
 function PreviewPhase({
   property,
@@ -239,27 +315,32 @@ function PreviewPhase({
   onSign,
   onBack,
 }: {
-  property: any
-  lease: any
-  previewHtml: string
-  agreed: boolean
-  onToggleAgreed: () => void
-  onSign: () => void
-  onBack: () => void
+  property: any;
+  lease: any;
+  previewHtml: string;
+  agreed: boolean;
+  onToggleAgreed: () => void;
+  onSign: () => void;
+  onBack: () => void;
 }) {
-  const { t } = useTranslation()
-  const insets = useSafeAreaInsets()
-  const bottomPad = Math.max(insets.bottom, 16)
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const bottomPad = Math.max(insets.bottom, 16);
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={[styles.scrollContent, { paddingBottom: FLOATING_BAR_HEIGHT + bottomPad + 20 }]}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: FLOATING_BAR_HEIGHT + bottomPad + 20 },
+        ]}
+      >
         {/* Back button */}
         <Button
           variant="secondary"
           size="sm"
           fullWidth={false}
-          label={t('lease.sign.backButton')}
+          label={t("lease.sign.backButton")}
           onPress={onBack}
           style={styles.backButton}
         />
@@ -270,7 +351,7 @@ function PreviewPhase({
             <Text style={styles.sealText}>LCR</Text>
           </View>
           <View style={styles.docHeaderText}>
-            <Text style={styles.title}>{t('lease.sign.agreementTitle')}</Text>
+            <Text style={styles.title}>{t("lease.sign.agreementTitle")}</Text>
             <Text style={styles.subtitle}>
               {property?.address}, {property?.city}
             </Text>
@@ -280,19 +361,31 @@ function PreviewPhase({
         {/* Quick terms summary */}
         <Card padded style={styles.termsSummary}>
           <View style={styles.termItem}>
-            <Text style={styles.termLabel}>{t('lease.sign.rentLabel')}</Text>
-            <Text style={styles.termValue}>{formatPrice(lease?.monthly_rent || 0)}</Text>
-          </View>
-          <View style={styles.termDivider} />
-          <View style={styles.termItem}>
-            <Text style={styles.termLabel}>{t('lease.sign.depositLabel')}</Text>
-            <Text style={styles.termValue}>{formatPrice(lease?.deposit_amount || 0)}</Text>
-          </View>
-          <View style={styles.termDivider} />
-          <View style={styles.termItem}>
-            <Text style={styles.termLabel}>{t('lease.sign.termLabel')}</Text>
+            <Text style={styles.termLabel}>{t("lease.sign.rentLabel")}</Text>
             <Text style={styles.termValue}>
-              {t('lease.sign.termMonthsAbbrev', { count: lease ? Math.round((new Date(lease.end_date).getTime() - new Date(lease.start_date).getTime()) / (30.44 * 86400000)) : 12 })}
+              {formatPrice(lease?.monthly_rent || 0)}
+            </Text>
+          </View>
+          <View style={styles.termDivider} />
+          <View style={styles.termItem}>
+            <Text style={styles.termLabel}>{t("lease.sign.depositLabel")}</Text>
+            <Text style={styles.termValue}>
+              {formatPrice(lease?.deposit_amount || 0)}
+            </Text>
+          </View>
+          <View style={styles.termDivider} />
+          <View style={styles.termItem}>
+            <Text style={styles.termLabel}>{t("lease.sign.termLabel")}</Text>
+            <Text style={styles.termValue}>
+              {t("lease.sign.termMonthsAbbrev", {
+                count: lease
+                  ? Math.round(
+                      (new Date(lease.end_date).getTime() -
+                        new Date(lease.start_date).getTime()) /
+                        (30.44 * 86400000),
+                    )
+                  : 12,
+              })}
             </Text>
           </View>
         </Card>
@@ -300,24 +393,26 @@ function PreviewPhase({
         {/* Lease document preview */}
         <Card padded={false} elevation="e2" style={styles.leasePreviewCard}>
           <View style={styles.previewHeader}>
-            <Text style={styles.previewHeaderText}>{t('lease.sign.fullAgreementHeader')}</Text>
+            <Text style={styles.previewHeaderText}>
+              {t("lease.sign.fullAgreementHeader")}
+            </Text>
             <View style={styles.previewHeaderLine} />
           </View>
-          {Platform.OS === 'web' ? (
+          {Platform.OS === "web" ? (
             <div
               style={{
-                fontSize: '12px',
-                lineHeight: '1.6',
+                fontSize: "12px",
+                lineHeight: "1.6",
                 maxHeight: 450,
-                overflowY: 'auto' as any,
-                padding: '20px 24px',
-                fontFamily: 'Georgia, serif',
+                overflowY: "auto" as any,
+                padding: "20px 24px",
+                fontFamily: "Georgia, serif",
               }}
               dangerouslySetInnerHTML={{ __html: previewHtml }}
             />
           ) : (
             <Text style={styles.leasePreviewFallback}>
-              {t('lease.sign.previewWebOnly')}
+              {t("lease.sign.previewWebOnly")}
             </Text>
           )}
         </Card>
@@ -332,7 +427,7 @@ function PreviewPhase({
             {agreed && <Check size={16} color={COLORS.white} strokeWidth={2} />}
           </View>
           <Text style={styles.checkboxLabel}>
-            {t('lease.sign.agreeCheckboxLabel')}
+            {t("lease.sign.agreeCheckboxLabel")}
           </Text>
         </TouchableOpacity>
       </ScrollView>
@@ -340,150 +435,219 @@ function PreviewPhase({
       {/* Floating Sign button with gradient fade */}
       <View style={[styles.floatingBar, { paddingBottom: bottomPad }]}>
         <LinearGradient
-          colors={['rgba(250,248,245,0)', 'rgba(250,248,245,0.95)', COLORS.page]}
+          colors={[
+            "rgba(250,248,245,0)",
+            "rgba(250,248,245,0.95)",
+            COLORS.page,
+          ]}
           style={styles.floatingBarGradient}
           pointerEvents="none"
         />
         <View style={styles.floatingBarContent}>
           <Button
-            label={t('lease.sign.signButton')}
+            label={t("lease.sign.signButton")}
             icon={<PenLine size={20} color={COLORS.white} strokeWidth={2} />}
             onPress={onSign}
             disabled={!agreed}
           />
-          <Text style={styles.legalNote}>
-            {t('lease.sign.legalNote')}
-          </Text>
+          <Text style={styles.legalNote}>{t("lease.sign.legalNote")}</Text>
         </View>
       </View>
     </View>
-  )
+  );
 }
 
 export default function SignLeaseScreen() {
-  const { t, i18n } = useTranslation()
-  const { leaseId } = useLocalSearchParams<{ leaseId: string }>()
-  const { session, isDemo } = useSession()
-  const router = useRouter()
-  const sigCanvasRef = useRef<SignatureCanvas>(null)
+  const { t, i18n } = useTranslation();
+  const { leaseId } = useLocalSearchParams<{ leaseId: string }>();
+  const { session, isDemo } = useSession();
+  const router = useRouter();
+  const sigCanvasRef = useRef<SignatureCanvas>(null);
+  const signingInProgress = useRef(false);
+  const preparedSignature = useRef<PreparedSignature | null>(null);
+  const consentEpoch = useRef(0);
 
-  const [phase, setPhase] = useState<Phase>('preview')
-  const [lease, setLease] = useState<any>(null)
-  const [property, setProperty] = useState<any>(null)
-  const [landlordName, setLandlordName] = useState('')
-  const [renterName, setRenterName] = useState('')
-  const [loading, setLoading] = useState(true)
-  const [agreed, setAgreed] = useState(false)
-  const [previewHtml, setPreviewHtml] = useState('')
-  const [processingText, setProcessingText] = useState(t('lease.sign.preparingLease'))
+  const [phase, setPhase] = useState<Phase>("preview");
+  const [lease, setLease] = useState<any>(null);
+  const [property, setProperty] = useState<any>(null);
+  const [landlordName, setLandlordName] = useState("");
+  const [renterName, setRenterName] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [acceptedContext, setAcceptedContext] = useState<string | null>(null);
+  const [retrySignature, setRetrySignature] = useState("");
+  const leaseLanguage = resolveLeaseLocale(i18n.language);
+  const canSign = isDemo || canSignLeaseSignature(lease, session?.user ?? null);
+  const [processingText, setProcessingText] = useState(
+    t("lease.sign.preparingLease"),
+  );
 
-  const fetchLeaseData = useCallback(async () => {
-    try {
-      if (isDemo) {
-        setLease(DEMO_LEASE_DATA)
-        setProperty({ address: '123 Calle Marina', city: 'Cabo San Lucas' })
-        setLandlordName('Carlos Rodriguez')
-        setRenterName('Demo User')
-        setLoading(false)
-        return
-      }
-
-      const { data: leaseData, error } = await (supabase.from('leases') as any)
-        .select(`
-          *,
-          properties:property_id(id, address, city, landlord_id)
-        `)
-        .eq('id', leaseId)
-        .single()
-
-      if (error || !leaseData) throw new Error('Lease not found')
-
-      setLease(leaseData)
-      setProperty(leaseData.properties)
-
-      if (leaseData.properties?.landlord_id) {
-        const { data: ll } = await supabase
-          .from('profiles')
-          .select('full_name')
-          .eq('id', leaseData.properties.landlord_id)
-          .single()
-        setLandlordName(ll?.full_name || t('lease.sign.landlordFallback'))
-      }
-
-      if (session?.user?.id) {
-        const { data: renter } = await supabase
-          .from('profiles')
-          .select('full_name')
-          .eq('id', session.user.id)
-          .single()
-        setRenterName(renter?.full_name || t('lease.sign.tenantFallback'))
-      }
-    } catch (err: any) {
-      console.error('Error fetching lease:', err)
-      Alert.alert(t('common.alerts.error'), t('lease.sign.loadFailed'))
-      router.back()
-    } finally {
-      setLoading(false)
-    }
-  }, [leaseId, isDemo, session])
-
-  useEffect(() => {
-    fetchLeaseData()
-  }, [fetchLeaseData])
-
-  useEffect(() => {
-    if (!lease || !property) return
-
+  const previewHtml = useMemo(() => {
+    if (!lease || !property) return "";
     const months = Math.round(
-      (new Date(lease.end_date).getTime() - new Date(lease.start_date).getTime()) / (30.44 * 86400000)
-    )
-
-    // Pick the template by the signing party's current language (default es).
-    const html = getLeaseTemplatePreview(i18n.language, {
+      (new Date(lease.end_date).getTime() -
+        new Date(lease.start_date).getTime()) /
+        (30.44 * 86400000),
+    );
+    return getLeaseTemplatePreview(i18n.language, {
       landlordName,
       renterName,
-      propertyAddress: property.address || '',
-      propertyCity: property.city || '',
+      propertyAddress: property.address || "",
+      propertyCity: property.city || "",
       monthlyRent: lease.monthly_rent || 0,
       depositAmount: lease.deposit_amount || 0,
       startDate: lease.start_date,
       endDate: lease.end_date,
       leaseMonths: months,
-    })
-    setPreviewHtml(html)
-  }, [lease, property, landlordName, renterName, i18n.language])
+    });
+  }, [lease, property, landlordName, renterName, i18n.language]);
+  const signingContext = leaseSignatureConsentContext({
+    leaseId: lease?.id || "",
+    actorId: isDemo ? "demo-renter" : session?.user?.id || "",
+    language: i18n.language,
+    previewHtml,
+  });
+  const currentContext = useRef(signingContext);
+  currentContext.current = signingContext;
+  const agreed = Boolean(previewHtml && acceptedContext === signingContext);
+
+  const fetchLeaseData = useCallback(async () => {
+    setLoading(true);
+    try {
+      if (isDemo) {
+        setLease(DEMO_LEASE_DATA);
+        setProperty({ address: "123 Calle Marina", city: "Cabo San Lucas" });
+        setLandlordName("Carlos Rodriguez");
+        setRenterName("Demo User");
+        setLoading(false);
+        return;
+      }
+
+      const { data: leaseData, error } = await (supabase.from("leases") as any)
+        .select(
+          `
+          *,
+          properties:property_id(id, address, city, landlord_id)
+        `,
+        )
+        .eq("id", leaseId)
+        .single();
+
+      if (error || !leaseData) throw new Error("Lease not found");
+
+      let loadedLandlordName = t("lease.sign.landlordFallback");
+      let loadedRenterName = t("lease.sign.tenantFallback");
+      if (leaseData.properties?.landlord_id) {
+        const { data: ll } = await supabase
+          .from("profiles")
+          .select("full_name")
+          .eq("id", leaseData.properties.landlord_id)
+          .single();
+        loadedLandlordName = ll?.full_name || loadedLandlordName;
+      }
+
+      if (leaseData.renter_id) {
+        const { data: renter } = await supabase
+          .from("profiles")
+          .select("full_name")
+          .eq("id", leaseData.renter_id)
+          .single();
+        loadedRenterName = renter?.full_name || loadedRenterName;
+      }
+      // Publish a complete document snapshot after both party lookups finish.
+      setLandlordName(loadedLandlordName);
+      setRenterName(loadedRenterName);
+      setProperty(leaseData.properties);
+      setLease(leaseData);
+    } catch (err: any) {
+      console.error("Error fetching lease:", err);
+      Alert.alert(t("common.alerts.error"), t("lease.sign.loadFailed"));
+      router.back();
+    } finally {
+      setLoading(false);
+    }
+  }, [leaseId, isDemo, session]);
+
+  useEffect(() => {
+    fetchLeaseData();
+  }, [fetchLeaseData]);
+
+  useEffect(() => {
+    consentEpoch.current += 1;
+    setAcceptedContext(null);
+    preparedSignature.current = null;
+    setRetrySignature("");
+    setPhase("preview");
+  }, [signingContext, lease, session?.user?.is_anonymous, isDemo]);
 
   const handleSign = () => {
+    if (!canSign) return;
     if (!agreed) {
-      Alert.alert(t('lease.sign.agreementRequiredTitle'), t('lease.sign.agreementRequiredMessage'))
-      return
+      Alert.alert(
+        t("lease.sign.agreementRequiredTitle"),
+        t("lease.sign.agreementRequiredMessage"),
+      );
+      return;
     }
-    setPhase('signing')
-  }
+    setPhase("signing");
+  };
 
   const handleClearSignature = () => {
-    sigCanvasRef.current?.clear()
-  }
+    preparedSignature.current = null;
+    setRetrySignature("");
+    sigCanvasRef.current?.clear();
+  };
 
   const handleDoneSignature = async () => {
-    if (!sigCanvasRef.current || sigCanvasRef.current.isEmpty()) {
-      Alert.alert(t('lease.sign.signatureRequiredTitle'), t('lease.sign.signatureRequiredMessage'))
-      return
+    if (signingInProgress.current) return;
+    if (!canSign || !agreed) {
+      if (Platform.OS === "web")
+        window.alert(t("lease.sign.signingUnavailable"));
+      else
+        Alert.alert(
+          t("common.alerts.error"),
+          t("lease.sign.signingUnavailable"),
+        );
+      setPhase("preview");
+      return;
+    }
+    if (
+      !preparedSignature.current &&
+      (!sigCanvasRef.current || sigCanvasRef.current.isEmpty())
+    ) {
+      Alert.alert(
+        t("lease.sign.signatureRequiredTitle"),
+        t("lease.sign.signatureRequiredMessage"),
+      );
+      return;
     }
 
-    const signatureBase64 = sigCanvasRef.current.getTrimmedCanvas().toDataURL('image/png')
-    setPhase('processing')
+    signingInProgress.current = true;
+    setPhase("processing");
+    const attemptEpoch = consentEpoch.current;
+    const attemptContext = signingContext;
+    const assertCurrentConsent = () => {
+      if (
+        consentEpoch.current !== attemptEpoch ||
+        currentContext.current !== attemptContext
+      )
+        throw new Error("Signing consent changed");
+    };
 
     try {
+      const signatureBase64 =
+        preparedSignature.current?.signatureBase64 ||
+        sigCanvasRef.current!.getTrimmedCanvas().toDataURL("image/png");
       const months = Math.round(
-        (new Date(lease.end_date).getTime() - new Date(lease.start_date).getTime()) / (30.44 * 86400000)
-      )
+        (new Date(lease.end_date).getTime() -
+          new Date(lease.start_date).getTime()) /
+          (30.44 * 86400000),
+      );
 
       const templateData: LeaseTemplateData = {
         landlordName,
         renterName,
-        propertyAddress: property.address || '',
-        propertyCity: property.city || '',
+        propertyAddress: property.address || "",
+        propertyCity: property.city || "",
         monthlyRent: lease.monthly_rent || 0,
         depositAmount: lease.deposit_amount || 0,
         startDate: lease.start_date,
@@ -491,72 +655,121 @@ export default function SignLeaseScreen() {
         leaseMonths: months,
         signatureBase64,
         signedDate: new Date().toISOString(),
-      }
+      };
 
       if (isDemo) {
-        setProcessingText(t('lease.sign.generatingPdf'))
-        await new Promise(r => setTimeout(r, 800))
-        setProcessingText(t('lease.sign.uploadingDocuments'))
-        await new Promise(r => setTimeout(r, 700))
-        setProcessingText(t('lease.sign.finalizingLease'))
-        await new Promise(r => setTimeout(r, 500))
-        router.replace(`/pay/${leaseId}`)
-        return
+        setProcessingText(t("lease.sign.generatingPdf"));
+        await new Promise((r) => setTimeout(r, 800));
+        setProcessingText(t("lease.sign.uploadingDocuments"));
+        await new Promise((r) => setTimeout(r, 700));
+        setProcessingText(t("lease.sign.finalizingLease"));
+        await new Promise((r) => setTimeout(r, 500));
+        router.replace(`/pay/${leaseId}`);
+        return;
       }
 
-      setProcessingText(t('lease.sign.generatingDocument'))
-      const pdfBlob = await generateLeasePdf(templateData, i18n.language)
+      setProcessingText(t("lease.sign.generatingDocument"));
+      let prepared = preparedSignature.current;
+      if (!prepared) {
+        const version = createLeaseDocumentVersion(lease.id, () =>
+          globalThis.crypto.randomUUID(),
+        );
+        const pdfBlob = await generateLeasePdf(templateData, leaseLanguage);
+        assertCurrentConsent();
+        prepared = {
+          version,
+          consent: Object.freeze({
+            version: LEASE_SIGNATURE_CONSENT_VERSION,
+            language: leaseLanguage,
+            accepted: true,
+          }),
+          signatureBase64,
+          pdfBlob,
+          signatureUploaded: false,
+          pdfUploaded: false,
+        };
+        preparedSignature.current = prepared;
+        setRetrySignature(signatureBase64);
+      }
 
-      setProcessingText(t('lease.sign.uploadingSignature'))
-      const signatureUrl = await uploadSignature(lease.id, signatureBase64)
+      assertCurrentConsent();
+      if (!prepared.signatureUploaded) {
+        setProcessingText(t("lease.sign.uploadingSignature"));
+        await uploadSignature(prepared.version, prepared.signatureBase64);
+        prepared.signatureUploaded = true;
+      }
 
-      setProcessingText(t('lease.sign.uploadingLeaseDocument'))
-      const documentUrl = await uploadLeasePdf(lease.id, pdfBlob)
+      assertCurrentConsent();
+      if (!prepared.pdfUploaded) {
+        setProcessingText(t("lease.sign.uploadingLeaseDocument"));
+        await uploadLeasePdf(prepared.version, prepared.pdfBlob);
+        prepared.pdfUploaded = true;
+      }
 
-      setProcessingText(t('lease.sign.finalizingLease'))
-      await finalizeLease(lease.id, signatureUrl, documentUrl)
+      assertCurrentConsent();
+      setProcessingText(t("lease.sign.finalizingLease"));
+      await finalizeLease(prepared.version, prepared.consent);
 
-      router.replace(`/pay/${leaseId}`)
-    } catch (err: any) {
-      console.error('Signing error:', err)
-      Alert.alert(t('common.alerts.error'), t('lease.sign.processFailed'))
-      setPhase('signing')
+      router.replace(`/pay/${leaseId}`);
+    } catch {
+      if (Platform.OS === "web") window.alert(t("lease.sign.processFailed"));
+      else Alert.alert(t("common.alerts.error"), t("lease.sign.processFailed"));
+      setPhase(consentEpoch.current === attemptEpoch ? "signing" : "preview");
+    } finally {
+      signingInProgress.current = false;
     }
-  }
+  };
 
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color={COLORS.primary} />
       </View>
-    )
+    );
   }
 
-  if (phase === 'processing') {
-    return <ProcessingScreen text={processingText} />
+  if (!canSign) {
+    return (
+      <View style={styles.loadingContainer}>
+        <Text>{t("lease.sign.signingUnavailable")}</Text>
+        <Button
+          label={t("lease.sign.backButton")}
+          onPress={() => router.back()}
+        />
+      </View>
+    );
+  }
+
+  if (phase === "processing") {
+    return <ProcessingScreen text={processingText} />;
   }
 
   // Phase 2: Signature pad — full-screen landscape parchment
-  if (phase === 'signing') {
-    return <SigningPhase
-      sigCanvasRef={sigCanvasRef}
-      renterName={renterName}
-      onCancel={() => router.back()}
-      onClear={handleClearSignature}
-      onDone={handleDoneSignature}
-    />
+  if (phase === "signing") {
+    return (
+      <SigningPhase
+        sigCanvasRef={sigCanvasRef}
+        renterName={renterName}
+        preparedSignature={retrySignature}
+        onCancel={() => router.back()}
+        onClear={handleClearSignature}
+        onDone={handleDoneSignature}
+      />
+    );
   }
 
   // Phase 1: Lease preview with document-style design
-  return <PreviewPhase
-    property={property}
-    lease={lease}
-    previewHtml={previewHtml}
-    agreed={agreed}
-    onToggleAgreed={() => setAgreed(!agreed)}
-    onSign={handleSign}
-    onBack={() => router.back()}
-  />
+  return (
+    <PreviewPhase
+      property={property}
+      lease={lease}
+      previewHtml={previewHtml}
+      agreed={agreed}
+      onToggleAgreed={() => setAcceptedContext(agreed ? null : signingContext)}
+      onSign={handleSign}
+      onBack={() => router.back()}
+    />
+  );
 }
 
 const styles = StyleSheet.create({
@@ -566,25 +779,25 @@ const styles = StyleSheet.create({
   },
   loadingContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     backgroundColor: COLORS.page,
   },
   scrollContent: {
     padding: SPACING.lg,
-    paddingTop: Platform.OS === 'web' ? 24 : 50,
+    paddingTop: Platform.OS === "web" ? 24 : 50,
     maxWidth: 680,
-    alignSelf: 'center',
-    width: '100%',
+    alignSelf: "center",
+    width: "100%",
   },
   backButton: {
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
     marginBottom: SPACING.lg,
   },
   // Document header with seal
   docHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     marginBottom: SPACING.lg,
   },
   sealBadge: {
@@ -592,8 +805,8 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: 26,
     backgroundColor: SEAL_RED,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     marginRight: 16,
     shadowColor: SEAL_RED,
     shadowOffset: { width: 0, height: 3 },
@@ -604,7 +817,7 @@ const styles = StyleSheet.create({
   sealText: {
     fontFamily: FONTS.bold,
     fontSize: 14,
-    color: '#FFD700',
+    color: "#FFD700",
     letterSpacing: 2,
   },
   docHeaderText: {
@@ -621,19 +834,19 @@ const styles = StyleSheet.create({
   },
   // Terms summary bar
   termsSummary: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginBottom: SPACING.lg,
-    alignItems: 'center',
+    alignItems: "center",
   },
   termItem: {
     flex: 1,
-    alignItems: 'center',
+    alignItems: "center",
   },
   termLabel: {
     ...TYPE.label,
     color: COLORS.inkMuted,
     marginBottom: 2,
-    textAlign: 'center',
+    textAlign: "center",
   },
   termValue: {
     ...TYPE.h3,
@@ -647,7 +860,7 @@ const styles = StyleSheet.create({
   },
   // Lease preview
   leasePreviewCard: {
-    overflow: 'hidden',
+    overflow: "hidden",
     marginBottom: SPACING.lg,
   },
   previewHeader: {
@@ -668,12 +881,12 @@ const styles = StyleSheet.create({
     padding: SPACING.lg,
     ...TYPE.bodyMedium,
     color: COLORS.inkMuted,
-    textAlign: 'center',
+    textAlign: "center",
   },
   // Checkbox
   checkboxRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     marginBottom: SPACING.xl,
     paddingHorizontal: 4,
   },
@@ -683,8 +896,8 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     borderWidth: 2,
     borderColor: COLORS.inkMuted,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     marginRight: 12,
   },
   checkboxChecked: {
@@ -699,18 +912,18 @@ const styles = StyleSheet.create({
   legalNote: {
     ...TYPE.caption,
     color: COLORS.inkMuted,
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: SPACING.sm,
   },
   // Floating bottom bar
   floatingBar: {
-    position: 'absolute',
+    position: "absolute",
     left: 0,
     right: 0,
     bottom: 0,
   },
   floatingBarGradient: {
-    position: 'absolute',
+    position: "absolute",
     left: 0,
     right: 0,
     top: -32,
@@ -721,18 +934,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.sm,
     maxWidth: 680,
-    alignSelf: 'center',
-    width: '100%',
+    alignSelf: "center",
+    width: "100%",
   },
   // ── Signature pad (Phase 2) ──
   sigContainer: {
     flex: 1,
-    backgroundColor: '#2C2C2E',
+    backgroundColor: "#2C2C2E",
   },
   sigHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
@@ -740,9 +953,9 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "rgba(255,255,255,0.15)",
+    justifyContent: "center",
+    alignItems: "center",
   },
   sigTitle: {
     fontFamily: FONTS.bold,
@@ -756,7 +969,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     borderRadius: 12,
     padding: 16,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.15,
     shadowRadius: 20,
@@ -770,43 +983,43 @@ const styles = StyleSheet.create({
   parchmentLabel: {
     fontFamily: FONTS.regular,
     fontSize: 13,
-    color: '#666',
-    fontStyle: 'italic',
-    textAlign: 'center',
+    color: "#666",
+    fontStyle: "italic",
+    textAlign: "center",
     marginBottom: 8,
   },
   // Canvas outer: parchment ruled-line background, canvas transparent on top
   sigCanvasOuter: {
     flex: 1,
     borderRadius: 8,
-    overflow: 'hidden',
+    overflow: "hidden",
     backgroundColor: PARCHMENT,
     backgroundImage: `repeating-linear-gradient(0deg, transparent, transparent 31px, ${PARCHMENT_DARK} 31px, ${PARCHMENT_DARK} 32px)`,
-    backgroundPosition: '0 24px',
+    backgroundPosition: "0 24px",
   } as any,
   signatureXRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
+    flexDirection: "row",
+    alignItems: "flex-end",
     marginTop: 8,
     paddingHorizontal: 4,
   },
   signatureX: {
     fontFamily: FONTS.bold,
     fontSize: 20,
-    color: '#999',
+    color: "#999",
     marginRight: 8,
   },
   signatureBaseline: {
     flex: 1,
     height: 1,
-    backgroundColor: '#CCC',
+    backgroundColor: "#CCC",
     marginBottom: 4,
   },
   // Ink indicator
   inkIndicator: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     paddingVertical: 8,
     gap: 6,
   },
@@ -815,17 +1028,17 @@ const styles = StyleSheet.create({
     height: 10,
     borderRadius: 5,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.3)',
+    borderColor: "rgba(255,255,255,0.3)",
   },
   inkLabel: {
     fontFamily: FONTS.regular,
     fontSize: 12,
-    color: 'rgba(255,255,255,0.5)',
+    color: "rgba(255,255,255,0.5)",
   },
   // Bottom control bar
   sigBottomBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
     paddingHorizontal: 16,
     paddingTop: 12,
     gap: 12,
@@ -835,13 +1048,13 @@ const styles = StyleSheet.create({
   // ── Processing (Phase 3) ──
   processingContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     backgroundColor: COLORS.page,
     padding: SPACING.xl,
   },
   processingCard: {
-    alignItems: 'center',
+    alignItems: "center",
     paddingVertical: 40,
     paddingHorizontal: 50,
   },
@@ -859,11 +1072,11 @@ const styles = StyleSheet.create({
   processingText: {
     ...TYPE.h3,
     color: COLORS.inkStrong,
-    textAlign: 'center',
+    textAlign: "center",
     marginBottom: 16,
   },
   processingDots: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 8,
   },
   dot: {
@@ -872,4 +1085,4 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     backgroundColor: INK_BLUE,
   },
-})
+});

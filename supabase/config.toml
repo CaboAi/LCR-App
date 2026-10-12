@@ -354,13 +354,15 @@ authorization_url_path = "/oauth/consent"
 # Allow dynamic client registration
 allow_dynamic_registration = false
 
-# Edge Function overrides — disable gateway JWT check for functions
-# that handle their own authorization (payer_id === lease.renter_id).
+# User-facing payment functions verify users in both the gateway and handler.
 [functions.create-payment-intent]
-verify_jwt = false
+verify_jwt = true
 
 [functions.confirm-payment]
-verify_jwt = false
+verify_jwt = true
+
+[functions.lease-execution]
+verify_jwt = true
 
 [edge_runtime]
 enabled = true

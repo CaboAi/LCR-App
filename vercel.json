@@ -3,5 +3,10 @@
   "outputDirectory": "dist",
   "framework": null,
   "installCommand": "npm ci",
+  "git": {
+    "deploymentEnabled": {
+      "fix/private-lease-downloads": false
+    }
+  },
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
 }

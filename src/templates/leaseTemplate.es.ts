@@ -1,5 +1,6 @@
-import { formatCurrency, formatDate } from '../utils/format'
-import { LEASE_CSS, type LeaseTemplateData } from './leaseTemplate.shared'
+import { LEASE_CSS } from "./leaseTemplate.shared";
+import type { LeaseTemplateData } from "./leaseTemplate.shared";
+import { escapeLeaseText, parseLeaseSignaturePng } from "./leaseTemplateSafety";
 
 // ---------------------------------------------------------------------------
 // DEMO SCAFFOLDING — NOT A LEGAL DOCUMENT.
@@ -11,14 +12,28 @@ import { LEASE_CSS, type LeaseTemplateData } from './leaseTemplate.shared'
 
 // es-MX formatting: long Spanish dates, MXN currency.
 const esDate = (d: string): string =>
-  formatDate(d, { day: 'numeric', month: 'long', year: 'numeric' }, 'es-MX')
-const esMoney = (n: number): string => formatCurrency(n, 'MXN', 'es-MX')
+  new Date(d).toLocaleDateString("es-MX", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+const esMoney = (n: number): string =>
+  new Intl.NumberFormat("es-MX", {
+    style: "currency",
+    currency: "MXN",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(n);
 
 export function renderLeaseEs(data: LeaseTemplateData): string {
-  const signed = !!data.signatureBase64
+  const signature =
+    data.signatureBase64 === ""
+      ? ""
+      : parseLeaseSignaturePng(data.signatureBase64).dataUrl;
+  const signed = signature !== "";
   const tenantSignatureCell = signed
-    ? `<img src="${data.signatureBase64}" alt="Firma del Arrendatario" />`
-    : `<span style="color:#999;font-style:italic;">Pendiente de firma</span>`
+    ? `<img src="${signature}" alt="Firma del Arrendatario" />`
+    : `<span style="color:#999;font-style:italic;">Pendiente de firma</span>`;
 
   return `<!DOCTYPE html>
 <html lang="es">
@@ -34,34 +49,34 @@ export function renderLeaseEs(data: LeaseTemplateData): string {
 
 <div class="draft-banner">Borrador — documento de demostración, sin validez legal</div>
 
-<p class="date-line">Fecha de celebración: ${esDate(data.startDate)}</p>
+<p class="date-line">Fecha de celebración: ${escapeLeaseText(esDate(data.startDate))}</p>
 
 <div class="section-title">Declaraciones — Partes</div>
-<p class="clause">Comparecen para la celebración del presente Contrato de Arrendamiento, por una parte ${data.landlordName} (en lo sucesivo, el «Arrendador»), y por la otra ${data.renterName} (en lo sucesivo, el «Arrendatario»), quienes manifiestan tener la capacidad legal necesaria para obligarse en los términos de las siguientes cláusulas.</p>
+<p class="clause">Comparecen para la celebración del presente Contrato de Arrendamiento, por una parte ${escapeLeaseText(data.landlordName)} (en lo sucesivo, el «Arrendador»), y por la otra ${escapeLeaseText(data.renterName)} (en lo sucesivo, el «Arrendatario»), quienes manifiestan tener la capacidad legal necesaria para obligarse en los términos de las siguientes cláusulas.</p>
 <table class="parties-table">
-  <tr><td>Arrendador:</td><td>${data.landlordName}</td></tr>
-  <tr><td>Arrendatario:</td><td>${data.renterName}</td></tr>
+  <tr><td>Arrendador:</td><td>${escapeLeaseText(data.landlordName)}</td></tr>
+  <tr><td>Arrendatario:</td><td>${escapeLeaseText(data.renterName)}</td></tr>
 </table>
 
 <div class="section-title">Objeto — Inmueble Arrendado</div>
-<p class="clause">El Arrendador otorga en arrendamiento al Arrendatario, y este lo recibe a su entera satisfacción, el inmueble ubicado en ${data.propertyAddress}, ${data.propertyCity}, Baja California Sur, México (en lo sucesivo, el «Inmueble»), destinado exclusivamente para uso habitacional.</p>
+<p class="clause">El Arrendador otorga en arrendamiento al Arrendatario, y este lo recibe a su entera satisfacción, el inmueble ubicado en ${escapeLeaseText(data.propertyAddress)}, ${escapeLeaseText(data.propertyCity)}, Baja California Sur, México (en lo sucesivo, el «Inmueble»), destinado exclusivamente para uso habitacional.</p>
 
 <div class="section-title">Términos del Arrendamiento</div>
 <table class="terms-table">
-  <tr><td>Renta mensual</td><td>${esMoney(data.monthlyRent)}</td></tr>
-  <tr><td>Depósito en garantía</td><td>${esMoney(data.depositAmount)}</td></tr>
-  <tr><td>Inicio de vigencia</td><td>${esDate(data.startDate)}</td></tr>
-  <tr><td>Término de vigencia</td><td>${esDate(data.endDate)}</td></tr>
-  <tr><td>Duración</td><td>${data.leaseMonths} meses</td></tr>
+  <tr><td>Renta mensual</td><td>${escapeLeaseText(esMoney(data.monthlyRent))}</td></tr>
+  <tr><td>Depósito en garantía</td><td>${escapeLeaseText(esMoney(data.depositAmount))}</td></tr>
+  <tr><td>Inicio de vigencia</td><td>${escapeLeaseText(esDate(data.startDate))}</td></tr>
+  <tr><td>Término de vigencia</td><td>${escapeLeaseText(esDate(data.endDate))}</td></tr>
+  <tr><td>Duración</td><td>${escapeLeaseText(data.leaseMonths)} meses</td></tr>
 </table>
 
 <div class="section-title">Cláusulas</div>
 
-<div class="clause"><strong>PRIMERA. Renta.</strong> El Arrendatario se obliga a pagar al Arrendador una renta mensual de ${esMoney(data.monthlyRent)}, pagadera por adelantado a más tardar el primer día de cada mes calendario, a través de la plataforma Los Cabos Rentals o por transferencia bancaria, según convengan las partes. El retraso superior a cinco (5) días hábiles causará una pena convencional equivalente al 5% de la renta mensual.</div>
+<div class="clause"><strong>PRIMERA. Renta.</strong> El Arrendatario se obliga a pagar al Arrendador una renta mensual de ${escapeLeaseText(esMoney(data.monthlyRent))}, pagadera por adelantado a más tardar el primer día de cada mes calendario, a través de la plataforma Los Cabos Rentals o por transferencia bancaria, según convengan las partes. El retraso superior a cinco (5) días hábiles causará una pena convencional equivalente al 5% de la renta mensual.</div>
 
-<div class="clause"><strong>SEGUNDA. Depósito en garantía.</strong> El Arrendatario entregará al Arrendador un depósito en garantía por la cantidad de ${esMoney(data.depositAmount)} previo a la ocupación del Inmueble. Dicho depósito le será devuelto dentro de los treinta (30) días naturales siguientes a la terminación del contrato, descontando, en su caso, los daños que excedan el desgaste normal, las rentas no cubiertas o los gastos de limpieza.</div>
+<div class="clause"><strong>SEGUNDA. Depósito en garantía.</strong> El Arrendatario entregará al Arrendador un depósito en garantía por la cantidad de ${escapeLeaseText(esMoney(data.depositAmount))} previo a la ocupación del Inmueble. Dicho depósito le será devuelto dentro de los treinta (30) días naturales siguientes a la terminación del contrato, descontando, en su caso, los daños que excedan el desgaste normal, las rentas no cubiertas o los gastos de limpieza.</div>
 
-<div class="clause"><strong>TERCERA. Vigencia.</strong> El presente contrato tendrá una vigencia de ${data.leaseMonths} meses, comprendida del ${esDate(data.startDate)} al ${esDate(data.endDate)}. Concluido dicho plazo, el contrato podrá renovarse por acuerdo expreso y por escrito de ambas partes.</div>
+<div class="clause"><strong>TERCERA. Vigencia.</strong> El presente contrato tendrá una vigencia de ${escapeLeaseText(data.leaseMonths)} meses, comprendida del ${escapeLeaseText(esDate(data.startDate))} al ${escapeLeaseText(esDate(data.endDate))}. Concluido dicho plazo, el contrato podrá renovarse por acuerdo expreso y por escrito de ambas partes.</div>
 
 <div class="clause"><strong>CUARTA. Conservación del Inmueble.</strong> El Arrendatario reconoce recibir el Inmueble en buen estado y en condiciones de habitabilidad, obligándose a conservarlo en el mismo estado, salvo el desgaste natural derivado de su uso ordinario. Cualquier modificación o mejora requerirá el consentimiento previo y por escrito del Arrendador.</div>
 
@@ -79,14 +94,14 @@ export function renderLeaseEs(data: LeaseTemplateData): string {
     <div class="sig-block">
       <div class="sig-label">Arrendador</div>
       <div class="sig-line"><span class="platform-note">Aprobado mediante la plataforma</span></div>
-      <div class="sig-name">${data.landlordName}</div>
+      <div class="sig-name">${escapeLeaseText(data.landlordName)}</div>
       <div class="sig-date">Aprobado al enviar el contrato</div>
     </div>
     <div class="sig-block">
       <div class="sig-label">Arrendatario</div>
       <div class="sig-line">${tenantSignatureCell}</div>
-      <div class="sig-name">${data.renterName}</div>
-      <div class="sig-date">${signed ? `Firmado: ${esDate(data.signedDate)}` : ''}</div>
+      <div class="sig-name">${escapeLeaseText(data.renterName)}</div>
+      <div class="sig-date">${signed ? `Firmado: ${escapeLeaseText(esDate(data.signedDate))}` : ""}</div>
     </div>
   </div>
 </div>
@@ -96,5 +111,5 @@ export function renderLeaseEs(data: LeaseTemplateData): string {
 </div>
 
 </body>
-</html>`
+</html>`;
 }

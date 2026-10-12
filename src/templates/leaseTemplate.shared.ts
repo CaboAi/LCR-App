@@ -4,20 +4,23 @@
 // and to prevent a circular import between the selector and the locale modules.
 
 export type LeaseTemplateData = {
-  landlordName: string
-  renterName: string
-  propertyAddress: string
-  propertyCity: string
-  monthlyRent: number
-  depositAmount: number
-  startDate: string
-  endDate: string
-  leaseMonths: number
-  signatureBase64: string
-  signedDate: string
-}
+  landlordName: string;
+  renterName: string;
+  propertyAddress: string;
+  propertyCity: string;
+  monthlyRent: number;
+  depositAmount: number;
+  startDate: string;
+  endDate: string;
+  leaseMonths: number;
+  signatureBase64: string;
+  signedDate: string;
+};
 
-export type LeasePreviewData = Omit<LeaseTemplateData, 'signatureBase64' | 'signedDate'>
+export type LeasePreviewData = Omit<
+  LeaseTemplateData,
+  "signatureBase64" | "signedDate"
+>;
 
 // Shared print stylesheet. `.draft-banner` marks demo scaffolding prominently.
 export const LEASE_CSS = `
@@ -113,4 +116,4 @@ export const LEASE_CSS = `
     border-top: 1px solid #ddd;
     padding-top: 12px;
   }
-`
+`;

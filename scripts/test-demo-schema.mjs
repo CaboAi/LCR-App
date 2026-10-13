@@ -131,6 +131,10 @@ try {
   );
   await migration(db, signing);
   await migration(db, removal);
+  await migration(
+    db,
+    "supabase/migrations/20261013183916_fix_insert_returning_visibility.sql",
+  );
   await check(
     "merged migrations now remove collection schema and preserve the closed gate",
     async () => {
@@ -291,11 +295,19 @@ try {
     },
   );
   const listing = [ids.property, ids.owner];
-  await actor(
-    db,
-    ids.owner,
-    "INSERT INTO properties(id,landlord_id,address,city,property_type,bedrooms,bathrooms,monthly_rent_mxn,status) VALUES($1,$2,'Demo Villa','Los Cabos','house',2,2,25000,'paused')",
-    listing,
+  await check(
+    "owner can create a paused listing and return the new row",
+    async () => {
+      assert.deepEqual(
+        await actor(
+          db,
+          ids.owner,
+          "INSERT INTO properties(id,landlord_id,address,city,property_type,bedrooms,bathrooms,monthly_rent_mxn,status) VALUES($1,$2,'Demo Villa','Los Cabos','house',2,2,25000,'paused') RETURNING id",
+          listing,
+        ),
+        [{ id: ids.property }],
+      );
+    },
   );
   await check(
     "listing writes reject renter creation, forged owners and client assignment changes",
@@ -369,11 +381,19 @@ try {
       );
     },
   );
-  await actor(
-    db,
-    ids.renter,
-    "INSERT INTO leads(id,property_id,renter_id,message) VALUES($1,$2,$3,'Interested')",
-    [ids.lead, ids.property, ids.renter],
+  await check(
+    "renter can create an inquiry and return the new row",
+    async () => {
+      assert.deepEqual(
+        await actor(
+          db,
+          ids.renter,
+          "INSERT INTO leads(id,property_id,renter_id,message) VALUES($1,$2,$3,'Interested') RETURNING id",
+          [ids.lead, ids.property, ids.renter],
+        ),
+        [{ id: ids.lead }],
+      );
+    },
   );
   await check(
     "inquiry participants see profiles/leads without recursive RLS; outsiders cannot alter identities",

@@ -22,7 +22,7 @@ The Supabase project API reports `INACTIVE`. Both the read-only migration-list r
 
 ## Next work in order
 
-1. Prepare and validate a complete demo-schema reconciliation locally, including missing app tables/columns, grants, RLS, Auth profile behavior and Storage dependencies. Preserve the security protections added in previous steps. Do not solve this by skipping required tables or reopening broad write policies.
+1. Prepared locally: [demo schema reconciliation and approval package](demo-schema-reconciliation.md), including missing app tables/columns, grants, RLS, Auth profile behavior and Storage dependencies. Existing lease/photo security definitions are preserved and checked by `npm run test:demo-schema`. Provider HTTP behavior still needs hosted verification.
 2. Review the concrete reconciliation SQL and payment-removal migrations together before hosted application. The historical `20260212151500_fresh_start.sql` contains DROP statements; do not blindly replay the repository migration history over an existing project or mark migrations applied solely because names look similar.
 3. After approval, reconcile the isolated demo, apply the two-party signing and payment-removal migrations, deploy the updated lease-execution handler, and have the operator delete both payment functions and retire obsolete secrets as documented in `docs/remove-payments.md`.
 4. Test the complete flow with real isolated-demo Auth sessions and Storage, in both languages and across renter/landlord/agent roles. Keep the default signing/execution gates closed outside the explicitly authorized demo test window.

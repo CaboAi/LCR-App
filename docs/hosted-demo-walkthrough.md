@@ -2,9 +2,11 @@
 
 Target: **kcabxjlytexswalqdvut / lcr-app-demo only**. The original project was not changed. The user approved the demo migrations after merging PR #3 and then authorized handler deployment and the hosted walkthrough.
 
+The source fixes are proposed in [PR #4](https://github.com/CaboAi/LCR-App/pull/4).
+
 ## Deployed and applied
 
-- `lease-execution` is ACTIVE at **version 2**, deployed from the merged source, with `verify_jwt=true`. It no longer writes deposit_amount. Its explicit Auth and property-authority checks remain in place.
+- `lease-execution` is ACTIVE at **version 4**, with `verify_jwt=true`. The merged code was initially deployed as version 2; opening/removing the temporary secret advanced the version counters. The final bundle SHA-256 remains `07656ee74ca0073f2a351ca0c2598727e04a792f40c245e842e5216fd0d9cf10`, identical to the explicit code deployment. It no longer writes deposit_amount. Its explicit Auth and property-authority checks remain in place. The payment functions' bundle hashes also remain unchanged.
 - The three previously approved migrations remain applied: reconciliation `20261013165724`, two-party signing `20261013165819`, removal `20261013165840`.
 - The walkthrough exposed a PostgreSQL snapshot issue in `INSERT ... RETURNING`: a STABLE helper that looks up the just-inserted row cannot see it yet. Owner creation of a paused listing failed with 42501, and inquiry creation with returned rows had the same defect.
 - Follow-up source migration `20261013183916_fix_insert_returning_visibility.sql` was applied to the demo as hosted version **20261013184340**. It adds an authenticated, direct-row owner/assigned-agent SELECT policy for listings and changes inquiry SELECT to check the row's renter or its existing property authority. No data, columns or tables are dropped, and no new client grants or lease/storage write permissions are introduced.

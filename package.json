@@ -15,7 +15,8 @@
     "vercel:env:preview": "vercel env pull .env.local --environment=preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint app src scripts",
-    "test:lifecycle": "node scripts/test-lease-lifecycle.mjs"
+    "test:lifecycle": "node scripts/test-lease-lifecycle.mjs",
+    "test:demo-schema": "node scripts/test-demo-schema.mjs"
   },
   "keywords": [],
   "author": "",

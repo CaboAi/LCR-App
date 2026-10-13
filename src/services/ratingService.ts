@@ -28,16 +28,7 @@ export async function fetchPropertyRatings(
   try {
     const { data, error } = await supabase
       .from("ratings")
-      .select(
-        `
-        *,
-        reviewer:profiles!ratings_rater_id_fkey (
-          id,
-          full_name,
-          avatar_url
-        )
-      `,
-      )
+      .select("*")
       .eq("property_id", propertyId)
       .eq("category", "property")
       .order("created_at", { ascending: false });

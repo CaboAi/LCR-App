@@ -18,7 +18,6 @@ const fixture: LeaseTemplateData = {
   propertyAddress: "Calle del Mar 12",
   propertyCity: "San José del Cabo",
   monthlyRent: 25000,
-  depositAmount: 25000,
   leaseMonths: 12,
   startDate: "2026-10-15T12:00:00Z",
   endDate: "2027-10-15T12:00:00Z",
@@ -161,3 +160,37 @@ test("lease selector retains language fallback behavior", () => {
   assert.equal(resolveLeaseLocale("en-US"), "en");
   assert.equal(resolveLeaseLocale("es-MX"), "es");
 });
+
+for (const [locale, render] of [
+  ["en", renderLeaseEn],
+  ["es", renderLeaseEs],
+] as const) {
+  test(`${locale}: final document embeds both personal signatures and never claims approval on sending`, () => {
+    const html = render({
+      ...fixture,
+      landlordSignatureBase64: signature,
+      landlordSignedDate: fixture.signedDate,
+    });
+    assert.equal((html.match(/<img src=/g) || []).length, 2);
+    assert.ok(
+      !/Approved via platform|Approved upon sending|Aprobado mediante|Aprobado al enviar/.test(
+        html,
+      ),
+    );
+    assert.ok(
+      html.includes(
+        locale === "en"
+          ? "LCR does not process payments."
+          : "LCR no procesa pagos.",
+      ),
+    );
+  });
+  test(`${locale}: hostile landlord signature is rejected before HTML emission`, () => {
+    assert.throws(() =>
+      render({
+        ...fixture,
+        landlordSignatureBase64: "https://untrusted.invalid/signature.png",
+      }),
+    );
+  });
+}

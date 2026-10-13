@@ -387,7 +387,7 @@ INSERT INTO public.properties (
     'villa', 2, 2.0, 32000.00,
     'active', CURRENT_DATE,
     'Boutique 2-bedroom villa in the award-winning Chileno Bay community, fronting one of Baja''s only swimmable coral-reef bays. The open-concept design maximizes cross-ventilation, reducing reliance on A/C. Rooftop deck with outdoor shower and sunbeds included.',
-    'No smoking. Pets welcome with deposit. Minimum 1-month lease.',
+    'No smoking. Pets welcome. Minimum 1-month lease.',
     ARRAY['Bay View', 'Ocean View', 'Rooftop Deck', 'Beach Access', 'Snorkeling', 'High-Speed WiFi', 'Air Conditioning', 'Outdoor Shower', 'Gated Community'],
     ARRAY[
       'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1920&q=80',

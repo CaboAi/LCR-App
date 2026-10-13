@@ -51,8 +51,8 @@ supabase/
 ## Current Status (As of Feb 14, 2026)
 
 - **Completed (47%):** Auth (Email), Listings (Create/View), Chat, Reviews, Commission Logic.
-- **Missing/Broken:** Navigation (currently manual), Payments (Stripe), Real Signatures (DocuSign), Push Notifs.
-- **Immediate Focus:** Fix Navigation -> Build Profile Edit -> Integrate Stripe.
+- **Scope:** Listings, inquiries, and personal renter/landlord signatures. Agent commissions are records of external agreements only.
+- **Current behavior:** Both parties must sign before activation. No subscription billing is implemented.
 
 ## Skills / Workflows
 
@@ -67,8 +67,8 @@ supabase/
    - Data schema (entities, fields, relations)
    - Permissions (who can do what)
 3. **Interview:** Ask 3-5 specific, concrete questions about implementation before writing code.
-   - *Example:* "How should we handle offline state for this feature?"
-   - *Example:* "What specific animation should play when the lease is signed?"
+   - _Example:_ "How should we handle offline state for this feature?"
+   - _Example:_ "What specific animation should play when the lease is signed?"
 4. **Finalize:** Once answers are received, output a `PLAN.md` file for the user to approve. **Do not implement until they approve the plan.**
 
 ### UI-DESIGN (Use when building UI components)

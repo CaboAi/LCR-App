@@ -16,20 +16,20 @@ adding or extracting any user-facing string. The locale files live in
 Strings are grouped by **feature**, not by screen, so a string shared across screens
 has one home. Current namespaces:
 
-| Namespace | Scope |
-|---|---|
-| `common` | App-wide, reused everywhere (Sign Out, language names, generic badges) |
-| `auth` | Sign in / sign up / password reset |
-| `listing` | Property feed, detail, create/edit, display labels (price, bed, bath) |
-| `lease` | Lease dashboards, signing flow |
-| `payment` | Deposit/payment flow, agent earnings |
-| `leads` | Lead pipeline / inbox |
-| `search` | Search screen + filters |
-| `profile` | Profile view/edit, settings |
-| `notifications` | Notification center + notification copy |
-| `chat` | Messaging UI and contact actions |
-| `review` | Ratings & reviews |
-| `errors` | Shared error/fallback messages surfaced to users |
+| Namespace       | Scope                                                                  |
+| --------------- | ---------------------------------------------------------------------- |
+| `common`        | App-wide, reused everywhere (Sign Out, language names, generic badges) |
+| `auth`          | Sign in / sign up / password reset                                     |
+| `listing`       | Property feed, detail, create/edit, display labels (price, bed, bath)  |
+| `lease`         | Lease dashboards, signing flow                                         |
+| `commission`    | Expected commission records                                            |
+| `leads`         | Lead pipeline / inbox                                                  |
+| `search`        | Search screen + filters                                                |
+| `profile`       | Profile view/edit, settings                                            |
+| `notifications` | Notification center + notification copy                                |
+| `chat`          | Messaging UI and contact actions                                       |
+| `review`        | Ratings & reviews                                                      |
+| `errors`        | Shared error/fallback messages surfaced to users                       |
 
 `_examples` holds the three worked examples below — it is **not** shipped UI copy. Do
 not reference `_examples.*` from components.
@@ -38,13 +38,13 @@ not reference `_examples.*` from components.
 
 ### 1. Keys describe ROLE, not VALUE
 
-The key names what the string *is for*, so it survives a copy change.
+The key names what the string _is for_, so it survives a copy change.
 
 ```
 ✅ listing.expressInterestButton
 ❌ listing.imInterested          // breaks the moment the wording changes
-✅ payment.earnings
-❌ payment.ganancias             // never name a key after its translated value
+✅ commission.navTitle
+❌ commission.comisiones             // never name a key after its translated value
 ```
 
 ### 2. Interpolation uses `{{var}}` — never concatenate sentence fragments
@@ -53,11 +53,11 @@ Word order differs between English and Spanish, so a sentence must be one key wi
 named placeholders. Never build a sentence by joining `t()` calls or string `+`.
 
 ```
-✅ t('payment.depositConfirmed', { address })
-   en: "Your deposit for {{address}} has been confirmed."
-   es: "Tu depósito para {{address}} ha sido confirmado."
+✅ t('notifications.types.lease_sent.body', { propertyName })
+   en: "A lease for {{propertyName}} is ready."
+   es: "Un contrato para {{propertyName}} está listo."
 
-❌ t('payment.yourDepositFor') + address + t('payment.confirmed')
+❌ t('lease.prefix') + propertyName + t('lease.suffix')
 ```
 
 ### 3. Plurals use react-i18next `_one` / `_other` suffixes
@@ -77,11 +77,11 @@ usage: t('_examples.propertyCount', { count: n })
 
 ## Worked examples (live in both locale files under `_examples`)
 
-| Type | Key | Usage |
-|---|---|---|
-| Plain | `_examples.plainGreeting` | `t('_examples.plainGreeting')` |
+| Type         | Key                             | Usage                                          |
+| ------------ | ------------------------------- | ---------------------------------------------- |
+| Plain        | `_examples.plainGreeting`       | `t('_examples.plainGreeting')`                 |
 | Interpolated | `_examples.interpolatedWelcome` | `t('_examples.interpolatedWelcome', { name })` |
-| Pluralized | `_examples.propertyCount` | `t('_examples.propertyCount', { count })` |
+| Pluralized   | `_examples.propertyCount`       | `t('_examples.propertyCount', { count })`      |
 
 ## Parity check
 

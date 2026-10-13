@@ -1,6 +1,10 @@
 import { supabase } from "../lib/supabase";
 import { Platform, Linking } from "react-native";
-import { getLeaseDownloadUrl, openLeaseDownload } from "./leaseDocumentAccess";
+import {
+  resolveLeaseObjectPath,
+  getLeaseDownloadUrl,
+  openLeaseDownload,
+} from "./leaseDocumentAccess";
 import { uploadLeaseDocument } from "./leaseDocumentUploads";
 import type { LeaseDocumentVersion } from "./leaseDocumentUploads";
 import { parseLeaseSignaturePng } from "../templates/leaseTemplateSafety";
@@ -58,4 +62,26 @@ export async function finalizeLease(
     version,
     consent,
   );
+}
+
+export async function loadLeaseSignature(
+  leaseId: string,
+  reference: string,
+): Promise<string> {
+  const path = resolveLeaseObjectPath(
+    leaseId,
+    reference,
+    process.env.EXPO_PUBLIC_SUPABASE_URL || "",
+  );
+  if (!path.endsWith("/signature.png"))
+    throw new Error("Invalid signature reference");
+  const { data, error } = await supabase.storage.from("leases").download(path);
+  if (error || !data) throw new Error("Unable to load renter signature");
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = reject;
+    reader.readAsDataURL(data);
+  });
+  return parseLeaseSignaturePng(dataUrl).dataUrl;
 }

@@ -2,14 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { LeaseDownloadTab, LeaseStorage } from "./leaseDocumentAccess";
 
-const {
+import {
   getLeaseDownloadUrl,
   LEASE_DOWNLOAD_SECONDS,
   resolveLeaseObjectPath,
   openLeaseDownload,
-} = (await import(
-  new URL("./leaseDocumentAccess.ts", import.meta.url).href
-)) as typeof import("./leaseDocumentAccess");
+} from "./leaseDocumentAccess";
 
 const backend = "https://kcabxjlytexswalqdvut.supabase.co";
 const leaseId = "20000000-0000-4000-8000-000000000001";

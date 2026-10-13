@@ -9,12 +9,14 @@ export type LeaseTemplateData = {
   propertyAddress: string;
   propertyCity: string;
   monthlyRent: number;
-  depositAmount: number;
   startDate: string;
   endDate: string;
   leaseMonths: number;
   signatureBase64: string;
   signedDate: string;
+  landlordSignatureBase64?: string;
+  landlordSignedDate?: string;
+  landlordSignerName?: string;
 };
 
 export type LeasePreviewData = Omit<

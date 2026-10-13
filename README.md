@@ -4,130 +4,27 @@ A premium, role-based marketplace designed specifically for long-term rentals in
 
 ---
 
-## 🚀 Tech Stack
+## Scope
 
-- **Frontend**: [React Native](https://reactnative.dev/) with [Expo](https://expo.dev/) (Cross-platform Web & Mobile)
-- **Routing**: [expo-router](https://docs.expo.dev/router/introduction/) (file-based, role-aware navigation)
-- **Backend & Auth**: [Supabase](https://supabase.com/) (PostgreSQL, Real-time, Authentication, Storage, Edge Functions)
-- **Payments**: [Stripe](https://stripe.com/) (deposit collection — live in test mode; see note below)
-- **E-Signatures**: In-app sign-on-glass capture + client-side PDF generation (`react-signature-canvas` + `html2pdf.js`). DocuSign is **not** integrated — `lease-execution` currently generates a mock envelope ID.
-- **Styling**: Native StyleSheet with modern design tokens (Poppins, terracotta palette)
+LCR connects renters, landlords and agents through listings, inquiries, messaging and lease signing. The renter signs first, then the landlord personally countersigns; the lease becomes active after both signatures. Agents can prepare and track leases but cannot sign for the landlord. Commission tracking is a read-only record of external agreements.
 
----
+Deposit and rent are arranged directly with the landlord or agent. LCR does not process payments. Subscription billing is outside this implementation.
 
-## 🛠️ Features
+## Development
 
-- **Role-Based Access**: Specialized tab sets and dashboards for Renters, Landlords, and Agents, with auth-guarded routes.
-- **Auth**: Email sign-up/in, role selection, password reset, and avatar-enabled profile editing ("Cabo ID").
-- **Property Management**: Create (3-step, compressed photo upload), edit, and a My Listings management screen.
-- **Search & Browse**: Property feed, dedicated search, price/bed/move-in-date filters, sort controls, and a saved/wishlist with heart toggle.
-- **Leads Pipeline**: Express Interest → Contacted → Viewing → Lease Sent.
-- **Real-Time Chat**: In-app messaging via Supabase Realtime.
-- **Leases**: Landlord/renter lease dashboards plus an in-app sign-on-glass signature flow with PDF generation.
-- **Payments**: Stripe deposit collection (PaymentIntent via Edge Functions). _Test mode; deposit-only — see Roadmap._
-- **Ratings & Reviews**: Property and renter ratings.
-- **Commissions**: Agent earnings dashboard with chart.
-- **Notifications**: In-app notification center with unread bell badge, real-time.
-- **Demo Mode**: Built-in authentication bypass with mock data for rapid visual testing.
-- **Baja-Tech UI**: A clean, responsive design optimized for both desktop and mobile views.
+The app uses Expo SDK 54, React Native, TypeScript and Supabase Auth, PostgreSQL and private Storage. Sign-on-glass uses react-signature-canvas and html2pdf.js. Current templates remain demonstration drafts; the existing signing/execution release gates remain closed by default.
 
----
+Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY in local environment configuration and Vercel Production/Preview settings.
 
-## ⚙️ Environment Setup
-
-To run this project locally, you will need to set up your environment variables.
-
-1. Create a `.env` file in the root directory.
-2. Add the following Supabase credentials (found in your Supabase Project Settings):
-
-```bash
-EXPO_PUBLIC_SUPABASE_URL=YOUR_SUPABASE_PROJECT_URL
-EXPO_PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
-```
-
-3. **Stripe** is integrated for deposit payments (test mode). The Supabase Edge Functions
-   (`create-payment-intent`, `confirm-payment`) require Stripe keys configured as Supabase
-   function secrets, and the client needs the publishable key:
-```bash
-EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
-# Set server-side as a Supabase secret (not in client env):
-#   supabase secrets set STRIPE_SECRET_KEY=sk_test_...
-```
-> Note: Stripe Connect, payouts to landlords/agents, and recurring rent are **not** built.
-> A cross-border-payout-to-Mexico blocker must be resolved first — see `Stripe-Integration-Analysis.md`.
-
----
-
-## 📜 Project Logic & Roadmap
-
-This project follows the **PRD Version 1.0** specifications for core marketplace logic.
-For a full, current status breakdown see **`HANDOFF.md`** (the source of truth as of 2026-06-15).
-`CURRENT_STATUS.md` is outdated — do not rely on its scorecard.
-
-- **Phase 1 — Database Schema & Security Policies**: ✅ Completed (28 migrations, RLS)
-- **Phase 2 — Authentication & Role Management**: ✅ Completed (email auth, roles, password reset, route guards)
-- **Phase 3 — Property Management & Digital Signing**: ✅ Core complete (create/edit/manage listings, leads, chat, ratings, in-app sign-on-glass + PDF). ⚠️ E-sign uses a mock DocuSign envelope; no real provider integrated.
-- **Phase 4 — Payments & Automated Rent Collection**: 🟡 Partial. Stripe deposit collection works (test mode, platform-collected). **Not built:** Stripe Connect onboarding/KYC, payouts to landlords/agents, recurring rent, tax compliance (CFDI/1099). Blocked on a Stripe cross-border-payout-to-Mexico decision — see `Stripe-Integration-Analysis.md`.
-
-### Known gaps / not yet started
-- Full ES translation (i18n wired, but most strings hardcoded English)
-- Push notifications (in-app only today)
-- Phone-number auth (email only)
-- Map / geolocation / radius search
-- Automated test suite (`npm test` is a placeholder)
-
----
-
-## ☁️ Vercel Deployment
-
-### Environment Variables (Production & Preview)
-
-Configure environment variables in the [Vercel Dashboard](https://vercel.com/dashboard) (Project Settings → Environment Variables):
-
-| Variable | Production (main) | Preview (staging) |
-|----------|-------------------|-------------------|
-| `EXPO_PUBLIC_SUPABASE_URL` | Main Supabase project URL | Staging Supabase project URL |
-| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Main Supabase anon key | Staging Supabase anon key |
-
-- **Production** — Used for deployments from `main`. Map to your primary Supabase project.
-- **Preview** — Used for deployments from feature branches. Map to your secondary Staging Supabase project.
-
-Add each variable and scope it to **Production** or **Preview** (or both) as appropriate.
-
-### Syncing Environment Variables Locally
-
-Use `vercel env pull` to sync the correct keys into `.env.local` based on which environment you need:
-
-```bash
-# Link the project first (one-time)
-vercel link
-
-# Pull Production keys (main Supabase) — use when on main or testing production
-vercel env pull .env.local --environment=production
-
-# Pull Preview keys (Staging Supabase) — use when on feature branches or testing staging
-vercel env pull .env.local --environment=preview
-```
-
-**Branch-based workflow:**
-- Working on `main` → `vercel env pull .env.local --environment=production` (or `npm run vercel:env:production`)
-- Working on a feature branch → `vercel env pull .env.local --environment=preview` (or `npm run vercel:env:preview`)
-
-Expo loads `.env.local` in addition to `.env`; the pulled file overrides values for local development.
-
----
-
-## 📦 Getting Started
-
-```bash
-# Install dependencies
+```sh
 npm install
-
-# Start the development server (Web)
 npx expo start --web
+npm run typecheck
+npm run lint
+npm test
+npm run test:lifecycle
+npm run i18n:check
+npm run build
 ```
 
----
-
-## 🛡️ License
-Private - Proprietary and confidential. Developed for the Los Cabos Rental Marketplace MVP.
+The lifecycle suite runs PostgreSQL locally in WASM and never connects to Supabase. See [the removal audit and rollout](docs/remove-payments.md) for unapplied migrations, operator commands and verification limits.

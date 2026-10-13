@@ -8,6 +8,8 @@ import {
   RefreshControl,
   Platform,
 } from "react-native";
+import { useRouter } from "expo-router";
+import { canSignLeaseSignature } from "../services/leaseFinalization";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../lib/supabase";
 import { openLeaseDocument } from "../services/leaseDocumentService";
@@ -35,6 +37,7 @@ export default function LandlordLeaseDashboard({
   isDemo,
 }: LandlordLeaseDashboardProps) {
   const { t } = useTranslation();
+  const router = useRouter();
   const [leases, setLeases] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -50,16 +53,18 @@ export default function LandlordLeaseDashboard({
           renter:renter_id(id, full_name, email, avatar_url)
         `,
         )
-        .or(
-          `properties.landlord_id.eq.${session.user.id},properties.agent_id.eq.${session.user.id}`,
-        )
         .order("created_at", { ascending: false });
 
       if (error) throw error;
       let result = data || [];
 
       // Supabase embedded filters may return rows with null joins; filter them out
-      result = result.filter((l: any) => l.properties !== null);
+      result = result.filter(
+        (l: any) =>
+          l.properties &&
+          (l.properties.landlord_id === session.user.id ||
+            l.properties.agent_id === session.user.id),
+      );
 
       if (isDemo && result.length === 0) {
         result = [
@@ -73,7 +78,6 @@ export default function LandlordLeaseDashboard({
               .split("T")[0],
             status: "active",
             monthly_rent: 45000,
-            deposit_amount: 90000,
             document_url: null,
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
@@ -219,6 +223,13 @@ export default function LandlordLeaseDashboard({
           </View>
         </View>
 
+        {canSignLeaseSignature(lease, session.user) && (
+          <Button
+            label={t("lease.countersignButton")}
+            onPress={() => router.push(`/sign/${lease.id}`)}
+            style={styles.viewDocButton}
+          />
+        )}
         {/* View Document button */}
         <Button
           variant="secondary"

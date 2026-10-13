@@ -354,13 +354,6 @@ authorization_url_path = "/oauth/consent"
 # Allow dynamic client registration
 allow_dynamic_registration = false
 
-# User-facing payment functions verify users in both the gateway and handler.
-[functions.create-payment-intent]
-verify_jwt = true
-
-[functions.confirm-payment]
-verify_jwt = true
-
 [functions.lease-execution]
 verify_jwt = true
 

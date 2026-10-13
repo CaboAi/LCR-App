@@ -21,91 +21,102 @@ the app is grep-clean of them. The only legacy key still in use is **`COLORS.whi
 (canonical; white is white). Use the semantic tokens below for everything else.
 
 #### Neutrals — one warm "stone" ramp
-| token | hex | use |
-|---|---|---|
-| `page` | `#FAF8F5` | app/page background (photos lead on warm-white) |
-| `surface` | `#FFFFFF` | cards, sheets, inputs, headers |
-| `surfaceAlt` | `#F4EFE8` | subtle fills, pressed rows, skeletons, icon chips |
-| `border` | `#E7DFD4` | hairlines, dividers, input borders |
-| `sand` | `#E5DCCD` | accent surface only (section bands, e.g. detail stats) |
-| `sandDeep` | `#D5B58F` | decorative (avatar gradient end) |
-| `inkStrong` | `#2B2521` | headings / primary text |
-| `ink` | `#5A534E` | body / secondary text |
-| `inkMuted` | `#998E83` | captions, icons, placeholders |
-| `white` | `#FFFFFF` | text/icons on dark or colored surfaces |
+
+| token        | hex       | use                                                    |
+| ------------ | --------- | ------------------------------------------------------ |
+| `page`       | `#FAF8F5` | app/page background (photos lead on warm-white)        |
+| `surface`    | `#FFFFFF` | cards, sheets, inputs, headers                         |
+| `surfaceAlt` | `#F4EFE8` | subtle fills, pressed rows, skeletons, icon chips      |
+| `border`     | `#E7DFD4` | hairlines, dividers, input borders                     |
+| `sand`       | `#E5DCCD` | accent surface only (section bands, e.g. detail stats) |
+| `sandDeep`   | `#D5B58F` | decorative (avatar gradient end)                       |
+| `inkStrong`  | `#2B2521` | headings / primary text                                |
+| `ink`        | `#5A534E` | body / secondary text                                  |
+| `inkMuted`   | `#998E83` | captions, icons, placeholders                          |
+| `white`      | `#FFFFFF` | text/icons on dark or colored surfaces                 |
 
 #### Brand / action — single accent
-| token | hex | use |
-|---|---|---|
-| `primary` | `#C8543B` | buttons, active states, brand moments |
+
+| token            | hex       | use                                                                            |
+| ---------------- | --------- | ------------------------------------------------------------------------------ |
+| `primary`        | `#C8543B` | buttons, active states, brand moments                                          |
 | `primaryPressed` | `#A8401F` | pressed state **and** any surface carrying body-size white text (see Contrast) |
-| `primaryTint` | `#F7E7E1` | selected chip bg, primary badge bg |
+| `primaryTint`    | `#F7E7E1` | selected chip bg, primary badge bg                                             |
 
 #### Trust — coastal teal, sparing
-| token | hex | use |
-|---|---|---|
-| `trust` | `#2E6E6A` | verified, links, info, unread markers |
-| `trustTint` | `#E3EDEC` | trust badge bg, unread-row tint |
+
+| token       | hex       | use                                   |
+| ----------- | --------- | ------------------------------------- |
+| `trust`     | `#2E6E6A` | verified, links, info, unread markers |
+| `trustTint` | `#E3EDEC` | trust badge bg, unread-row tint       |
 
 #### Semantic status
-| token | hex | tint |
-|---|---|---|
+
+| token     | hex       | tint                  |
+| --------- | --------- | --------------------- |
 | `success` | `#3F7D58` | `successTint #E7F1EA` |
 | `warning` | `#B8852A` | `warningTint #F7EEDB` |
-| `error` | `#C0392B` | `errorTint #FBE9E6` |
+| `error`   | `#C0392B` | `errorTint #FBE9E6`   |
 
 #### Celebration — ONLY in `CaboCelebration`
-| token | hex | use |
-|---|---|---|
-| `celebration` | `#E37A81` | sunset gradient + confetti in the payoff screen only |
-| `celebrationTint` | `#FBE9EB` | reserved |
+
+| token             | hex       | use                                                  |
+| ----------------- | --------- | ---------------------------------------------------- |
+| `celebration`     | `#E37A81` | sunset gradient + confetti in the payoff screen only |
+| `celebrationTint` | `#FBE9EB` | reserved                                             |
 
 #### Badge tones — `TONES` (fg contrast-checked ≥4.5:1 on its tint bg)
-| tone | bg | fg |
-|---|---|---|
+
+| tone      | bg        | fg        |
+| --------- | --------- | --------- |
 | `neutral` | `#F4EFE8` | `#5A534E` |
 | `primary` | `#F7E7E1` | `#A8401F` |
-| `trust` | `#E3EDEC` | `#235754` |
+| `trust`   | `#E3EDEC` | `#235754` |
 | `success` | `#E7F1EA` | `#2E6B46` |
 | `warning` | `#F7EEDB` | `#8A6416` |
-| `error` | `#FBE9E6` | `#A82E22` |
+| `error`   | `#FBE9E6` | `#A82E22` |
 
 ### Spacing — `SPACING` (4-pt base)
+
 `xs 4` · `sm 8` · `md 16` · `lg 24` · `xl 32` · `xxl 48`
 
 ### Radius — `RADII`
+
 `sm 8` · `md 12` · `lg 16` · `xl 20` · `full 999`
 
 ### Type — `TYPE` (Poppins; 11px floor; sentence case, no ALL-CAPS)
-| token | size / line-height | weight | notes |
-|---|---|---|---|
-| `display` | 30 / 36 | Bold | letter-spacing −0.5 — hero figures, screen heroes |
-| `h1` | 24 / 30 | Bold | −0.3 — screen titles |
-| `h2` | 20 / 26 | SemiBold | section headers, card price |
-| `h3` | 17 / 23 | SemiBold | card title, address, row title |
-| `bodyLg` | 16 / 24 | Regular | inputs, reading copy |
-| `body` | 15 / 22 | Regular | default body |
-| `bodyMedium` | 14 / 20 | Medium | list secondary, detail rows |
-| `caption` | 13 / 18 | Regular | meta, helper text |
-| `label` | 12 / 16 | SemiBold | letter-spacing 0.3 — badges, field labels, eyebrows |
-| `micro` | 11 / 14 | Medium | smallest allowed (timestamps, counts) |
+
+| token        | size / line-height | weight   | notes                                               |
+| ------------ | ------------------ | -------- | --------------------------------------------------- |
+| `display`    | 30 / 36            | Bold     | letter-spacing −0.5 — hero figures, screen heroes   |
+| `h1`         | 24 / 30            | Bold     | −0.3 — screen titles                                |
+| `h2`         | 20 / 26            | SemiBold | section headers, card price                         |
+| `h3`         | 17 / 23            | SemiBold | card title, address, row title                      |
+| `bodyLg`     | 16 / 24            | Regular  | inputs, reading copy                                |
+| `body`       | 15 / 22            | Regular  | default body                                        |
+| `bodyMedium` | 14 / 20            | Medium   | list secondary, detail rows                         |
+| `caption`    | 13 / 18            | Regular  | meta, helper text                                   |
+| `label`      | 12 / 16            | SemiBold | letter-spacing 0.3 — badges, field labels, eyebrows |
+| `micro`      | 11 / 14            | Medium   | smallest allowed (timestamps, counts)               |
 
 **`NUMERIC`** = `{ fontVariant: ['tabular-nums'] }` — spread into any money/stat/date Text so columns align.
 
 ### Elevation — `ELEVATION` (warm-tinted, single top-down light; shadowColor `#3A2E25`)
-| token | offset | opacity | radius | android elev | use |
-|---|---|---|---|---|---|
-| `e1` | 0,1 | .06 | 3 | 1 | inputs, chips, list rows |
-| `e2` | 0,2 | .08 | 8 | 3 | cards (default) |
-| `e3` | 0,8 | .12 | 16 | 8 | sheets, modals, hero/profile card |
+
+| token | offset | opacity | radius | android elev | use                               |
+| ----- | ------ | ------- | ------ | ------------ | --------------------------------- |
+| `e1`  | 0,1    | .06     | 3      | 1            | inputs, chips, list rows          |
+| `e2`  | 0,2    | .08     | 8      | 3            | cards (default)                   |
+| `e3`  | 0,8    | .12     | 16     | 8            | sheets, modals, hero/profile card |
 
 ### Motion — `MOTION` (Reanimated, restrained)
-| key | value | use |
-|---|---|---|
-| `pressScale` | 0.97 | press feedback on Button/Card/Chip |
-| `spring` | damping 18 · stiffness 220 · mass 0.6 | press springs |
-| `timing` | 180ms | generic |
-| `staggerMs` | 40 | list-row entry stagger |
+
+| key          | value                                 | use                                |
+| ------------ | ------------------------------------- | ---------------------------------- |
+| `pressScale` | 0.97                                  | press feedback on Button/Card/Chip |
+| `spring`     | damping 18 · stiffness 220 · mass 0.6 | press springs                      |
+| `timing`     | 180ms                                 | generic                            |
+| `staggerMs`  | 40                                    | list-row entry stagger             |
 
 ---
 
@@ -118,32 +129,33 @@ Import from the barrel: `import { Button, Card, StatusBadge } from '../ui'`.
 status helpers. No primitive hardcodes copy. All are full-width / text-wrapping by
 default (Spanish-safe), min tap height 48.
 
-| primitive | purpose | key props |
-|---|---|---|
-| `Button` | all CTAs | `label`, `onPress`, `variant: primary\|secondary\|ghost\|destructive`, `size: md\|sm`, `loading`, `disabled`, `icon`, `fullWidth=true`, `style` |
-| `Card` | surface container | `children`, `onPress?` (→ press-scale + pressable), `padded=true`, `elevation: e1\|e2\|e3 (=e2)`, `style` |
-| `Input` | labeled text field | `label?`, `helper?`, `error?`, `containerStyle?` + all `TextInputProps`. Focus ring (border→`primary`); on `error` border+text → `error`. `multiline` supported. |
-| `Badge` | static semantic pill | `label`, `tone: neutral\|primary\|trust\|success\|warning\|error (=neutral)`, `icon?` |
-| `StatusBadge` | status enum → colored Badge | `domain: lead\|lease\|property\|commission`, `value`. LABEL from the helper; COLOR additive via the map (below). |
-| `Chip` | selectable filter/sort/option | `label`, `selected?`, `onPress?`, `icon?` — press-scale; selected = `primaryTint` bg + `primary` text |
-| `VerifiedTag` | teal verified pill | `label`, `icon?` (default Lucide `ShieldCheck`) |
-| `TrustRow` | row of trust signals | `signals: { icon, label }[]` |
-| `EmptyState` | composed empty view | `title`, `description?`, `icon?`, `action?` (e.g. a `Button`) |
-| `Skeleton` | shaped loading placeholder | `width`, `height`, `radius` — pulsing opacity loop |
-| `usePressScale(enabled)` | press-scale hook | returns `{ style, onPressIn, onPressOut }` |
-| `staggeredEntering(index)` | list entry animation | pass to a Reanimated `entering` prop |
+| primitive                  | purpose                       | key props                                                                                                                                                        |
+| -------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`                   | all CTAs                      | `label`, `onPress`, `variant: primary\|secondary\|ghost\|destructive`, `size: md\|sm`, `loading`, `disabled`, `icon`, `fullWidth=true`, `style`                  |
+| `Card`                     | surface container             | `children`, `onPress?` (→ press-scale + pressable), `padded=true`, `elevation: e1\|e2\|e3 (=e2)`, `style`                                                        |
+| `Input`                    | labeled text field            | `label?`, `helper?`, `error?`, `containerStyle?` + all `TextInputProps`. Focus ring (border→`primary`); on `error` border+text → `error`. `multiline` supported. |
+| `Badge`                    | static semantic pill          | `label`, `tone: neutral\|primary\|trust\|success\|warning\|error (=neutral)`, `icon?`                                                                            |
+| `StatusBadge`              | status enum → colored Badge   | `domain: lead\|lease\|property\|commission`, `value`. LABEL from the helper; COLOR additive via the map (below).                                                 |
+| `Chip`                     | selectable filter/sort/option | `label`, `selected?`, `onPress?`, `icon?` — press-scale; selected = `primaryTint` bg + `primary` text                                                            |
+| `VerifiedTag`              | teal verified pill            | `label`, `icon?` (default Lucide `ShieldCheck`)                                                                                                                  |
+| `TrustRow`                 | row of trust signals          | `signals: { icon, label }[]`                                                                                                                                     |
+| `EmptyState`               | composed empty view           | `title`, `description?`, `icon?`, `action?` (e.g. a `Button`)                                                                                                    |
+| `Skeleton`                 | shaped loading placeholder    | `width`, `height`, `radius` — pulsing opacity loop                                                                                                               |
+| `usePressScale(enabled)`   | press-scale hook              | returns `{ style, onPressIn, onPressOut }`                                                                                                                       |
+| `staggeredEntering(index)` | list entry animation          | pass to a Reanimated `entering` prop                                                                                                                             |
 
 ### StatusBadge color map (additive over helper labels)
+
 Meaning is consistent across all four enums: **success** = done/good · **warning**
 = pending/attention · **neutral** = inert/historical · **trust** = positive
 in-progress · **primary** = brand milestone · **error** = cancelled/failed.
 
-| domain | value → tone |
-|---|---|
-| `lead` | Interested→trust · Contacted→neutral · Viewing Scheduled→warning · Lease Sent→primary · Deposit Paid→success |
-| `lease` | pending→warning · sent_for_signature→trust · active→success · signed→success · completed→neutral · cancelled→error |
-| `property` | active→success · rented→neutral · paused→warning |
-| `commission` | pending→warning · paid→success |
+| domain       | value → tone                                                                                                       |
+| ------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `lead`       | Interested→trust · Contacted→neutral · Viewing Scheduled→warning · Lease Sent→primary                              |
+| `lease`      | pending→warning · sent_for_signature→trust · active→success · signed→success · completed→neutral · cancelled→error |
+| `property`   | active→success · rented→neutral · paused→warning                                                                   |
+| `commission` | pending→warning · paid→success                                                                                     |
 
 Unknown value → `neutral` tone + the helper's raw-value fallback.
 
@@ -202,14 +214,13 @@ Unknown value → `neutral` tone + the helper's raw-value fallback.
 
 ## 5. Deferred / known
 
-| item | status |
-|---|---|
-| **Trust-verified layer** (`VerifiedTag`/`TrustRow` on listing/landlord cards) | Primitives exist; not wired into cards yet — needs new es-MX keys (verified, ID-verified, response-time, member-since). Deferred to keep the 422 count honest. |
-| **Config-gate i18n leak** (`app/_layout.tsx`) | 3 hardcoded English strings on the Supabase-unconfigured screen: `"Configuration Required"`, the `EXPO_PUBLIC_...` instruction, `"Try Demo Mode"`. Dev/misconfig surface; needs its own i18n pass. |
-| **tsc baseline** | Pre-existing, unrelated to design: Supabase generated-types resolving to `never` (services + screens with inline queries) + Deno edge functions globbed into tsc + one `SignatureCanvas` RefObject typing. The reskin added zero tsc errors; do not treat these as regressions. |
-| **Profile holographic card** | The flip ID card uses translucent white over a terracotta→sand gradient; the sand end makes some white text low-contrast. Kept as an intentional aesthetic — revisit if a contrast pass is requested. |
-| **Amenities decoupling** | `CreateListing` amenities are still a free-text `AMENITIES_OPTIONS` array (not slugged through a helper like property types). Decoupling deferred pending a product decision; the control is styled (`Chip`) but the taxonomy is unchanged. |
-| **Payments mock** | `PAYMENTS_MOCK` (`src/constants/config.ts`, default `true`) makes the deposit step a no-op → celebration; real Stripe path preserved behind the flag. Demo-paid state tracked in-memory (`markDepositPaidMock`/`isDepositPaidMock`). |
+| item                                                                          | status                                                                                                                                                                                                                                                                          |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Trust-verified layer** (`VerifiedTag`/`TrustRow` on listing/landlord cards) | Primitives exist; not wired into cards yet — needs new es-MX keys (verified, ID-verified, response-time, member-since). Deferred to keep the 422 count honest.                                                                                                                  |
+| **Config-gate i18n leak** (`app/_layout.tsx`)                                 | 3 hardcoded English strings on the Supabase-unconfigured screen: `"Configuration Required"`, the `EXPO_PUBLIC_...` instruction, `"Try Demo Mode"`. Dev/misconfig surface; needs its own i18n pass.                                                                              |
+| **tsc baseline**                                                              | Pre-existing, unrelated to design: Supabase generated-types resolving to `never` (services + screens with inline queries) + Deno edge functions globbed into tsc + one `SignatureCanvas` RefObject typing. The reskin added zero tsc errors; do not treat these as regressions. |
+| **Profile holographic card**                                                  | The flip ID card uses translucent white over a terracotta→sand gradient; the sand end makes some white text low-contrast. Kept as an intentional aesthetic — revisit if a contrast pass is requested.                                                                           |
+| **Amenities decoupling**                                                      | `CreateListing` amenities are still a free-text `AMENITIES_OPTIONS` array (not slugged through a helper like property types). Decoupling deferred pending a product decision; the control is styled (`Chip`) but the taxonomy is unchanged.                                     |
 
 ---
 

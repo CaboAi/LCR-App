@@ -113,7 +113,6 @@ export function createLeaseExecutionHandler(deps: LeaseDependencies) {
           property_id: property.id,
           renter_id: renter.id,
           monthly_rent: monthlyRent,
-          deposit_amount: monthlyRent,
           status: "sent_for_signature",
           start_date: start.toISOString().split("T")[0],
           end_date: end.toISOString().split("T")[0],

@@ -16,8 +16,6 @@
       "messages": "Chat",
       "myListings": "Propiedades",
       "leases": "Contratos",
-      "rentalIncome": "Ingresos por renta",
-      "income": "Ingresos",
       "profile": "Perfil"
     },
     "alerts": {
@@ -229,18 +227,11 @@
     "noChatMessage": "No se encontró una conversación activa para este contrato.",
     "chatOpenFailed": "No se pudo abrir el chat. Inténtalo de nuevo.",
     "propertyFallback": "Propiedad",
-    "depositStatusPaid": "Pagado",
-    "depositStatusPending": "Pendiente",
     "singleLeaseTitle": "Mi contrato",
     "leaseFallbackTitle": "Contrato",
     "startDateLabel": "Fecha de inicio",
     "monthlyRentLabel": "Renta mensual",
     "signLeaseButton": "Firmar contrato",
-    "financialsTitle": "Finanzas",
-    "securityDepositLabel": "Depósito de garantía",
-    "nextRentDueLabel": "Próximo pago de renta",
-    "payDepositButton": "Pagar depósito — {{amount}}",
-    "depositPaidBadge": "Depósito pagado",
     "managementTitle": "Administración",
     "viewSignedLease": "Ver contrato firmado",
     "viewLease": "Ver contrato",
@@ -277,7 +268,6 @@
       "backButton": "← Atrás",
       "agreementTitle": "Contrato de arrendamiento",
       "rentLabel": "Renta",
-      "depositLabel": "Depósito",
       "termLabel": "Plazo",
       "termMonthsAbbrev_one": "{{count}} mes",
       "termMonthsAbbrev_other": "{{count}} meses",
@@ -286,7 +276,7 @@
       "agreeCheckboxLabel": "He leído este borrador de demostración y acepto añadir mi firma para esta demostración. Este documento no tiene validez legal.",
       "signButton": "Firmar contrato de arrendamiento",
       "legalNote": "Solo para demostración. Este borrador no constituye un contrato de arrendamiento con validez legal.",
-      "signingUnavailable": "Solo el arrendatario indicado puede firmar un contrato que esté pendiente de firma.",
+      "signingUnavailable": "Primero firma el inquilino. Después debe firmar personalmente el propietario.",
       "preparedSignatureLabel": "Firma guardada para este intento",
       "retryButton": "Reintentar con la firma guardada",
       "agreementRequiredTitle": "Aceptación requerida",
@@ -297,75 +287,10 @@
       "processFailed": "No se pudo procesar la firma. Inténtalo de nuevo.",
       "landlordFallback": "Propietario",
       "tenantFallback": "Inquilino"
-    }
-  },
-  "payment": {
-    "earnings": "Ganancias",
-    "income": {
-      "screenTitle": "Ingresos por renta",
-      "totalReceivedLabel": "Total recibido",
-      "totalSubLabel": "De pagos completados",
-      "byPropertyTitle": "Por propiedad",
-      "emptyTitle": "Aún no has recibido pagos",
-      "emptySubtitle": "Los pagos aparecerán aquí cuando los inquilinos completen su depósito",
-      "paymentCount_one": "{{count}} pago",
-      "paymentCount_other": "{{count}} pagos"
     },
-    "cardNotFound": "No se encontró el campo de la tarjeta. Actualiza la página e inténtalo de nuevo.",
-    "paymentFailedFallback": "El pago falló",
-    "unexpectedStatus": "Estado de pago inesperado: {{status}}",
-    "processFailed": "No se pudo procesar el pago",
-    "enterCardDetails": "Ingresa los datos de tu tarjeta",
-    "confirmPaymentButton": "Confirmar pago — {{amount}}",
-    "securedByStripe": "Protegido por Stripe",
-    "loadFailed": "No se pudieron cargar los detalles del pago.",
-    "paymentFailedTitle": "El pago falló",
-    "somethingWrong": "Algo salió mal. Inténtalo de nuevo.",
-    "backButton": "← Atrás",
-    "propertyFallback": "Propiedad",
-    "securityDepositLabel": "DEPÓSITO DE GARANTÍA",
-    "monthlyRentLabel": "Renta mensual",
-    "leaseTermLabel": "Plazo del contrato",
-    "leaseTermMonths_one": "{{count}} mes",
-    "leaseTermMonths_other": "{{count}} meses",
-    "landlordLabel": "Propietario",
-    "payDepositButton": "Pagar depósito — {{amount}}",
-    "processingPayment": "Procesando pago...",
-    "celebration": {
-      "welcomeHome": "¡Te damos la bienvenida a tu nuevo hogar, {{name}}!",
-      "subtitle": "Comienza tu aventura en Cabo.",
-      "continueButton": "Continuar"
-    },
-    "commissions": {
-      "statuses": {
-        "pending": "Pendiente",
-        "paid": "Pagada"
-      },
-      "totalEarnedLabel": "Total de comisiones ganadas",
-      "filteredByLabel": "Filtrado por",
-      "totalRentalsLabel": "Total de rentas",
-      "trackerTitle": "Seguimiento de comisiones",
-      "filterByMonthTitle": "Filtrar por mes",
-      "completedRentalsTitle": "Rentas completadas",
-      "renterIdLabel": "ID de inquilino: {{id}}...",
-      "emptyTitle": "No se encontraron comisiones",
-      "emptySubtitle": "Aún no has ganado comisiones en el periodo seleccionado.",
-      "months": {
-        "allTime": "Histórico",
-        "january": "Enero",
-        "february": "Febrero",
-        "march": "Marzo",
-        "april": "Abril",
-        "may": "Mayo",
-        "june": "Junio",
-        "july": "Julio",
-        "august": "Agosto",
-        "september": "Septiembre",
-        "october": "Octubre",
-        "november": "Noviembre",
-        "december": "Diciembre"
-      }
-    }
+    "directArrangementNote": "El depósito y la renta se acuerdan directamente con el propietario o agente. LCR no procesa pagos.",
+    "awaitingLandlordSignature": "Ya firmó. Falta la firma del propietario.",
+    "countersignButton": "Revisar y firmar como propietario"
   },
   "leads": {
     "navTitle": "Prospectos",
@@ -373,8 +298,7 @@
       "interested": "Interesado",
       "contacted": "Contactado",
       "viewingScheduled": "Visita agendada",
-      "leaseSent": "Contrato enviado",
-      "depositPaid": "Depósito pagado"
+      "leaseSent": "Contrato enviado"
     },
     "loadFailed": "No se pudieron cargar los prospectos",
     "updateStatusFailed": "No se pudo actualizar el estado",
@@ -460,14 +384,6 @@
         "title": "Contrato listo para revisar",
         "body": "Hay un contrato para {{propertyName}} listo. Revísalo y fírmalo en tu panel."
       },
-      "deposit_confirmed": {
-        "title": "¡Te damos la bienvenida a tu nuevo hogar!",
-        "body": "Tu depósito para {{propertyName}} se confirmó."
-      },
-      "deposit_received": {
-        "title": "Depósito recibido",
-        "body": "{{renterName}} pagó el depósito de {{propertyName}}."
-      },
       "new_message": {
         "title": "Nuevo mensaje de {{senderName}}",
         "body": "{{preview}}"
@@ -514,5 +430,37 @@
     "interpolatedWelcome": "Hola, {{name}}",
     "propertyCount_one": "{{count}} propiedad",
     "propertyCount_other": "{{count}} propiedades"
+  },
+  "commission": {
+    "statuses": {
+      "pending": "Pendiente externamente",
+      "paid": "Liquidada externamente"
+    },
+    "totalEarnedLabel": "Comisiones registradas",
+    "filteredByLabel": "Filtrado por",
+    "totalRentalsLabel": "Total de rentas",
+    "trackerTitle": "Seguimiento de comisiones",
+    "filterByMonthTitle": "Filtrar por mes",
+    "completedRentalsTitle": "Registros de operaciones",
+    "renterIdLabel": "ID de inquilino: {{id}}...",
+    "emptyTitle": "No se encontraron comisiones",
+    "emptySubtitle": "No hay registros de comisiones para el período seleccionado.",
+    "months": {
+      "allTime": "Histórico",
+      "january": "Enero",
+      "february": "Febrero",
+      "march": "Marzo",
+      "april": "Abril",
+      "may": "Mayo",
+      "june": "Junio",
+      "july": "Julio",
+      "august": "Agosto",
+      "september": "Septiembre",
+      "october": "Octubre",
+      "november": "Noviembre",
+      "december": "Diciembre"
+    },
+    "navTitle": "Comisiones",
+    "recordOnlyNote": "Solo registros de comisiones esperadas. Acuerde las comisiones directamente con el propietario."
   }
 }

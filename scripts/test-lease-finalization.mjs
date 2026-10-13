@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 // Isolated demo only. Caller supplies genuine short-lived synthetic Auth tokens.
 import assert from "node:assert/strict";
 import { createClient } from "@supabase/supabase-js";

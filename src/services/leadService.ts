@@ -1,190 +1,192 @@
-import { supabase } from '../lib/supabase'
+import { supabase } from "../lib/supabase";
+import type { LeadStatus, Lead } from "../types/database";
 
-export type LeadStatus = 'new' | 'contacted' | 'viewing_scheduled' | 'lease_sent'
-
-export interface Lead {
-  id: string
-  property_id: string
-  renter_id: string
-  landlord_id: string
-  agent_id: string | null
-  status: LeadStatus
-  notes: string | null
-  created_at: string
-  updated_at: string
-}
+export type { LeadStatus, Lead } from "../types/database";
 
 export interface LeadWithDetails extends Lead {
   property?: {
-    id: string
-    title: string
-    address: string
-    price: number
-    property_images?: { image_url: string }[]
-  }
+    id: string;
+    description: string | null;
+    address: string;
+    monthly_rent_mxn: number;
+    property_images?: { image_url: string }[];
+  };
   renter?: {
-    id: string
-    full_name: string
-    avatar_url: string | null
-  }
+    id: string;
+    full_name: string | null;
+    avatar_url: string | null;
+  };
 }
 
 export interface LeadResult<T> {
-  success: boolean
-  data?: T
-  error?: string
+  success: boolean;
+  data?: T;
+  error?: string;
 }
 
 export async function fetchLeadsByOwner(
-  ownerId: string
+  ownerId: string,
 ): Promise<LeadResult<LeadWithDetails[]>> {
   try {
     const { data, error } = await supabase
-      .from('leads')
-      .select(`
+      .from("leads")
+      .select(
+        `
         *,
         property:properties (
           id,
-          title,
+          description,
           address,
-          price,
-          property_images (image_url)
+          monthly_rent_mxn,
+          landlord_id,
+          agent_id
         ),
         renter:profiles!leads_renter_id_fkey (
           id,
           full_name,
           avatar_url
         )
-      `)
-      .or(`landlord_id.eq.${ownerId},agent_id.eq.${ownerId}`)
-      .order('updated_at', { ascending: false })
+      `,
+      )
+      .order("updated_at", { ascending: false });
 
     if (error) {
-      return { success: false, error: error.message }
+      return { success: false, error: error.message };
     }
 
-    return { success: true, data: data as LeadWithDetails[] }
+    return {
+      success: true,
+      data: data.filter(
+        (row) =>
+          row.property &&
+          (row.property.landlord_id === ownerId ||
+            row.property.agent_id === ownerId),
+      ) as LeadWithDetails[],
+    };
   } catch (err) {
     return {
       success: false,
-      error: err instanceof Error ? err.message : 'Failed to fetch leads',
-    }
+      error: err instanceof Error ? err.message : "Failed to fetch leads",
+    };
   }
 }
 
 export async function fetchLeadsByRenter(
-  renterId: string
+  renterId: string,
 ): Promise<LeadResult<LeadWithDetails[]>> {
   try {
     const { data, error } = await supabase
-      .from('leads')
-      .select(`
+      .from("leads")
+      .select(
+        `
         *,
         property:properties (
           id,
-          title,
+          description,
           address,
-          price,
-          property_images (image_url)
+          monthly_rent_mxn,
+          landlord_id,
+          agent_id
         )
-      `)
-      .eq('renter_id', renterId)
-      .order('updated_at', { ascending: false })
+      `,
+      )
+      .eq("renter_id", renterId)
+      .order("updated_at", { ascending: false });
 
     if (error) {
-      return { success: false, error: error.message }
+      return { success: false, error: error.message };
     }
 
-    return { success: true, data: data as LeadWithDetails[] }
+    return { success: true, data: data as LeadWithDetails[] };
   } catch (err) {
     return {
       success: false,
-      error: err instanceof Error ? err.message : 'Failed to fetch leads',
-    }
+      error: err instanceof Error ? err.message : "Failed to fetch leads",
+    };
   }
 }
 
 export async function createLead(
   propertyId: string,
-  renterId: string
+  renterId: string,
 ): Promise<LeadResult<Lead>> {
   try {
     const { data, error } = await supabase
-      .from('leads')
+      .from("leads")
       .insert({
         property_id: propertyId,
         renter_id: renterId,
-        status: 'Interested',
+        status: "Interested",
         message: null,
-      } as any)
+      })
       .select()
-      .single()
+      .single();
 
     if (error) {
-      return { success: false, error: error.message }
+      return { success: false, error: error.message };
     }
 
-    return { success: true, data: data as Lead }
+    return { success: true, data: data as Lead };
   } catch (err) {
     return {
       success: false,
-      error: err instanceof Error ? err.message : 'Failed to create lead',
-    }
+      error: err instanceof Error ? err.message : "Failed to create lead",
+    };
   }
 }
 
 export async function updateLeadStatus(
   leadId: string,
   status: LeadStatus,
-  notes?: string
+  notes?: string,
 ): Promise<LeadResult<Lead>> {
   try {
-    const updates: Partial<Lead> = { status }
+    const updates: Partial<Lead> = { status };
     if (notes !== undefined) {
-      updates.notes = notes
+      updates.message = notes;
     }
 
     const { data, error } = await supabase
-      .from('leads')
+      .from("leads")
       .update(updates)
-      .eq('id', leadId)
+      .eq("id", leadId)
       .select()
-      .single()
+      .single();
 
     if (error) {
-      return { success: false, error: error.message }
+      return { success: false, error: error.message };
     }
 
-    return { success: true, data: data as Lead }
+    return { success: true, data: data as Lead };
   } catch (err) {
     return {
       success: false,
-      error: err instanceof Error ? err.message : 'Failed to update lead',
-    }
+      error: err instanceof Error ? err.message : "Failed to update lead",
+    };
   }
 }
 
 export async function checkExistingLead(
   propertyId: string,
-  renterId: string
+  renterId: string,
 ): Promise<LeadResult<Lead | null>> {
   try {
     const { data, error } = await supabase
-      .from('leads')
-      .select('*')
-      .eq('property_id', propertyId)
-      .eq('renter_id', renterId)
-      .maybeSingle()
+      .from("leads")
+      .select("*")
+      .eq("property_id", propertyId)
+      .eq("renter_id", renterId)
+      .maybeSingle();
 
     if (error) {
-      return { success: false, error: error.message }
+      return { success: false, error: error.message };
     }
 
-    return { success: true, data: data as Lead | null }
+    return { success: true, data: data as Lead | null };
   } catch (err) {
     return {
       success: false,
-      error: err instanceof Error ? err.message : 'Failed to check lead',
-    }
+      error: err instanceof Error ? err.message : "Failed to check lead",
+    };
   }
 }

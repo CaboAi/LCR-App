@@ -16,8 +16,6 @@
       "messages": "Chat",
       "myListings": "My Listings",
       "leases": "Leases",
-      "rentalIncome": "Rental Income",
-      "income": "Income",
       "profile": "Profile"
     },
     "alerts": {
@@ -229,18 +227,11 @@
     "noChatMessage": "No active conversation found for this lease.",
     "chatOpenFailed": "Unable to open chat. Please try again.",
     "propertyFallback": "Property",
-    "depositStatusPaid": "Paid",
-    "depositStatusPending": "Pending",
     "singleLeaseTitle": "My Lease",
     "leaseFallbackTitle": "Lease",
     "startDateLabel": "Start Date",
     "monthlyRentLabel": "Monthly Rent",
     "signLeaseButton": "Sign Lease",
-    "financialsTitle": "Financials",
-    "securityDepositLabel": "Security Deposit",
-    "nextRentDueLabel": "Next Rent Due",
-    "payDepositButton": "Pay Deposit — {{amount}}",
-    "depositPaidBadge": "Deposit Paid",
     "managementTitle": "Management",
     "viewSignedLease": "View Signed Lease",
     "viewLease": "View Lease",
@@ -277,7 +268,6 @@
       "backButton": "← Back",
       "agreementTitle": "Lease Agreement",
       "rentLabel": "Rent",
-      "depositLabel": "Deposit",
       "termLabel": "Term",
       "termMonthsAbbrev_one": "{{count}} mo",
       "termMonthsAbbrev_other": "{{count}} mo",
@@ -286,7 +276,7 @@
       "agreeCheckboxLabel": "I have read this demo lease and agree to add my signature for this demonstration. This document has no legal validity.",
       "signButton": "Sign Lease Agreement",
       "legalNote": "Demonstration only. This draft does not create a legally valid lease.",
-      "signingUnavailable": "Only the named renter can sign a lease that is awaiting signature.",
+      "signingUnavailable": "The renter signs first. The landlord must then sign personally.",
       "preparedSignatureLabel": "Saved signature for this signing attempt",
       "retryButton": "Retry saved signature",
       "agreementRequiredTitle": "Agreement Required",
@@ -297,75 +287,10 @@
       "processFailed": "Failed to process signature. Please try again.",
       "landlordFallback": "Landlord",
       "tenantFallback": "Tenant"
-    }
-  },
-  "payment": {
-    "earnings": "Earnings",
-    "income": {
-      "screenTitle": "Rental Income",
-      "totalReceivedLabel": "Total Received",
-      "totalSubLabel": "From completed payments",
-      "byPropertyTitle": "By Property",
-      "emptyTitle": "No payments received yet",
-      "emptySubtitle": "Payments will appear here once renters complete their deposit",
-      "paymentCount_one": "{{count}} payment",
-      "paymentCount_other": "{{count}} payments"
     },
-    "cardNotFound": "Card input not found. Please refresh and try again.",
-    "paymentFailedFallback": "Payment failed",
-    "unexpectedStatus": "Unexpected payment status: {{status}}",
-    "processFailed": "Failed to process payment",
-    "enterCardDetails": "Enter Card Details",
-    "confirmPaymentButton": "Confirm Payment — {{amount}}",
-    "securedByStripe": "Secured by Stripe",
-    "loadFailed": "Failed to load payment details.",
-    "paymentFailedTitle": "Payment Failed",
-    "somethingWrong": "Something went wrong. Please try again.",
-    "backButton": "← Back",
-    "propertyFallback": "Property",
-    "securityDepositLabel": "SECURITY DEPOSIT",
-    "monthlyRentLabel": "Monthly Rent",
-    "leaseTermLabel": "Lease Term",
-    "leaseTermMonths_one": "{{count}} month",
-    "leaseTermMonths_other": "{{count}} months",
-    "landlordLabel": "Landlord",
-    "payDepositButton": "Pay Deposit — {{amount}}",
-    "processingPayment": "Processing payment...",
-    "celebration": {
-      "welcomeHome": "Welcome Home, {{name}}.",
-      "subtitle": "Your Cabo adventure begins.",
-      "continueButton": "Continue"
-    },
-    "commissions": {
-      "statuses": {
-        "pending": "Pending",
-        "paid": "Paid"
-      },
-      "totalEarnedLabel": "Total Earned Commissions",
-      "filteredByLabel": "Filtered by",
-      "totalRentalsLabel": "Total Rentals",
-      "trackerTitle": "Commission Tracker",
-      "filterByMonthTitle": "Filter by Month",
-      "completedRentalsTitle": "Completed Rentals",
-      "renterIdLabel": "Renter ID: {{id}}...",
-      "emptyTitle": "No commissions found",
-      "emptySubtitle": "You haven't earned any commissions for the selected period yet.",
-      "months": {
-        "allTime": "All Time",
-        "january": "January",
-        "february": "February",
-        "march": "March",
-        "april": "April",
-        "may": "May",
-        "june": "June",
-        "july": "July",
-        "august": "August",
-        "september": "September",
-        "october": "October",
-        "november": "November",
-        "december": "December"
-      }
-    }
+    "directArrangementNote": "Deposit and rent are arranged directly with the landlord or agent. LCR does not process payments.",
+    "awaitingLandlordSignature": "Signed by you. Awaiting the landlord’s signature.",
+    "countersignButton": "Review and sign as landlord"
   },
   "leads": {
     "navTitle": "Leads",
@@ -373,8 +298,7 @@
       "interested": "Interested",
       "contacted": "Contacted",
       "viewingScheduled": "Viewing Scheduled",
-      "leaseSent": "Lease Sent",
-      "depositPaid": "Deposit Paid"
+      "leaseSent": "Lease Sent"
     },
     "loadFailed": "Failed to load leads",
     "updateStatusFailed": "Failed to update status",
@@ -460,14 +384,6 @@
         "title": "Lease ready for review",
         "body": "A lease for {{propertyName}} is ready. Review and sign it in your dashboard."
       },
-      "deposit_confirmed": {
-        "title": "Welcome home!",
-        "body": "Your deposit for {{propertyName}} has been confirmed."
-      },
-      "deposit_received": {
-        "title": "Deposit received",
-        "body": "{{renterName}} paid the deposit for {{propertyName}}."
-      },
       "new_message": {
         "title": "New message from {{senderName}}",
         "body": "{{preview}}"
@@ -514,5 +430,37 @@
     "interpolatedWelcome": "Hello, {{name}}",
     "propertyCount_one": "{{count}} property",
     "propertyCount_other": "{{count}} properties"
+  },
+  "commission": {
+    "statuses": {
+      "pending": "Pending externally",
+      "paid": "Settled externally"
+    },
+    "totalEarnedLabel": "Recorded commissions",
+    "filteredByLabel": "Filtered by",
+    "totalRentalsLabel": "Total Rentals",
+    "trackerTitle": "Commission Tracker",
+    "filterByMonthTitle": "Filter by Month",
+    "completedRentalsTitle": "Deal records",
+    "renterIdLabel": "Renter ID: {{id}}...",
+    "emptyTitle": "No commissions found",
+    "emptySubtitle": "No commission records for the selected period.",
+    "months": {
+      "allTime": "All Time",
+      "january": "January",
+      "february": "February",
+      "march": "March",
+      "april": "April",
+      "may": "May",
+      "june": "June",
+      "july": "July",
+      "august": "August",
+      "september": "September",
+      "october": "October",
+      "november": "November",
+      "december": "December"
+    },
+    "navTitle": "Commissions",
+    "recordOnlyNote": "Expected commission records only. Arrange commissions directly with the landlord."
   }
 }

@@ -13,11 +13,6 @@ import { useTranslation } from "react-i18next";
 import { supabase } from "../lib/supabase";
 import { openLeaseDocument } from "../services/leaseDocumentService";
 import { Session } from "@supabase/supabase-js";
-import {
-  fetchDepositPayment,
-  isDepositPaidMock,
-} from "../services/paymentService";
-import { PAYMENTS_MOCK } from "../constants/config";
 import ReviewSystem from "./ReviewSystem";
 import ChatThread from "./ChatThread";
 import { COLORS, SPACING, TYPE, RADII, NUMERIC } from "../theme/theme";
@@ -26,7 +21,6 @@ import { formatDate } from "../utils/format";
 import {
   MapPin,
   PenLine,
-  Check,
   FileText,
   FilePen,
   MessageCircle,
@@ -36,7 +30,6 @@ import {
 import {
   Card,
   Button,
-  Badge,
   StatusBadge,
   EmptyState,
   Skeleton,
@@ -46,16 +39,6 @@ import {
 interface RenterLeaseDashboardProps {
   session: Session;
   isDemo?: boolean;
-}
-
-function getNextRentDue(startDate: string): string {
-  const start = new Date(startDate);
-  const next = new Date(
-    start.getFullYear(),
-    start.getMonth() + 1,
-    start.getDate(),
-  );
-  return formatDate(next, { month: "long", day: "numeric", year: "numeric" });
 }
 
 export default function RenterLeaseDashboard({
@@ -71,9 +54,6 @@ export default function RenterLeaseDashboard({
     propertyId: string;
     leaseId: string;
   } | null>(null);
-  const [depositPaidMap, setDepositPaidMap] = useState<Record<string, boolean>>(
-    {},
-  );
   const [activeChatLeadId, setActiveChatLeadId] = useState<string | null>(null);
 
   const fetchLeases = useCallback(async () => {
@@ -103,7 +83,6 @@ export default function RenterLeaseDashboard({
               .split("T")[0],
             status: "sent_for_signature",
             monthly_rent: 45000,
-            deposit_amount: 90000,
             envelope_id: null,
             signature_url: null,
             document_url: null,
@@ -119,24 +98,6 @@ export default function RenterLeaseDashboard({
         ];
       }
       setLeases(result);
-
-      // Check deposit payment status for each lease.
-      if (isDemo || PAYMENTS_MOCK) {
-        // Demo/mock: read the in-memory mock-paid store (set by the no-op pay
-        // flow). No real Supabase payments lookup.
-        const paidMap: Record<string, boolean> = {};
-        for (const l of result) {
-          paidMap[l.id] = isDepositPaidMock(l.id);
-        }
-        setDepositPaidMap(paidMap);
-      } else {
-        const paidMap: Record<string, boolean> = {};
-        for (const l of result) {
-          const payment = await fetchDepositPayment(l.id);
-          paidMap[l.id] = !!payment;
-        }
-        setDepositPaidMap(paidMap);
-      }
     } catch (error) {
       console.error("Error fetching renter leases:", error);
       if (!isDemo)
@@ -154,10 +115,6 @@ export default function RenterLeaseDashboard({
   const onRefresh = () => {
     setRefreshing(true);
     fetchLeases();
-  };
-
-  const handlePayDeposit = (leaseId: string) => {
-    router.push(`/pay/${leaseId}`);
   };
 
   const handleSignLease = (leaseId: string) => {
@@ -207,20 +164,13 @@ export default function RenterLeaseDashboard({
 
   const renderLeaseCard = (lease: any) => {
     const isCompleted = lease.status === "completed";
-    const isActive = lease.status === "active";
-    const isSigned = lease.status === "signed";
-    const needsSignature =
-      lease.status === "sent_for_signature" || lease.status === "pending";
+    const needsSignature = lease.status === "sent_for_signature";
     const hasSigned = !!lease.document_url;
     const property = lease.properties;
     const propertyTitle =
       property?.description?.slice(0, 50) ||
       property?.address ||
       t("lease.propertyFallback");
-    const hasDepositPaid = depositPaidMap[lease.id] || false;
-    const nextRentDue = lease.start_date
-      ? getNextRentDue(lease.start_date)
-      : t("common.notAvailable");
 
     return (
       <View key={lease.id} style={{ marginBottom: SPACING.xl }}>
@@ -278,47 +228,14 @@ export default function RenterLeaseDashboard({
           />
         )}
 
-        {/* Financials Section */}
-        <Text style={styles.sectionTitle}>{t("lease.financialsTitle")}</Text>
         <Card padded style={styles.cardSpacing}>
-          <View style={styles.row}>
+          <Text style={styles.infoLabel}>
+            {t("lease.directArrangementNote")}
+          </Text>
+          {lease.status === "signed" && (
             <Text style={styles.infoLabel}>
-              {t("lease.securityDepositLabel")}
+              {t("lease.awaitingLandlordSignature")}
             </Text>
-            <Text
-              style={[
-                styles.infoValue,
-                { color: hasDepositPaid ? COLORS.success : COLORS.inkMuted },
-              ]}
-            >
-              {t(
-                hasDepositPaid
-                  ? "lease.depositStatusPaid"
-                  : "lease.depositStatusPending",
-              )}
-            </Text>
-          </View>
-          <View style={[styles.row, { marginTop: SPACING.md }]}>
-            <Text style={styles.infoLabel}>{t("lease.nextRentDueLabel")}</Text>
-            <Text style={styles.infoValue}>{nextRentDue}</Text>
-          </View>
-
-          {(isActive || isSigned) && !hasDepositPaid && (
-            <Button
-              label={t("lease.payDepositButton", {
-                amount: formatPrice(lease.deposit_amount || 0),
-              })}
-              onPress={() => handlePayDeposit(lease.id)}
-              style={styles.ctaSpacing}
-            />
-          )}
-          {isActive && hasDepositPaid && (
-            <Badge
-              tone="success"
-              label={t("lease.depositPaidBadge")}
-              icon={<Check size={14} color={COLORS.success} strokeWidth={2} />}
-              style={styles.ctaSpacing}
-            />
           )}
         </Card>
 

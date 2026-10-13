@@ -30,13 +30,12 @@ import Animated, {
   withRepeat,
   withTiming,
   withSequence,
-  withSpring,
   Easing,
 } from "react-native-reanimated";
 import { useSession } from "../../src/providers/SessionProvider";
 import { supabase } from "../../src/lib/supabase";
 import {
-  getLeaseTemplatePreview,
+  getLeaseTemplate,
   resolveLeaseLocale,
 } from "../../src/templates/leaseTemplate";
 import {
@@ -44,6 +43,7 @@ import {
   uploadSignature,
   uploadLeasePdf,
   finalizeLease,
+  loadLeaseSignature,
 } from "../../src/services/leaseDocumentService";
 import { createLeaseDocumentVersion } from "../../src/services/leaseDocumentUploads";
 import type { LeaseDocumentVersion } from "../../src/services/leaseDocumentUploads";
@@ -55,15 +55,7 @@ import {
 import type { LeaseSignatureConsent } from "../../src/services/leaseFinalization";
 import { formatPrice } from "../../src/utils/currency";
 import { PenLine, X, Check } from "lucide-react-native";
-import {
-  COLORS,
-  SPACING,
-  FONTS,
-  TYPE,
-  RADII,
-  ELEVATION,
-  NUMERIC,
-} from "../../src/theme/theme";
+import { COLORS, SPACING, FONTS, TYPE, NUMERIC } from "../../src/theme/theme";
 import { Button, Card } from "../../src/ui";
 import type { LeaseTemplateData } from "../../src/templates/leaseTemplate";
 
@@ -94,7 +86,6 @@ const DEMO_LEASE_DATA = {
   end_date: new Date(Date.now() + 365 * 86400000).toISOString().split("T")[0],
   status: "sent_for_signature",
   monthly_rent: 25000,
-  deposit_amount: 25000,
 };
 
 function ProcessingScreen({ text }: { text: string }) {
@@ -368,13 +359,6 @@ function PreviewPhase({
           </View>
           <View style={styles.termDivider} />
           <View style={styles.termItem}>
-            <Text style={styles.termLabel}>{t("lease.sign.depositLabel")}</Text>
-            <Text style={styles.termValue}>
-              {formatPrice(lease?.deposit_amount || 0)}
-            </Text>
-          </View>
-          <View style={styles.termDivider} />
-          <View style={styles.termItem}>
             <Text style={styles.termLabel}>{t("lease.sign.termLabel")}</Text>
             <Text style={styles.termValue}>
               {t("lease.sign.termMonthsAbbrev", {
@@ -475,7 +459,14 @@ export default function SignLeaseScreen() {
   const [loading, setLoading] = useState(true);
   const [acceptedContext, setAcceptedContext] = useState<string | null>(null);
   const [retrySignature, setRetrySignature] = useState("");
-  const leaseLanguage = resolveLeaseLocale(i18n.language);
+  const [renterSignature, setRenterSignature] = useState("");
+  const isLandlordSigner =
+    !isDemo &&
+    property?.landlord_id === session?.user.id &&
+    lease?.renter_id !== session?.user.id;
+  const leaseLanguage = resolveLeaseLocale(
+    isLandlordSigner ? lease?.signature_language : i18n.language,
+  );
   const canSign = isDemo || canSignLeaseSignature(lease, session?.user ?? null);
   const [processingText, setProcessingText] = useState(
     t("lease.sign.preparingLease"),
@@ -488,22 +479,30 @@ export default function SignLeaseScreen() {
         new Date(lease.start_date).getTime()) /
         (30.44 * 86400000),
     );
-    return getLeaseTemplatePreview(i18n.language, {
+    return getLeaseTemplate(leaseLanguage, {
       landlordName,
       renterName,
       propertyAddress: property.address || "",
       propertyCity: property.city || "",
       monthlyRent: lease.monthly_rent || 0,
-      depositAmount: lease.deposit_amount || 0,
       startDate: lease.start_date,
       endDate: lease.end_date,
       leaseMonths: months,
+      signatureBase64: renterSignature,
+      signedDate: lease.signed_at || new Date().toISOString(),
     });
-  }, [lease, property, landlordName, renterName, i18n.language]);
+  }, [
+    lease,
+    property,
+    landlordName,
+    renterName,
+    leaseLanguage,
+    renterSignature,
+  ]);
   const signingContext = leaseSignatureConsentContext({
     leaseId: lease?.id || "",
     actorId: isDemo ? "demo-renter" : session?.user?.id || "",
-    language: i18n.language,
+    language: leaseLanguage,
     previewHtml,
   });
   const currentContext = useRef(signingContext);
@@ -553,10 +552,27 @@ export default function SignLeaseScreen() {
           .single();
         loadedRenterName = renter?.full_name || loadedRenterName;
       }
+      if (leaseData.status === "signed" && leaseData.signature_url) {
+        setRenterSignature(
+          await loadLeaseSignature(leaseData.id, leaseData.signature_url),
+        );
+      }
       // Publish a complete document snapshot after both party lookups finish.
-      setLandlordName(loadedLandlordName);
-      setRenterName(loadedRenterName);
-      setProperty(leaseData.properties);
+      setLandlordName(
+        leaseData.contract_snapshot?.landlordName ?? loadedLandlordName,
+      );
+      setRenterName(
+        leaseData.contract_snapshot?.renterName ?? loadedRenterName,
+      );
+      setProperty({
+        ...leaseData.properties,
+        address:
+          leaseData.contract_snapshot?.propertyAddress ??
+          leaseData.properties?.address,
+        city:
+          leaseData.contract_snapshot?.propertyCity ??
+          leaseData.properties?.city,
+      });
       setLease(leaseData);
     } catch (err: any) {
       console.error("Error fetching lease:", err);
@@ -649,12 +665,17 @@ export default function SignLeaseScreen() {
         propertyAddress: property.address || "",
         propertyCity: property.city || "",
         monthlyRent: lease.monthly_rent || 0,
-        depositAmount: lease.deposit_amount || 0,
         startDate: lease.start_date,
         endDate: lease.end_date,
         leaseMonths: months,
-        signatureBase64,
-        signedDate: new Date().toISOString(),
+        signatureBase64: isLandlordSigner ? renterSignature : signatureBase64,
+        signedDate: isLandlordSigner
+          ? lease.signed_at
+          : new Date().toISOString(),
+        landlordSignatureBase64: isLandlordSigner ? signatureBase64 : "",
+        landlordSignedDate: isLandlordSigner
+          ? new Date().toISOString()
+          : undefined,
       };
 
       if (isDemo) {
@@ -664,7 +685,7 @@ export default function SignLeaseScreen() {
         await new Promise((r) => setTimeout(r, 700));
         setProcessingText(t("lease.sign.finalizingLease"));
         await new Promise((r) => setTimeout(r, 500));
-        router.replace(`/pay/${leaseId}`);
+        router.replace("/(tabs)/leases");
         return;
       }
 
@@ -710,7 +731,7 @@ export default function SignLeaseScreen() {
       setProcessingText(t("lease.sign.finalizingLease"));
       await finalizeLease(prepared.version, prepared.consent);
 
-      router.replace(`/pay/${leaseId}`);
+      router.replace("/(tabs)/leases");
     } catch {
       if (Platform.OS === "web") window.alert(t("lease.sign.processFailed"));
       else Alert.alert(t("common.alerts.error"), t("lease.sign.processFailed"));
@@ -749,7 +770,7 @@ export default function SignLeaseScreen() {
     return (
       <SigningPhase
         sigCanvasRef={sigCanvasRef}
-        renterName={renterName}
+        renterName={isLandlordSigner ? landlordName : renterName}
         preparedSignature={retrySignature}
         onCancel={() => router.back()}
         onClear={handleClearSignature}

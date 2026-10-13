@@ -2,14 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { PropertyPhotoDependencies } from "./propertyPhotoSubmission";
 
-const {
+import {
   createPropertyPhotoSubmission,
   savePropertyPhotos,
   requireSavedPropertyId,
   requirePropertyPhotoContext,
-} = (await import(
-  new URL("./propertyPhotoSubmission.ts", import.meta.url).href
-)) as typeof import("./propertyPhotoSubmission");
+} from "./propertyPhotoSubmission";
 
 const ownerId = "7abc0000-0000-4000-8000-000000000001";
 const agentId = "7abc0000-0000-4000-8000-000000000002";

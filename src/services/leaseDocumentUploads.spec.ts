@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { LeaseUploadStorage } from "./leaseDocumentUploads";
 
-const { createLeaseDocumentVersion, uploadLeaseDocument } = (await import(
-  new URL("./leaseDocumentUploads.ts", import.meta.url).href
-)) as typeof import("./leaseDocumentUploads");
+import {
+  createLeaseDocumentVersion,
+  uploadLeaseDocument,
+} from "./leaseDocumentUploads";
 type Version = ReturnType<typeof createLeaseDocumentVersion>;
 
 const leaseId = "2abc0000-0000-4000-8000-000000000001";

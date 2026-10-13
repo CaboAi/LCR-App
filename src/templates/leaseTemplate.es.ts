@@ -31,6 +31,12 @@ export function renderLeaseEs(data: LeaseTemplateData): string {
       ? ""
       : parseLeaseSignaturePng(data.signatureBase64).dataUrl;
   const signed = signature !== "";
+  const landlordSignature = data.landlordSignatureBase64
+    ? parseLeaseSignaturePng(data.landlordSignatureBase64).dataUrl
+    : "";
+  const landlordSignatureCell = landlordSignature
+    ? `<img src="${landlordSignature}" alt="Firma del Arrendador" />`
+    : "Pendiente de firma";
   const tenantSignatureCell = signed
     ? `<img src="${signature}" alt="Firma del Arrendatario" />`
     : `<span style="color:#999;font-style:italic;">Pendiente de firma</span>`;
@@ -64,7 +70,6 @@ export function renderLeaseEs(data: LeaseTemplateData): string {
 <div class="section-title">Términos del Arrendamiento</div>
 <table class="terms-table">
   <tr><td>Renta mensual</td><td>${escapeLeaseText(esMoney(data.monthlyRent))}</td></tr>
-  <tr><td>Depósito en garantía</td><td>${escapeLeaseText(esMoney(data.depositAmount))}</td></tr>
   <tr><td>Inicio de vigencia</td><td>${escapeLeaseText(esDate(data.startDate))}</td></tr>
   <tr><td>Término de vigencia</td><td>${escapeLeaseText(esDate(data.endDate))}</td></tr>
   <tr><td>Duración</td><td>${escapeLeaseText(data.leaseMonths)} meses</td></tr>
@@ -72,9 +77,9 @@ export function renderLeaseEs(data: LeaseTemplateData): string {
 
 <div class="section-title">Cláusulas</div>
 
-<div class="clause"><strong>PRIMERA. Renta.</strong> El Arrendatario se obliga a pagar al Arrendador una renta mensual de ${escapeLeaseText(esMoney(data.monthlyRent))}, pagadera por adelantado a más tardar el primer día de cada mes calendario, a través de la plataforma Los Cabos Rentals o por transferencia bancaria, según convengan las partes. El retraso superior a cinco (5) días hábiles causará una pena convencional equivalente al 5% de la renta mensual.</div>
+<div class="clause"><strong>PRIMERA. Renta.</strong> El Arrendatario se obliga a pagar al Arrendador una renta mensual de ${escapeLeaseText(esMoney(data.monthlyRent))}, pagadera por adelantado a más tardar el primer día de cada mes calendario, directamente con el Arrendador por el medio que convengan las partes.</div>
 
-<div class="clause"><strong>SEGUNDA. Depósito en garantía.</strong> El Arrendatario entregará al Arrendador un depósito en garantía por la cantidad de ${escapeLeaseText(esMoney(data.depositAmount))} previo a la ocupación del Inmueble. Dicho depósito le será devuelto dentro de los treinta (30) días naturales siguientes a la terminación del contrato, descontando, en su caso, los daños que excedan el desgaste normal, las rentas no cubiertas o los gastos de limpieza.</div>
+<div class="clause">El depósito y la renta se acuerdan directamente con el propietario o agente. LCR no procesa pagos.</div>
 
 <div class="clause"><strong>TERCERA. Vigencia.</strong> El presente contrato tendrá una vigencia de ${escapeLeaseText(data.leaseMonths)} meses, comprendida del ${escapeLeaseText(esDate(data.startDate))} al ${escapeLeaseText(esDate(data.endDate))}. Concluido dicho plazo, el contrato podrá renovarse por acuerdo expreso y por escrito de ambas partes.</div>
 
@@ -84,7 +89,7 @@ export function renderLeaseEs(data: LeaseTemplateData): string {
 
 <div class="clause"><strong>SEXTA. Obligaciones del Arrendatario.</strong> El Arrendatario se obliga a destinar el Inmueble exclusivamente al uso habitacional convenido, a cubrir oportunamente los servicios que estén a su cargo y a no subarrendar ni ceder los derechos derivados del presente contrato sin la autorización previa y por escrito del Arrendador.</div>
 
-<div class="clause"><strong>SÉPTIMA. Terminación anticipada.</strong> Cualquiera de las partes podrá dar por terminado el presente contrato mediante aviso por escrito con sesenta (60) días naturales de anticipación. En caso de que el Arrendatario lo dé por terminado anticipadamente, el depósito en garantía se aplicará a favor del Arrendador, salvo pacto en contrario. El Arrendador podrá rescindir de inmediato por incumplimiento grave, incluyendo la falta de pago de la renta por más de quince (15) días.</div>
+<div class="clause"><strong>SÉPTIMA. Terminación anticipada.</strong> Cualquiera de las partes podrá dar por terminado el presente contrato mediante aviso por escrito con sesenta (60) días naturales de anticipación. El Arrendador podrá rescindir por incumplimiento grave.</div>
 
 <div class="clause"><strong>OCTAVA. Legislación aplicable y jurisdicción.</strong> El presente contrato se rige por las disposiciones del Código Civil para el Estado de Baja California Sur, México. Para su interpretación y cumplimiento, las partes se someten a la jurisdicción de los tribunales competentes de Los Cabos, B.C.S., renunciando a cualquier otro fuero que pudiera corresponderles.</div>
 
@@ -93,9 +98,9 @@ export function renderLeaseEs(data: LeaseTemplateData): string {
   <div class="sig-row">
     <div class="sig-block">
       <div class="sig-label">Arrendador</div>
-      <div class="sig-line"><span class="platform-note">Aprobado mediante la plataforma</span></div>
+      <div class="sig-line">${landlordSignatureCell}</div>
       <div class="sig-name">${escapeLeaseText(data.landlordName)}</div>
-      <div class="sig-date">Aprobado al enviar el contrato</div>
+      <div class="sig-date">${landlordSignature ? escapeLeaseText(esDate(data.landlordSignedDate || data.signedDate)) : ""}</div>
     </div>
     <div class="sig-block">
       <div class="sig-label">Arrendatario</div>

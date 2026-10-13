@@ -9,7 +9,7 @@ export type LeaseSignatureConsent = Readonly<{
 export type LeaseFinalizationResult = {
   lease_id: string;
   version_id: string;
-  status: "signed";
+  status: "signed" | "active";
   signed_at: string;
 };
 
@@ -47,14 +47,25 @@ export function leaseSignatureConsentContext(shown: {
 }
 
 export function canSignLeaseSignature(
-  lease: { renter_id: unknown; status: unknown } | null,
+  lease: {
+    renter_id: unknown;
+    status: unknown;
+    signed_at?: unknown;
+    landlord_signed_at?: unknown;
+    properties?: { landlord_id?: unknown };
+  } | null,
   user: { id: string; is_anonymous?: boolean } | null,
 ): boolean {
   return Boolean(
     user?.id &&
-      user.is_anonymous !== true &&
-      lease?.renter_id === user.id &&
-      lease.status === "sent_for_signature",
+    user.is_anonymous !== true &&
+    lease &&
+    ((lease.renter_id === user.id && lease.status === "sent_for_signature") ||
+      (lease.renter_id !== user.id &&
+        lease.properties?.landlord_id === user.id &&
+        lease.status === "signed" &&
+        Boolean(lease.signed_at) &&
+        !lease.landlord_signed_at)),
   );
 }
 
@@ -105,7 +116,7 @@ export async function finalizeLeaseSignature(
     if (
       result.lease_id !== version.leaseId ||
       result.version_id !== version.versionId ||
-      result.status !== "signed" ||
+      (result.status !== "signed" && result.status !== "active") ||
       !validTimestamp(result.signed_at)
     )
       throw new Error("Invalid response");
@@ -113,7 +124,7 @@ export async function finalizeLeaseSignature(
     return {
       lease_id: version.leaseId,
       version_id: version.versionId,
-      status: "signed",
+      status: result.status,
       signed_at: result.signed_at,
     };
   } catch {

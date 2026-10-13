@@ -5,14 +5,17 @@
   "main": "expo-router/entry",
   "scripts": {
     "build": "expo export --platform web",
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node scripts/run-tests.cjs",
     "supabase:login": "npx supabase login",
     "supabase:link": "node scripts/supabase-env.js link",
     "supabase:push": "npx supabase db push",
     "supabase:setup": "node scripts/supabase-env.js setup",
     "i18n:check": "node scripts/i18n-check.js",
     "vercel:env:production": "vercel env pull .env.local --environment=production",
-    "vercel:env:preview": "vercel env pull .env.local --environment=preview"
+    "vercel:env:preview": "vercel env pull .env.local --environment=preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint app src scripts",
+    "test:lifecycle": "node scripts/test-lease-lifecycle.mjs"
   },
   "keywords": [],
   "author": "",
@@ -26,8 +29,6 @@
     "@react-navigation/native": "^7.1.28",
     "@react-navigation/stack": "^7.7.1",
     "@shopify/flash-list": "^2.2.2",
-    "@stripe/react-stripe-js": "^5.6.0",
-    "@stripe/stripe-js": "^8.7.0",
     "@supabase/supabase-js": "^2.95.3",
     "@types/react": "~19.1.10",
     "@types/react-native": "^0.72.8",
@@ -64,6 +65,11 @@
     "rimraf": "^5.0.0"
   },
   "devDependencies": {
-    "@types/react-signature-canvas": "^1.0.7"
+    "@electric-sql/pglite": "^0.3.16",
+    "@types/react-signature-canvas": "^1.0.7",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "~10.0.0",
+    "prettier": "^3.9.10",
+    "tsx": "^4.23.15"
   }
 }

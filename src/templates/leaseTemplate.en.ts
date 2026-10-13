@@ -30,6 +30,12 @@ export function renderLeaseEn(data: LeaseTemplateData): string {
       ? ""
       : parseLeaseSignaturePng(data.signatureBase64).dataUrl;
   const signed = signature !== "";
+  const landlordSignature = data.landlordSignatureBase64
+    ? parseLeaseSignaturePng(data.landlordSignatureBase64).dataUrl
+    : "";
+  const landlordSignatureCell = landlordSignature
+    ? `<img src="${landlordSignature}" alt="Landlord Signature" />`
+    : "Pending signature";
   const tenantSignatureCell = signed
     ? `<img src="${signature}" alt="Tenant Signature" />`
     : `<span style="color:#999;font-style:italic;">Pending signature</span>`;
@@ -63,7 +69,6 @@ export function renderLeaseEn(data: LeaseTemplateData): string {
 <div class="section-title">Lease Terms</div>
 <table class="terms-table">
   <tr><td>Monthly Rent</td><td>${escapeLeaseText(enMoney(data.monthlyRent))}</td></tr>
-  <tr><td>Security Deposit</td><td>${escapeLeaseText(enMoney(data.depositAmount))}</td></tr>
   <tr><td>Term Start</td><td>${escapeLeaseText(enDate(data.startDate))}</td></tr>
   <tr><td>Term End</td><td>${escapeLeaseText(enDate(data.endDate))}</td></tr>
   <tr><td>Duration</td><td>${escapeLeaseText(data.leaseMonths)} months</td></tr>
@@ -71,9 +76,9 @@ export function renderLeaseEn(data: LeaseTemplateData): string {
 
 <div class="section-title">Clauses</div>
 
-<div class="clause"><strong>FIRST. Rent.</strong> The Tenant agrees to pay the Landlord a monthly rent of ${escapeLeaseText(enMoney(data.monthlyRent))}, payable in advance no later than the first day of each calendar month, through the Los Cabos Rentals platform or by bank transfer as the parties may agree. Payment delayed more than five (5) business days shall incur a contractual penalty equal to 5% of the monthly rent.</div>
+<div class="clause"><strong>FIRST. Rent.</strong> The Tenant agrees to pay the Landlord a monthly rent of ${escapeLeaseText(enMoney(data.monthlyRent))}, payable in advance no later than the first day of each calendar month, directly with the Landlord by the method the parties agree.</div>
 
-<div class="clause"><strong>SECOND. Security Deposit.</strong> The Tenant shall deliver to the Landlord a security deposit in the amount of ${escapeLeaseText(enMoney(data.depositAmount))} prior to occupying the Property. Such deposit shall be returned within thirty (30) calendar days following termination of the agreement, less, where applicable, any damages exceeding normal wear and tear, unpaid rent, or cleaning costs.</div>
+<div class="clause">Deposit and rent are arranged directly with the landlord or agent. LCR does not process payments.</div>
 
 <div class="clause"><strong>THIRD. Term.</strong> This agreement shall have a term of ${escapeLeaseText(data.leaseMonths)} months, running from ${escapeLeaseText(enDate(data.startDate))} to ${escapeLeaseText(enDate(data.endDate))}. Upon expiry of said term, the agreement may be renewed by the express written consent of both parties.</div>
 
@@ -83,7 +88,7 @@ export function renderLeaseEn(data: LeaseTemplateData): string {
 
 <div class="clause"><strong>SIXTH. Tenant Obligations.</strong> The Tenant undertakes to use the Property exclusively for the agreed residential purpose, to pay in a timely manner the utilities for which they are responsible, and not to sublet or assign the rights arising from this agreement without the prior written authorization of the Landlord.</div>
 
-<div class="clause"><strong>SEVENTH. Early Termination.</strong> Either party may terminate this agreement by written notice given sixty (60) calendar days in advance. Should the Tenant terminate early, the security deposit shall be applied in favor of the Landlord, unless otherwise agreed. The Landlord may rescind immediately for material breach, including non-payment of rent for more than fifteen (15) days.</div>
+<div class="clause"><strong>SEVENTH. Early Termination.</strong> Either party may terminate this agreement by written notice given sixty (60) calendar days in advance. The Landlord may rescind for material breach.</div>
 
 <div class="clause"><strong>EIGHTH. Governing Law and Jurisdiction.</strong> This agreement is governed by the provisions of the Civil Code for the State of Baja California Sur, Mexico. For its interpretation and performance, the parties submit to the jurisdiction of the competent courts of Los Cabos, B.C.S., waiving any other venue that may correspond to them.</div>
 
@@ -92,9 +97,9 @@ export function renderLeaseEn(data: LeaseTemplateData): string {
   <div class="sig-row">
     <div class="sig-block">
       <div class="sig-label">Landlord</div>
-      <div class="sig-line"><span class="platform-note">Approved via platform</span></div>
+      <div class="sig-line">${landlordSignatureCell}</div>
       <div class="sig-name">${escapeLeaseText(data.landlordName)}</div>
-      <div class="sig-date">Approved upon sending the lease</div>
+      <div class="sig-date">${landlordSignature ? escapeLeaseText(enDate(data.landlordSignedDate || data.signedDate)) : ""}</div>
     </div>
     <div class="sig-block">
       <div class="sig-label">Tenant</div>

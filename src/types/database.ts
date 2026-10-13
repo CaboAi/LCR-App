@@ -16,16 +16,10 @@ export type LeaseStatus =
   | "completed"
   | "cancelled";
 export type LeadStatus =
-  | "Interested"
-  | "Contacted"
-  | "Viewing Scheduled"
-  | "Lease Sent"
-  | "Deposit Paid";
-export type PaymentType = "deposit" | "rent" | "commission";
-export type PaymentStatus = "pending" | "completed" | "failed" | "refunded";
+  "Interested" | "Contacted" | "Viewing Scheduled" | "Lease Sent";
 export type RatingCategory = "property" | "renter";
 
-export interface Database {
+export type Database = {
   public: {
     Tables: {
       profiles: {
@@ -38,25 +32,78 @@ export interface Database {
         Row: Property;
         Insert: PropertyInsert;
         Update: PropertyUpdate;
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "properties_landlord_id_fkey";
+            columns: ["landlord_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "properties_agent_id_fkey";
+            columns: ["agent_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       leases: {
         Row: Lease;
         Insert: LeaseInsert;
         Update: LeaseUpdate;
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "leases_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "leases_renter_id_fkey";
+            columns: ["renter_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       leads: {
         Row: Lead;
         Insert: LeadInsert;
         Update: LeadUpdate;
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "leads_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "leads_renter_id_fkey";
+            columns: ["renter_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       messages: {
         Row: Message;
         Insert: MessageInsert;
         Update: MessageUpdate;
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "messages_sender_id_fkey";
+            columns: ["sender_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       notifications: {
         Row: Notification;
@@ -68,13 +115,50 @@ export interface Database {
         Row: Commission;
         Insert: CommissionInsert;
         Update: CommissionUpdate;
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "commissions_lease_id_fkey";
+            columns: ["lease_id"];
+            isOneToOne: false;
+            referencedRelation: "leases";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "commissions_agent_id_fkey";
+            columns: ["agent_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       ratings: {
         Row: Rating;
         Insert: RatingInsert;
         Update: RatingUpdate;
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "ratings_rater_id_fkey";
+            columns: ["rater_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "ratings_renter_id_fkey";
+            columns: ["renter_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "ratings_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       audit_logs: {
         Row: AuditLog;
@@ -88,17 +172,26 @@ export interface Database {
         Update: ApiUsageUpdate;
         Relationships: [];
       };
-      payments: {
-        Row: Payment;
-        Insert: PaymentInsert;
-        Update: PaymentUpdate;
-        Relationships: [];
-      };
       saved_properties: {
         Row: SavedProperty;
         Insert: SavedPropertyInsert;
         Update: SavedPropertyUpdate;
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "saved_properties_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "saved_properties_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
       };
     };
     Views: {
@@ -125,9 +218,9 @@ export interface Database {
       [_: string]: never;
     };
   };
-}
+};
 
-export interface Profile {
+export type Profile = {
   id: string;
   role: UserRole;
   full_name: string | null;
@@ -139,9 +232,9 @@ export interface Profile {
   avatar_url: string | null;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface ProfileInsert {
+export type ProfileInsert = {
   id: string;
   role?: UserRole;
   full_name?: string | null;
@@ -153,9 +246,9 @@ export interface ProfileInsert {
   avatar_url?: string | null;
   created_at?: string;
   updated_at?: string;
-}
+};
 
-export interface ProfileUpdate {
+export type ProfileUpdate = {
   id?: string;
   role?: UserRole;
   full_name?: string | null;
@@ -167,9 +260,9 @@ export interface ProfileUpdate {
   avatar_url?: string | null;
   created_at?: string;
   updated_at?: string;
-}
+};
 
-export interface Property {
+export type Property = {
   id: string;
   landlord_id: string;
   agent_id: string | null;
@@ -189,9 +282,9 @@ export interface Property {
   available_from: string | null;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface PropertyInsert {
+export type PropertyInsert = {
   id?: string;
   landlord_id: string;
   agent_id?: string | null;
@@ -211,9 +304,9 @@ export interface PropertyInsert {
   available_from?: string | null;
   created_at?: string;
   updated_at?: string;
-}
+};
 
-export interface PropertyUpdate {
+export type PropertyUpdate = {
   id?: string;
   landlord_id?: string;
   agent_id?: string | null;
@@ -233,9 +326,10 @@ export interface PropertyUpdate {
   available_from?: string | null;
   created_at?: string;
   updated_at?: string;
-}
+};
 
-export interface Lease {
+export type Lease = {
+  contract_snapshot: Json;
   id: string;
   property_id: string;
   renter_id: string;
@@ -243,16 +337,25 @@ export interface Lease {
   end_date: string;
   status: string;
   monthly_rent: number | null;
-  deposit_amount: number | null;
   envelope_id: string | null;
+  landlord_signed_by: string | null;
+  landlord_signed_version_id: string | null;
+  landlord_signed_at: string | null;
+  landlord_signature_url: string | null;
+  landlord_document_url: string | null;
+  landlord_signature_consent_version: string | null;
+  landlord_signature_language: string | null;
+  signed_by: string | null;
+  signed_version_id: string | null;
+  signature_language: string | null;
   signature_url: string | null;
   document_url: string | null;
   signed_at: string | null;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface LeaseInsert {
+export type LeaseInsert = {
   id?: string;
   property_id: string;
   renter_id: string;
@@ -260,16 +363,15 @@ export interface LeaseInsert {
   end_date: string;
   status?: string;
   monthly_rent?: number | null;
-  deposit_amount?: number | null;
   envelope_id?: string | null;
   signature_url?: string | null;
   document_url?: string | null;
   signed_at?: string | null;
   created_at?: string;
   updated_at?: string;
-}
+};
 
-export interface LeaseUpdate {
+export type LeaseUpdate = {
   id?: string;
   property_id?: string;
   renter_id?: string;
@@ -277,16 +379,15 @@ export interface LeaseUpdate {
   end_date?: string;
   status?: string;
   monthly_rent?: number | null;
-  deposit_amount?: number | null;
   envelope_id?: string | null;
   signature_url?: string | null;
   document_url?: string | null;
   signed_at?: string | null;
   created_at?: string;
   updated_at?: string;
-}
+};
 
-export interface Lead {
+export type Lead = {
   id: string;
   property_id: string;
   renter_id: string;
@@ -294,9 +395,9 @@ export interface Lead {
   message: string | null;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface LeadInsert {
+export type LeadInsert = {
   id?: string;
   property_id: string;
   renter_id: string;
@@ -304,9 +405,9 @@ export interface LeadInsert {
   message?: string | null;
   created_at?: string;
   updated_at?: string;
-}
+};
 
-export interface LeadUpdate {
+export type LeadUpdate = {
   id?: string;
   property_id?: string;
   renter_id?: string;
@@ -314,31 +415,31 @@ export interface LeadUpdate {
   message?: string | null;
   created_at?: string;
   updated_at?: string;
-}
+};
 
-export interface Message {
+export type Message = {
   id: string;
   lead_id: string;
   sender_id: string;
   content: string;
   created_at: string;
-}
+};
 
-export interface MessageInsert {
+export type MessageInsert = {
   id?: string;
   lead_id: string;
   sender_id: string;
   content: string;
   created_at?: string;
-}
+};
 
-export interface MessageUpdate {
+export type MessageUpdate = {
   id?: string;
   lead_id?: string;
   sender_id?: string;
   content?: string;
   created_at?: string;
-}
+};
 
 // Canonical event slug. Server emits the slug + structured `params`; the client
 // renders localized copy via `notifications.types.<type>.title/.body`. Listed
@@ -348,12 +449,10 @@ export type NotificationType =
   | "new_lead"
   | "lead_status_update"
   | "lease_sent"
-  | "deposit_confirmed"
-  | "deposit_received"
   | "new_message"
   | (string & {});
 
-export interface Notification {
+export type Notification = {
   id: string;
   user_id: string;
   type: NotificationType;
@@ -367,9 +466,9 @@ export interface Notification {
   metadata: Json;
   is_read: boolean;
   created_at: string;
-}
+};
 
-export interface NotificationInsert {
+export type NotificationInsert = {
   id?: string;
   user_id: string;
   type: NotificationType;
@@ -379,9 +478,9 @@ export interface NotificationInsert {
   metadata?: Json;
   is_read?: boolean;
   created_at?: string;
-}
+};
 
-export interface NotificationUpdate {
+export type NotificationUpdate = {
   id?: string;
   user_id?: string;
   type?: NotificationType;
@@ -391,9 +490,9 @@ export interface NotificationUpdate {
   metadata?: Json;
   is_read?: boolean;
   created_at?: string;
-}
+};
 
-export interface Commission {
+export type Commission = {
   id: string;
   lease_id: string;
   agent_id: string;
@@ -402,9 +501,9 @@ export interface Commission {
   paid_at: string | null;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface CommissionInsert {
+export type CommissionInsert = {
   id?: string;
   lease_id: string;
   agent_id: string;
@@ -413,9 +512,9 @@ export interface CommissionInsert {
   paid_at?: string | null;
   created_at?: string;
   updated_at?: string;
-}
+};
 
-export interface CommissionUpdate {
+export type CommissionUpdate = {
   id?: string;
   property_id?: string;
   agent_id?: string;
@@ -424,9 +523,9 @@ export interface CommissionUpdate {
   paid_at?: string | null;
   created_at?: string;
   updated_at?: string;
-}
+};
 
-export interface Rating {
+export type Rating = {
   id: string;
   property_id: string | null;
   renter_id: string | null;
@@ -435,9 +534,9 @@ export interface Rating {
   rating: number;
   comment: string | null;
   created_at: string;
-}
+};
 
-export interface RatingInsert {
+export type RatingInsert = {
   id?: string;
   property_id?: string | null;
   renter_id?: string | null;
@@ -446,9 +545,9 @@ export interface RatingInsert {
   rating: number;
   comment?: string | null;
   created_at?: string;
-}
+};
 
-export interface RatingUpdate {
+export type RatingUpdate = {
   id?: string;
   property_id?: string | null;
   renter_id?: string | null;
@@ -457,112 +556,70 @@ export interface RatingUpdate {
   rating?: number;
   comment?: string | null;
   created_at?: string;
-}
+};
 
-export interface AuditLog {
+export type AuditLog = {
   id: string;
   actor_id: string | null;
   action: string;
   target_id: string | null;
   metadata: Json;
   created_at: string;
-}
+};
 
-export interface AuditLogInsert {
+export type AuditLogInsert = {
   id?: string;
   actor_id?: string | null;
   action: string;
   target_id?: string | null;
   metadata?: Json;
   created_at?: string;
-}
+};
 
-export interface AuditLogUpdate {
+export type AuditLogUpdate = {
   id?: string;
   actor_id?: string | null;
   action?: string;
   target_id?: string | null;
   metadata?: Json;
   created_at?: string;
-}
+};
 
-export interface ApiUsage {
+export type ApiUsage = {
   id: string;
   user_id: string;
   created_at: string;
-}
+};
 
-export interface ApiUsageInsert {
+export type ApiUsageInsert = {
   id?: string;
   user_id: string;
   created_at?: string;
-}
+};
 
-export interface ApiUsageUpdate {
+export type ApiUsageUpdate = {
   id?: string;
   user_id?: string;
   created_at?: string;
-}
+};
 
-export interface Payment {
-  id: string;
-  lease_id: string;
-  lead_id: string | null;
-  payer_id: string;
-  recipient_id: string;
-  amount_mxn: number;
-  payment_type: PaymentType;
-  status: PaymentStatus;
-  stripe_payment_intent_id: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface PaymentInsert {
-  id?: string;
-  lease_id: string;
-  lead_id?: string | null;
-  payer_id: string;
-  recipient_id: string;
-  amount_mxn: number;
-  payment_type?: PaymentType;
-  status?: PaymentStatus;
-  stripe_payment_intent_id?: string | null;
-  created_at?: string;
-  updated_at?: string;
-}
-
-export interface PaymentUpdate {
-  id?: string;
-  lease_id?: string;
-  lead_id?: string | null;
-  payer_id?: string;
-  recipient_id?: string;
-  amount_mxn?: number;
-  payment_type?: PaymentType;
-  status?: PaymentStatus;
-  stripe_payment_intent_id?: string | null;
-  created_at?: string;
-  updated_at?: string;
-}
-
-export interface SavedProperty {
+export type SavedProperty = {
   id: string;
   user_id: string;
   property_id: string;
   created_at: string;
-}
+};
 
-export interface SavedPropertyInsert {
+export type SavedPropertyInsert = {
   id?: string;
   user_id: string;
   property_id: string;
   created_at?: string;
-}
+};
 
-export interface SavedPropertyUpdate {
+export type SavedPropertyUpdate = {
   id?: string;
   user_id?: string;
   property_id?: string;
   created_at?: string;
-}
+};

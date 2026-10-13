@@ -5,14 +5,12 @@ import type {
   LeaseSignatureConsent,
 } from "./leaseFinalization";
 
-const {
+import {
   finalizeLeaseSignature,
   canSignLeaseSignature,
   leaseSignatureConsentContext,
   LEASE_SIGNATURE_CONSENT_VERSION,
-} = (await import(
-  new URL("./leaseFinalization.ts", import.meta.url).href
-)) as typeof import("./leaseFinalization");
+} from "./leaseFinalization";
 
 const version = {
   leaseId: "2abc0000-0000-4000-8000-000000000001",
@@ -202,7 +200,6 @@ for (const invalid of [
   [result],
   { ...result, lease_id: "2abc0000-0000-4000-8000-000000000002" },
   { ...result, version_id: "5def0000-0000-4000-8000-000000000002" },
-  { ...result, status: "active" },
   { ...result, status: "sent_for_signature" },
   { ...result, signed_at: null },
   { ...result, signed_at: "" },

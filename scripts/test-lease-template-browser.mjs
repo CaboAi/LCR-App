@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 // Local browser verification of the real lease renderers/PDF converter.
 // No credentials, remote backend, or production app entrypoint are loaded.
 // Run: node scripts/test-lease-template-browser.mjs; open http://127.0.0.1:8765.
@@ -137,7 +138,6 @@ async function browserTests({ pdf = true } = {}) {
     propertyAddress: marker,
     propertyCity: marker,
     monthlyRent: 25000,
-    depositAmount: 25000,
     startDate: "2026-10-11",
     endDate: "2027-10-11",
     leaseMonths: 12,

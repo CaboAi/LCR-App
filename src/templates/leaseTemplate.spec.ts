@@ -24,6 +24,26 @@ const fixture: LeaseTemplateData = {
   signedDate: "2026-10-14T12:00:00Z",
   signatureBase64: signature,
 };
+for (const [language, render, expected] of [
+  ["en", renderLeaseEn, "October 13, 2026"],
+  ["es", renderLeaseEs, "13 de octubre de 2026"],
+] as const) {
+  test(`${language}: lease calendar dates retain their day in Los Cabos`, () => {
+    const previousZone = process.env.TZ;
+    process.env.TZ = "America/Mazatlan";
+    try {
+      const html = render({
+        ...fixture,
+        startDate: "2026-10-13",
+        endDate: "2027-10-13",
+      });
+      assert.ok(html.includes(expected), `Expected lease date ${expected}`);
+    } finally {
+      if (previousZone === undefined) delete process.env.TZ;
+      else process.env.TZ = previousZone;
+    }
+  });
+}
 const renderers = [
   {
     name: "direct English",

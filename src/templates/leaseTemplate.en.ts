@@ -1,6 +1,7 @@
 import { LEASE_CSS } from "./leaseTemplate.shared";
 import type { LeaseTemplateData } from "./leaseTemplate.shared";
 import { escapeLeaseText, parseLeaseSignaturePng } from "./leaseTemplateSafety";
+import { formatDateValue } from "../utils/formatDateValue";
 
 // ---------------------------------------------------------------------------
 // DEMO SCAFFOLDING — NOT A LEGAL DOCUMENT.
@@ -11,11 +12,15 @@ import { escapeLeaseText, parseLeaseSignaturePng } from "./leaseTemplateSafety";
 
 // en-US formatting: long English dates, MXN currency (amounts are quoted in MXN).
 const enDate = (d: string): string =>
-  new Date(d).toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
+  formatDateValue(
+    d,
+    {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    },
+    "en-US",
+  );
 const enMoney = (n: number): string =>
   new Intl.NumberFormat("en-US", {
     style: "currency",

@@ -1,6 +1,6 @@
 # Isolated demo schema reconciliation — approval package
 
-Prepared on 2026-10-12 for **kcabxjlytexswalqdvut only**. Nothing in this package has been applied to a hosted project. The original project `shwrezrpzwskekiazfbh` is inactive and remains untouched.
+Originally prepared on 2026-10-12 for **kcabxjlytexswalqdvut only**. The user approved the three files and they were applied on 2026-10-13. Handler deployment and hosted verification then completed; see the [current walkthrough record](hosted-demo-walkthrough.md). The original project `shwrezrpzwskekiazfbh` remains untouched. The package and order below describe the reviewed rollout, not instructions to reapply it.
 
 ## Why this precedes the merged migrations
 
@@ -67,4 +67,4 @@ npx supabase functions delete create-payment-intent --project-ref kcabxjlytexswa
 
 Retire `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` in Vercel. Retire `STRIPE_SECRET_KEY` in Supabase and Vercel if copied there, plus obsolete Supabase `PAYMENTS_MODE`. No webhook-secret name was found in the repository. No secrets have been changed. Subscription billing remains deferred.
 
-Approve the three SQL files for the isolated demo first. Handler deployment and a temporary hosted test window follow as a separate concrete rollout step; the original project's rollout needs its own inventory, backup and signed-document review.
+The three SQL files were approved and applied to the isolated demo. The subsequent handler deployment and controlled hosted test window are complete, and both gates were restored closed. The original project's rollout still needs its own inventory, backup and signed-document review.

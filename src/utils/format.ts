@@ -1,27 +1,28 @@
-import i18n from '../i18n'
+import i18n from "../i18n";
+import { formatDateValue } from "./formatDateValue";
 
-export type CurrencyCode = 'MXN' | 'USD'
+export type CurrencyCode = "MXN" | "USD";
 
-type DateInput = Date | string | number
+type DateInput = Date | string | number;
 
 const LOCALE_MAP: Record<string, string> = {
-  en: 'en-US',
-  es: 'es-MX',
-}
+  en: "en-US",
+  es: "es-MX",
+};
 
-const DEFAULT_LOCALE = 'en-US'
+const DEFAULT_LOCALE = "en-US";
 
 /**
  * Resolves a BCP-47 locale for Intl formatters from the active i18n language.
  * Only the formatting STYLE follows the UI language — never the currency.
  */
 export function resolveLocale(lang: string = i18n.language): string {
-  const base = (lang || '').split('-')[0]
-  return LOCALE_MAP[base] ?? DEFAULT_LOCALE
+  const base = (lang || "").split("-")[0];
+  return LOCALE_MAP[base] ?? DEFAULT_LOCALE;
 }
 
 function toDate(value: DateInput): Date {
-  return value instanceof Date ? value : new Date(value)
+  return value instanceof Date ? value : new Date(value);
 }
 
 /**
@@ -31,15 +32,15 @@ function toDate(value: DateInput): Date {
  */
 export function formatCurrency(
   amount: number,
-  currency: CurrencyCode = 'MXN',
-  locale: string = resolveLocale()
+  currency: CurrencyCode = "MXN",
+  locale: string = resolveLocale(),
 ): string {
   return new Intl.NumberFormat(locale, {
-    style: 'currency',
+    style: "currency",
     currency,
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
-  }).format(amount)
+  }).format(amount);
 }
 
 /**
@@ -47,15 +48,15 @@ export function formatCurrency(
  */
 export function formatCurrencyCompact(
   amount: number,
-  currency: CurrencyCode = 'MXN',
-  locale: string = resolveLocale()
+  currency: CurrencyCode = "MXN",
+  locale: string = resolveLocale(),
 ): string {
   return new Intl.NumberFormat(locale, {
-    style: 'currency',
+    style: "currency",
     currency,
-    notation: 'compact',
+    notation: "compact",
     maximumFractionDigits: 1,
-  }).format(amount)
+  }).format(amount);
 }
 
 /**
@@ -64,9 +65,9 @@ export function formatCurrencyCompact(
 export function formatNumber(
   value: number,
   options?: Intl.NumberFormatOptions,
-  locale: string = resolveLocale()
+  locale: string = resolveLocale(),
 ): string {
-  return new Intl.NumberFormat(locale, options).format(value)
+  return new Intl.NumberFormat(locale, options).format(value);
 }
 
 /**
@@ -75,9 +76,9 @@ export function formatNumber(
 export function formatDate(
   value: DateInput,
   options?: Intl.DateTimeFormatOptions,
-  locale: string = resolveLocale()
+  locale: string = resolveLocale(),
 ): string {
-  return toDate(value).toLocaleDateString(locale, options)
+  return formatDateValue(value, options, locale);
 }
 
 /**
@@ -86,7 +87,7 @@ export function formatDate(
 export function formatTime(
   value: DateInput,
   options?: Intl.DateTimeFormatOptions,
-  locale: string = resolveLocale()
+  locale: string = resolveLocale(),
 ): string {
-  return toDate(value).toLocaleTimeString(locale, options)
+  return toDate(value).toLocaleTimeString(locale, options);
 }

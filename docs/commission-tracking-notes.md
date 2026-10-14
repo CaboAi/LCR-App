@@ -56,4 +56,4 @@ Model split allocations separately from the total agreement from the start, even
 
 ## Rollout connection
 
-PR #2 removed payments and retained the legacy 10% expected-commission rule. This note does not change its code, migrations or deployed systems. Track the agreed-rate work before opening the signing gates for real commission-bearing deals. Migration preflight, approved demo rollout and hosted signing verification continue as the current operational priority.
+PR #2 removed payments and retained the legacy 10% expected-commission rule. The approved demo rollout and real hosted signing verification completed on 2026-10-13; fixtures were removed and both release gates restored closed. This note does not implement commission agreements. Track the agreed-rate work before opening the signing gates for real commission-bearing deals; the original project's rollout still requires its own preflight.

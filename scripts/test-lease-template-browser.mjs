@@ -11,6 +11,7 @@ import ts from "typescript";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const sources = [
+  "src/utils/formatDateValue.ts",
   "src/templates/leaseTemplate.shared.ts",
   "src/templates/leaseTemplateSafety.ts",
   "src/templates/leaseTemplate.en.ts",

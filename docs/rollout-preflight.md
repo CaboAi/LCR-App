@@ -2,6 +2,8 @@
 
 Read-only audit on 2026-10-12. PR #2 is merged into `origin/main` at `3bc5ffa`. No hosted data, schema, migration history, functions, secrets or release gates were changed during this audit.
 
+Follow-up on 2026-10-13: the user approved the demo rollout after PR #3 merged. Schema reconciliation, two-party signing and payment removal were applied, the updated handler was deployed, and the real hosted walkthrough completed. See the [current verification record](hosted-demo-walkthrough.md); the findings below preserve the earlier preflight state.
+
 ## Isolated demo — kcabxjlytexswalqdvut
 
 The demo is the focused security-test foundation, not a complete application backend. Its only public base tables are `profiles`, `properties`, `leases` and `payments`.

@@ -51,13 +51,13 @@ The database signing gate is **false**. The temporary `LEASE_EXECUTION_MODE=test
 
 The walkthrough's Storage objects, app records and Auth users were removed through the trusted clients, and sessions were signed out. Final counts are zero for Auth users, all nine public app tables, lease objects and property-photo objects. The temporary preview server/tab was closed and the viewport override reset. Provider operational/audit logs were not cleared.
 
-The two payment functions remain deployed because the user reserved deletion for themselves:
+Follow-up on October 13: the user deleted both payment functions. A fresh function inventory independently confirms only `lease-execution` remains deployed. Commands completed by the operator:
 
 ```powershell
 npx supabase functions delete confirm-payment --project-ref kcabxjlytexswalqdvut
 npx supabase functions delete create-payment-intent --project-ref kcabxjlytexswalqdvut
 ```
 
-Stripe/PAYMENTS_MODE secrets were not retired in this task. Remove Vercel EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY; remove STRIPE_SECRET_KEY from Supabase and Vercel if copied there, plus obsolete Supabase PAYMENTS_MODE where present. The fresh pre-test secret inventory showed only Supabase-managed secrets on this demo; no payment secrets or execution-mode override were present before testing.
+The user also confirmed deletion of the only Stripe variable shown in Vercel, `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY`. Their Supabase screenshot showed no custom secrets; the earlier independent inventory likewise contained only Supabase-managed secrets. No `STRIPE_SECRET_KEY` or `PAYMENTS_MODE` needed removal there. Payment configuration cleanup is complete for the reviewed app/demo; this does not establish the original project's configuration or a frontend/backend cutover.
 
 The fixed 10% commission estimate is still legacy behavior. Agreed listing rates, splits, agencies and personal-listing quota enforcement remain the recorded backlog. Subscription billing is not implemented. Release gates remain closed; these documents are explicitly demonstration drafts.

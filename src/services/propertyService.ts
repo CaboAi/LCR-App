@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase";
+import { deleteListing } from "./listingDeletion";
 import type { Property, PropertyInsert } from "../types/database";
 
 export type { Property } from "../types/database";
@@ -164,21 +165,5 @@ export async function updateProperty(
 export async function deleteProperty(
   propertyId: string,
 ): Promise<{ success: boolean; error?: string }> {
-  try {
-    const { error } = await supabase
-      .from("properties")
-      .delete()
-      .eq("id", propertyId);
-
-    if (error) {
-      return { success: false, error: error.message };
-    }
-
-    return { success: true };
-  } catch (err) {
-    return {
-      success: false,
-      error: err instanceof Error ? err.message : "Failed to delete property",
-    };
-  }
+  return deleteListing(supabase, propertyId);
 }

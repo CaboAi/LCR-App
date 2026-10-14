@@ -357,6 +357,13 @@ allow_dynamic_registration = false
 [functions.lease-execution]
 verify_jwt = true
 
+# Worker secret or verified Auth JWT is enforced explicitly by the handler.
+[functions.delete-property-photos]
+verify_jwt = false
+
+[functions.delete-user]
+verify_jwt = true
+
 [edge_runtime]
 enabled = true
 # Supported request policies: `oneshot`, `per_worker`.

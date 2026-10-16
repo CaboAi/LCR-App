@@ -122,6 +122,54 @@ async function browserTests({ pdf = true } = {}) {
     }
   };
   const wait = () => new Promise((done) => setTimeout(done, 80));
+  const navigationConfig = {
+    screens: { Listing: "listing/:id", Sign: "sign/:leaseId" },
+  };
+  const parseNavigation = (path) =>
+    window.LcrNavigationRuntime.getStateFromPath(path, navigationConfig)
+      .routes[0];
+  await check("navigation retains listing and lease route IDs", () => {
+    assert(
+      parseNavigation("/listing/home-1").params.id === "home-1",
+      "Listing ID changed",
+    );
+    assert(
+      parseNavigation("/sign/lease-1").params.leaseId === "lease-1",
+      "Lease ID changed",
+    );
+  });
+  await check(
+    "navigation retains bilingual text and repeated query values",
+    () => {
+      const params = parseNavigation(
+        "/listing/home-1?city=San+Jos%C3%A9&name=%C3%81ngela&tag=one&tag=two",
+      ).params;
+      assert(
+        params.city === "San José" && params.name === "Ángela",
+        "Unicode query changed",
+      );
+      assert(
+        JSON.stringify(params.tag) === '["one","two"]',
+        "Repeated query values changed",
+      );
+    },
+  );
+  await check(
+    "navigation handles long malformed UTF-8 queries promptly",
+    () => {
+      const start = performance.now();
+      for (const bytes of ["%FF", "%C0%AF"]) {
+        assert(
+          parseNavigation("/listing/home-1?bad=" + bytes.repeat(2048)).params
+            .id === "home-1",
+          "Malformed query changed route",
+        );
+      }
+      const elapsedMs = performance.now() - start;
+      assert(elapsedMs < 1000, "Malformed query blocked browser execution");
+      return { elapsedMs };
+    },
+  );
   await check("installed PDF security versions reach the browser", () => {
     const versions = window.LcrPdfRuntime.versions;
     assert(versions.jspdf === "4.2.1", "Wrong jsPDF runtime");
@@ -517,6 +565,17 @@ async function browserTests({ pdf = true } = {}) {
 }
 
 async function buildBundle() {
+  const navigation = await build({
+    absWorkingDir: root,
+    entryPoints: [
+      "node_modules/@react-navigation/core/lib/module/getStateFromPath.js",
+    ],
+    bundle: true,
+    platform: "browser",
+    format: "iife",
+    globalName: "LcrNavigationRuntime",
+    write: false,
+  });
   // Avoid the package's prebuilt dist bundle: its embedded dependencies ignore
   // lockfile updates. Match the source entry used by the real lease PDF service.
   const runtime = await build({
@@ -547,7 +606,7 @@ async function buildBundle() {
       }).outputText,
     ]),
   );
-  return `${runtime.outputFiles[0].text}\n(${browserBootstrap})(${JSON.stringify(modules)});window.runTests=${browserTests};`;
+  return `${runtime.outputFiles[0].text}\n${navigation.outputFiles[0].text}\n(${browserBootstrap})(${JSON.stringify(modules)});window.runTests=${browserTests};`;
 }
 
 const bundle = await buildBundle();

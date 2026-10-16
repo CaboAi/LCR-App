@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { build, stop } from "esbuild";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const sources = [
@@ -37,10 +38,12 @@ function browserBootstrap(modules) {
           },
         },
       };
-    if (id === "html2pdf.js")
+    if (id === "html2pdf.js/src/index.js")
       return {
         default: () => {
-          const worker = (window.lcrHtml2pdfOverride || window.html2pdf)();
+          const worker = (
+            window.lcrHtml2pdfOverride || window.LcrPdfRuntime.html2pdf
+          )();
           (window.lcrPdfWorkers ||= []).push(worker);
           return worker;
         },
@@ -119,6 +122,12 @@ async function browserTests({ pdf = true } = {}) {
     }
   };
   const wait = () => new Promise((done) => setTimeout(done, 80));
+  await check("installed PDF security versions reach the browser", () => {
+    const versions = window.LcrPdfRuntime.versions;
+    assert(versions.jspdf === "4.2.1", "Wrong jsPDF runtime");
+    assert(versions.dompurify === "3.4.17", "Wrong DOMPurify runtime");
+    return versions;
+  });
   window.__leaseProbe = 0;
   const canvas = document.createElement("canvas");
   canvas.width = 240;
@@ -352,6 +361,10 @@ async function browserTests({ pdf = true } = {}) {
             content.startsWith("%PDF-") && content.includes("%%EOF"),
             "Invalid PDF envelope",
           );
+          assert(
+            content.includes("/Producer (jsPDF 4.2.1)"),
+            "Generated PDF did not use the patched jsPDF runtime",
+          );
           const pages = (content.match(/\/Type\s*\/Page\b/g) || []).length;
           const images = (content.match(/\/Subtype\s*\/Image\b/g) || []).length;
           const raster = window.lcrPdfWorkers.at(-1)?.prop?.canvas;
@@ -455,7 +468,7 @@ async function browserTests({ pdf = true } = {}) {
         const url = new URL(entry.name, location.href);
         return (
           url.protocol !== "data:" &&
-          !["/bundle.js", "/html2pdf.js", "/favicon.ico"].includes(url.pathname)
+          !["/bundle.js", "/favicon.ico"].includes(url.pathname)
         );
       });
     assert(
@@ -470,6 +483,31 @@ async function browserTests({ pdf = true } = {}) {
     results,
   };
   window.lcrBrowserResults = report;
+  document.getElementById("summary").textContent =
+    `${report.passed ? "PASS" : "FAIL"}: ${report.checks} checks · ` +
+    `${window.innerWidth} × ${window.innerHeight} · EN / es-MX`;
+  const preview = document.getElementById("preview");
+  preview.replaceChildren();
+  for (const locale of ["en", "es"]) {
+    const worker = window.lcrPdfWorkers?.find(
+      (item) => item.prop?.pdf && item.prop?.canvas,
+    );
+    const blob = window.lcrGeneratedPdfs?.[locale];
+    if (!blob || !worker) continue;
+    const link = document.createElement("a");
+    link.textContent = `Download synthetic ${locale} PDF`;
+    link.href = URL.createObjectURL(blob);
+    link.download = `synthetic-lease-${locale}.pdf`;
+    preview.appendChild(link);
+  }
+  const raster = window.lcrPdfWorkers?.find((item) => item.prop?.canvas)?.prop
+    .canvas;
+  if (raster) {
+    const image = document.createElement("img");
+    image.alt = "Synthetic lease raster with test signature";
+    image.src = raster.toDataURL("image/png");
+    preview.appendChild(image);
+  }
   document.getElementById("results").textContent = JSON.stringify(
     report,
     null,
@@ -478,7 +516,25 @@ async function browserTests({ pdf = true } = {}) {
   return report;
 }
 
-function buildBundle() {
+async function buildBundle() {
+  // Avoid the package's prebuilt dist bundle: its embedded dependencies ignore
+  // lockfile updates. Match the source entry used by the real lease PDF service.
+  const runtime = await build({
+    absWorkingDir: root,
+    stdin: {
+      contents: `import html2pdf from "html2pdf.js/src/index.js";
+        import { jsPDF } from "jspdf";
+        import DOMPurify from "dompurify";
+        export { html2pdf };
+        export const versions = { jspdf: jsPDF.version, dompurify: DOMPurify.version };`,
+      resolveDir: root,
+    },
+    bundle: true,
+    platform: "browser",
+    format: "iife",
+    globalName: "LcrPdfRuntime",
+    write: false,
+  });
   const modules = Object.fromEntries(
     sources.map((name) => [
       name,
@@ -491,11 +547,14 @@ function buildBundle() {
       }).outputText,
     ]),
   );
-  return `(${browserBootstrap})(${JSON.stringify(modules)});window.runTests=${browserTests};`;
+  return `${runtime.outputFiles[0].text}\n(${browserBootstrap})(${JSON.stringify(modules)});window.runTests=${browserTests};`;
 }
 
+const bundle = await buildBundle();
+// The server serves an in-memory bundle. Release esbuild's Windows executable
+// instead of holding a file lock for the lifetime of the browser fixture.
+stop();
 if (process.argv.includes("--check")) {
-  const bundle = buildBundle();
   new Function(bundle);
   console.log(
     JSON.stringify({
@@ -522,27 +581,14 @@ if (process.argv.includes("--check")) {
           "Content-Type": "text/html; charset=utf-8",
         });
         response.end(
-          '<!doctype html><html><head><meta charset="UTF-8"><title>Lease template browser verification</title></head><body><h1>Local lease verification</h1><p>Synthetic data; storage is stubbed.</p><button id="run">Run render and PDF checks</button><pre id="results">Ready</pre><script src="/html2pdf.js"></script><script src="/bundle.js"></script><script>document.getElementById("run").onclick=async()=>{try{await window.runTests({pdf:true})}catch(error){document.getElementById("results").textContent="FAILED: "+error.message}}</script></body></html>',
+          '<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lease template browser verification</title><style>body{font-family:system-ui;margin:20px}#summary{font-weight:700}#preview a{display:block;margin:8px 0}#preview img{max-width:100%;width:440px;border:1px solid #ccc}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style></head><body><h1>Local lease verification</h1><p>Synthetic data; storage is stubbed.</p><button id="run">Run render and PDF checks</button><p id="summary">Ready</p><div id="preview"></div><details><summary>Check details</summary><pre id="results">Ready</pre></details><script src="/bundle.js"></script><script>document.getElementById("run").onclick=async()=>{try{await window.runTests({pdf:true})}catch(error){document.getElementById("results").textContent="FAILED: "+error.message;document.getElementById("summary").textContent="FAILED: "+error.message}}</script></body></html>',
         );
       } else if (request.url === "/bundle.js") {
         response.writeHead(200, {
           ...headers,
           "Content-Type": "application/javascript; charset=utf-8",
         });
-        response.end(buildBundle());
-      } else if (request.url === "/html2pdf.js") {
-        response.writeHead(200, {
-          ...headers,
-          "Content-Type": "application/javascript; charset=utf-8",
-        });
-        response.end(
-          readFileSync(
-            resolve(
-              root,
-              "node_modules/html2pdf.js/dist/html2pdf.bundle.min.js",
-            ),
-          ),
-        );
+        response.end(bundle);
       } else {
         response.writeHead(404, headers);
         response.end();

@@ -16,9 +16,9 @@ The user confirmed: **email and phone stay visible only to the account owner; co
 - Signup creates both rows; Auth email changes update only the private row. Trusted name synchronization updates the participant display name. Existing lease contract snapshots remain unchanged when profiles are edited.
 - Chat, inquiries, messages and lease dashboards request only display identity. Unused renter-email projections and the demo counterpart email were removed.
 
-## Unapplied migration
+## Applied migration
 
-`supabase/migrations/20261016004001_profile_contact_privacy.sql` was created with the Supabase CLI. **It has not been applied to any hosted project.** No Edge Function deployment or Vercel environment change is required for this source repair.
+After PR #7 was merged and the user separately approved the rollout, `supabase/migrations/20261016004001_profile_contact_privacy.sql` was applied to the isolated demo on October 15 as hosted migration **`20261016012149 profile_contact_privacy`**. The [hosted verification record](hosted-profile-privacy-2026-10-15.md) documents 39 passing checks, preserved backfill and genuine browser/API verification. No Edge Function deployment or Vercel environment change was made. The original project remains unmodified.
 
 The migration:
 
@@ -28,9 +28,9 @@ The migration:
 4. Drops these **copied columns from `profiles`**: `role`, `first_name`, `last_name`, `email`, `phone_number`, `created_at`, `updated_at`. Their values remain in `profile_accounts`; no Auth users, listings, leases, commissions, messages or Storage objects are deleted.
 5. Grants only display reads and own bio/avatar writes on `profiles`; adds the atomic own-profile RPC and reloads the API schema cache. Uses no `DROP ... CASCADE`, so unknown dependent views/policies abort the transaction instead of silently disappearing.
 
-Review and apply transactionally **only to the isolated demo after separate approval**, then coordinate deployment of this frontend. Old clients querying the removed account fields on `profiles` require an update. A new frontend paired with an unmigrated database fails closed on own-account loading; do not treat a successful web build as a completed hosted rollout. Do not blindly run `db push`, repair the divergent demo ledger, change frontend project pairing, or apply this to the original unverified project (`shwrezrpzwskekiazfbh`).
+The approved isolated-demo rollout is complete. Future targets still require their own schema review and approval, coordinated with the frontend: old clients querying removed account fields on `profiles` require an update, and a new frontend paired with an unmigrated database fails closed on own-account loading. Do not blindly run `db push`, repair the divergent demo ledger, change persistent frontend project pairing, or apply this to the original unverified project (`shwrezrpzwskekiazfbh`).
 
-After approval, use disposable genuine Auth accounts to verify private REST reads/filters/joins, own profile/avatar edits, signup/email synchronization, role navigation, chat/inquiry/lease participant names, and both signatures. Keep signing/formal execution closed outside the controlled test window. Remove disposable users/rows/files through the reviewed cleanup path and retain permanent ID reservations and minimal deletion events.
+The hosted run verified private REST reads/filters/joins, own profile/avatar edits, signup/email synchronization, role navigation, chat/inquiry/lease participant names and both signatures with disposable genuine Auth accounts. All disposable users, rows and files were removed through the reviewed cleanup path. Permanent ID reservations and minimal deletion events remain. Signing and formal execution are closed; the cleanup schedule is active.
 
 ## Verification and limits
 
@@ -39,4 +39,4 @@ After approval, use disposable genuine Auth accounts to verify private REST read
 - Existing PostgreSQL regression suites: **38** cleanup/account checks, **23** demo-schema checks, **31** lease lifecycle checks.
 - Typecheck and web export pass. Lint passes with the same 37 existing warnings and no errors. Locale parity remains **384 keys** in EN/es-MX. Changed-file formatting and whitespace are checked before commit.
 
-PostgreSQL tests use PGlite with local Auth/Storage helper fixtures; they are not hosted-provider or browser authentication tests. A local browser preview could not connect (localhost connection timeout), so a new browser UI walkthrough is not claimed. The read-only hosted audit established the finding; the new hosted schema and access behavior remain pending approval and rollout. This change does not enable payments, subscription billing, commission settlement, legal execution, account deletion UI or the future commission/agency feature backlog.
+The source-stage PostgreSQL tests use PGlite with local Auth/Storage helper fixtures. They are now supplemented by **39 hosted checks** against real Auth/REST/Storage, including browser profile edits in both languages and landlord/agent dashboard walkthroughs. The source PR's local-browser connection limitation was resolved for the approved hosted run. See the hosted record for precise scopes, final state and remaining PDF/signature-gesture limits. This change does not enable payments, subscription billing, commission settlement, legal execution, account deletion UI or the future commission/agency feature backlog.

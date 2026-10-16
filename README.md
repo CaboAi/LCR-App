@@ -30,4 +30,4 @@ npm run build
 
 The lifecycle suite runs PostgreSQL locally in WASM and never connects to Supabase. See [the removal audit and rollout](docs/remove-payments.md) for unapplied migrations, operator commands and verification limits.
 
-See [profile/contact privacy](docs/profile-contact-privacy.md) for the owner-only account split, its unapplied migration, local checks and coordinated rollout requirements. Inquiries and leases use in-app chat; contacts stay private to their account owner.
+See [profile/contact privacy](docs/profile-contact-privacy.md) for the owner-only account split and [completed isolated-demo verification](docs/hosted-profile-privacy-2026-10-15.md). Other targets still require their own coordinated schema/frontend rollout. Inquiries and leases use in-app chat; contacts stay private to their account owner.

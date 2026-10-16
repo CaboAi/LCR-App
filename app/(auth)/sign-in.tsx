@@ -120,15 +120,15 @@ export default function SignInScreen() {
 
         // Update role if user selected a different one
         const { data: profile } = await supabase
-          .from("profiles")
+          .from("profile_accounts")
           .select("role")
           .eq("id", data.user.id)
           .single();
 
         if (profile && profile.role !== role) {
           await supabase
-            .from("profiles")
-            .update({ role, updated_at: new Date().toISOString() })
+            .from("profile_accounts")
+            .update({ role })
             .eq("id", data.user.id);
         }
       }

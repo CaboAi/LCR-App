@@ -17,7 +17,8 @@
     "lint": "eslint app src scripts",
     "test:lifecycle": "node scripts/test-lease-lifecycle.mjs",
     "test:demo-schema": "node scripts/test-demo-schema.mjs",
-    "test:cleanup": "node scripts/test-photo-cleanup.mjs"
+    "test:cleanup": "node scripts/test-photo-cleanup.mjs",
+    "test:privacy": "node scripts/test-profile-privacy.mjs"
   },
   "keywords": [],
   "author": "",

@@ -28,6 +28,25 @@ export type Database = {
         Update: ProfileUpdate;
         Relationships: [];
       };
+      profile_accounts: {
+        Row: ProfileAccount;
+        Insert: { id: string } & Partial<Omit<ProfileAccount, "id">>;
+        Update: Partial<
+          Pick<
+            ProfileAccount,
+            "role" | "first_name" | "last_name" | "phone_number"
+          >
+        >;
+        Relationships: [
+          {
+            foreignKeyName: "profile_accounts_id_fkey";
+            columns: ["id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       properties: {
         Row: Property;
         Insert: PropertyInsert;
@@ -198,6 +217,16 @@ export type Database = {
       [_: string]: never;
     };
     Functions: {
+      update_my_profile: {
+        Args: {
+          p_profile_id: string;
+          p_first_name: string | null;
+          p_last_name: string | null;
+          p_phone_number: string | null;
+          p_bio: string | null;
+        };
+        Returns: string;
+      };
       finalize_lease_signature: {
         Args: {
           p_lease_id: string;
@@ -222,44 +251,35 @@ export type Database = {
 
 export type Profile = {
   id: string;
-  role: UserRole;
   full_name: string | null;
+  bio: string | null;
+  avatar_url: string | null;
+};
+
+export type ProfileAccount = {
+  id: string;
+  role: UserRole;
   first_name: string | null;
   last_name: string | null;
   email: string | null;
   phone_number: string | null;
-  bio: string | null;
-  avatar_url: string | null;
   created_at: string;
   updated_at: string;
 };
 
+/** Only use for the signed-in account's own screen, never a counterparty. */
+export type AccountProfile = Profile & ProfileAccount;
+
 export type ProfileInsert = {
   id: string;
-  role?: UserRole;
   full_name?: string | null;
-  first_name?: string | null;
-  last_name?: string | null;
-  email?: string | null;
-  phone_number?: string | null;
   bio?: string | null;
   avatar_url?: string | null;
-  created_at?: string;
-  updated_at?: string;
 };
 
 export type ProfileUpdate = {
-  id?: string;
-  role?: UserRole;
-  full_name?: string | null;
-  first_name?: string | null;
-  last_name?: string | null;
-  email?: string | null;
-  phone_number?: string | null;
   bio?: string | null;
   avatar_url?: string | null;
-  created_at?: string;
-  updated_at?: string;
 };
 
 export type Property = {

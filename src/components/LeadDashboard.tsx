@@ -199,7 +199,7 @@ export default function LeadDashboard({
           `
           *,
           properties!inner(*),
-          profiles(*)
+          profiles(id,full_name,avatar_url)
         `,
         )
         .or(`landlord_id.eq.${user.id},agent_id.eq.${user.id}`, {

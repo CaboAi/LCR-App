@@ -17,7 +17,6 @@ export interface LeaseWithDetails extends Lease {
   renter?: {
     id: string;
     full_name: string | null;
-    email: string | null;
     avatar_url: string | null;
   };
 }
@@ -81,7 +80,6 @@ export async function fetchLeasesByOwner(
         renter:profiles!leases_renter_id_fkey (
           id,
           full_name,
-          email,
           avatar_url
         )
       `,

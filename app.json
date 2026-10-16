@@ -4,11 +4,16 @@
     "slug": "lcr-app",
     "version": "1.0.1",
     "platforms": ["ios", "android", "web"],
-    "sdkVersion": "54.0.0",
+    "sdkVersion": "55.0.0",
     "scheme": "lcr-app",
     "web": {
       "bundler": "metro",
       "output": "single"
-    }
+    },
+    "plugins": [
+      "@react-native-community/datetimepicker",
+      "expo-localization",
+      "expo-router"
+    ]
   }
 }

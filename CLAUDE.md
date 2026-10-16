@@ -6,7 +6,7 @@ Mobile-first rental marketplace for Los Cabos long-term rentals (6-12 months). T
 
 ## Tech Stack
 
-- **Framework:** React Native (Expo 54) + TypeScript
+- **Framework:** React Native (Expo 55) + TypeScript
 - **Web:** react-native-web (deployed to Vercel)
 - **Database/Auth:** Supabase (PostgreSQL + Auth + Realtime + Storage + Edge Functions)
 - **Navigation:** @react-navigation/native + stack (installed, not yet wired up)

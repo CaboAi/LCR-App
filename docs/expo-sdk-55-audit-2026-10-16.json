@@ -1,0 +1,276 @@
+{
+  "recordedAt": "2026-10-16T18:41:21.946Z",
+  "baseRevision": "c044d6b5901779fa54bc79ccc23ebff54e6f24ea",
+  "versions": {
+    "expo": {
+      "before": "54.0.33",
+      "after": "55.0.31"
+    },
+    "expo-router": {
+      "before": "6.0.23",
+      "after": "55.0.18"
+    },
+    "react": {
+      "before": "19.1.0",
+      "after": "19.2.0"
+    },
+    "react-dom": {
+      "before": "19.1.0",
+      "after": "19.2.0"
+    },
+    "react-native": {
+      "before": "0.81.5",
+      "after": "0.83.10"
+    },
+    "@expo/metro-config": {
+      "before": "54.0.14",
+      "after": "55.0.27"
+    },
+    "@react-navigation/native": {
+      "before": "7.1.28",
+      "after": "7.5.1"
+    },
+    "@react-navigation/core": {
+      "before": "7.24.0",
+      "after": "7.24.0"
+    },
+    "@shopify/flash-list": {
+      "before": "2.2.2",
+      "after": "2.0.2"
+    },
+    "jspdf": {
+      "before": "4.2.1",
+      "after": "4.2.1"
+    },
+    "dompurify": {
+      "before": "3.4.17",
+      "after": "3.4.17"
+    },
+    "fflate": {
+      "before": "0.8.3",
+      "after": "0.8.3"
+    }
+  },
+  "counts": {
+    "info": 0,
+    "low": 0,
+    "moderate": 14,
+    "high": 21,
+    "critical": 0,
+    "total": 35
+  },
+  "advisoryPackages": [
+    {
+      "name": "braces",
+      "severity": "high",
+      "range": "*",
+      "nodes": ["node_modules/braces"],
+      "advisories": [
+        {
+          "title": "braces vulnerable to stack-exhaustion denial of service through deeply nested patterns",
+          "url": "https://github.com/advisories/GHSA-vfj7-8cjw-p6xm",
+          "range": "<=3.0.3",
+          "severity": "high"
+        }
+      ]
+    },
+    {
+      "name": "decode-uri-component",
+      "severity": "moderate",
+      "range": "<=0.4.2",
+      "nodes": ["node_modules/decode-uri-component"],
+      "advisories": [
+        {
+          "title": "decode-uri-component: Denial of service via exponential decoding of malformed percent-encoded input",
+          "url": "https://github.com/advisories/GHSA-vcc3-ghjq-m6fr",
+          "range": "<=0.4.2",
+          "severity": "moderate"
+        }
+      ]
+    },
+    {
+      "name": "node-forge",
+      "severity": "high",
+      "range": "*",
+      "nodes": ["node_modules/node-forge"],
+      "advisories": [
+        {
+          "title": "node-forge RSA PKCS#1 v1.5 signature verification accepts extra nested DigestAlgorithm elements",
+          "url": "https://github.com/advisories/GHSA-86w9-cpqp-85rv",
+          "range": "<=1.4.0",
+          "severity": "high"
+        }
+      ]
+    },
+    {
+      "name": "sprintf-js",
+      "severity": "moderate",
+      "range": "*",
+      "nodes": ["node_modules/sprintf-js"],
+      "advisories": [
+        {
+          "title": "sprintf-js vulnerable to denial of service through unbounded precision specifiers",
+          "url": "https://github.com/advisories/GHSA-hp3w-g68c-fv3c",
+          "range": "<=1.1.3",
+          "severity": "moderate"
+        }
+      ]
+    },
+    {
+      "name": "uuid",
+      "severity": "moderate",
+      "range": "<11.1.1",
+      "nodes": ["node_modules/uuid"],
+      "advisories": [
+        {
+          "title": "uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided",
+          "url": "https://github.com/advisories/GHSA-w5hq-g745-h8pq",
+          "range": "<11.1.1",
+          "severity": "moderate"
+        }
+      ]
+    }
+  ],
+  "affectedPackages": [
+    {
+      "name": "@expo/cli",
+      "severity": "high"
+    },
+    {
+      "name": "@expo/code-signing-certificates",
+      "severity": "high"
+    },
+    {
+      "name": "@expo/config",
+      "severity": "moderate"
+    },
+    {
+      "name": "@expo/config-plugins",
+      "severity": "moderate"
+    },
+    {
+      "name": "@expo/local-build-cache-provider",
+      "severity": "moderate"
+    },
+    {
+      "name": "@expo/metro",
+      "severity": "high"
+    },
+    {
+      "name": "@expo/metro-config",
+      "severity": "high"
+    },
+    {
+      "name": "@expo/prebuild-config",
+      "severity": "moderate"
+    },
+    {
+      "name": "@istanbuljs/load-nyc-config",
+      "severity": "moderate"
+    },
+    {
+      "name": "@jest/environment",
+      "severity": "high"
+    },
+    {
+      "name": "@jest/fake-timers",
+      "severity": "high"
+    },
+    {
+      "name": "@jest/transform",
+      "severity": "high"
+    },
+    {
+      "name": "@react-native/community-cli-plugin",
+      "severity": "high"
+    },
+    {
+      "name": "argparse",
+      "severity": "moderate"
+    },
+    {
+      "name": "babel-jest",
+      "severity": "high"
+    },
+    {
+      "name": "babel-plugin-istanbul",
+      "severity": "moderate"
+    },
+    {
+      "name": "braces",
+      "severity": "high"
+    },
+    {
+      "name": "decode-uri-component",
+      "severity": "moderate"
+    },
+    {
+      "name": "expo",
+      "severity": "high"
+    },
+    {
+      "name": "expo-router",
+      "severity": "moderate"
+    },
+    {
+      "name": "jest-environment-node",
+      "severity": "high"
+    },
+    {
+      "name": "jest-haste-map",
+      "severity": "high"
+    },
+    {
+      "name": "jest-message-util",
+      "severity": "high"
+    },
+    {
+      "name": "js-yaml",
+      "severity": "moderate"
+    },
+    {
+      "name": "metro",
+      "severity": "high"
+    },
+    {
+      "name": "metro-config",
+      "severity": "high"
+    },
+    {
+      "name": "metro-file-map",
+      "severity": "high"
+    },
+    {
+      "name": "metro-transform-worker",
+      "severity": "high"
+    },
+    {
+      "name": "micromatch",
+      "severity": "high"
+    },
+    {
+      "name": "node-forge",
+      "severity": "high"
+    },
+    {
+      "name": "query-string",
+      "severity": "moderate"
+    },
+    {
+      "name": "react-native",
+      "severity": "high"
+    },
+    {
+      "name": "sprintf-js",
+      "severity": "moderate"
+    },
+    {
+      "name": "uuid",
+      "severity": "moderate"
+    },
+    {
+      "name": "xcode",
+      "severity": "moderate"
+    }
+  ]
+}

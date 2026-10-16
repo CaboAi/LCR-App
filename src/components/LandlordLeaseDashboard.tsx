@@ -50,7 +50,7 @@ export default function LandlordLeaseDashboard({
           `
           *,
           properties:property_id(id, address, city, landlord_id, agent_id),
-          renter:renter_id(id, full_name, email, avatar_url)
+          renter:renter_id(id, full_name, avatar_url)
         `,
         )
         .order("created_at", { ascending: false });
@@ -91,7 +91,6 @@ export default function LandlordLeaseDashboard({
             renter: {
               id: "demo-renter-1",
               full_name: "Sarah Johnson",
-              email: "sarah@example.com",
               avatar_url: null,
             },
           },
@@ -109,7 +108,7 @@ export default function LandlordLeaseDashboard({
             `
             *,
             properties:property_id(id, address, city, landlord_id, agent_id),
-            renter:renter_id(id, full_name, email, avatar_url)
+            renter:renter_id(id, full_name, avatar_url)
           `,
           )
           .order("created_at", { ascending: false });

@@ -1,0 +1,118 @@
+{
+  "passed": true,
+  "checks": 19,
+  "results": [
+    {
+      "name": "navigation retains listing and lease route IDs",
+      "passed": true
+    },
+    {
+      "name": "navigation retains bilingual text and repeated query values",
+      "passed": true
+    },
+    {
+      "name": "navigation handles long malformed UTF-8 queries promptly",
+      "passed": true,
+      "detail": {
+        "elapsedMs": 0.699999988079071
+      }
+    },
+    {
+      "name": "installed PDF security versions reach the browser",
+      "passed": true,
+      "detail": {
+        "jspdf": "4.2.1",
+        "dompurify": "3.4.17"
+      }
+    },
+    {
+      "name": "en selector signed DOM",
+      "passed": true
+    },
+    {
+      "name": "en direct renderer signed DOM",
+      "passed": true
+    },
+    {
+      "name": "en unsigned preview DOM",
+      "passed": true
+    },
+    {
+      "name": "es selector signed DOM",
+      "passed": true
+    },
+    {
+      "name": "es direct renderer signed DOM",
+      "passed": true
+    },
+    {
+      "name": "es unsigned preview DOM",
+      "passed": true
+    },
+    {
+      "name": "real canvas PNG validates and decodes",
+      "passed": true,
+      "detail": {
+        "bytes": 3334,
+        "width": 240,
+        "height": 80
+      }
+    },
+    {
+      "name": "upload uses the exact validated PNG bytes",
+      "passed": true,
+      "detail": {
+        "bytes": 3334,
+        "path": "20000000-0000-4000-8000-000000000001/versions/50000000-0000-4000-8000-000000000001/signature.png"
+      }
+    },
+    {
+      "name": "invalid signature 1 rejected before DOM/upload",
+      "passed": true
+    },
+    {
+      "name": "invalid signature 2 rejected before DOM/upload",
+      "passed": true
+    },
+    {
+      "name": "invalid signature 3 rejected before DOM/upload",
+      "passed": true
+    },
+    {
+      "name": "en actual PDF conversion and sink cleanup",
+      "passed": true,
+      "detail": {
+        "bytes": 843448,
+        "pages": 2,
+        "images": 2,
+        "canvasWidth": 1600,
+        "canvasHeight": 3178,
+        "nonwhiteSamples": 86742,
+        "signatureBlueSamples": 336,
+        "type": "application/pdf"
+      }
+    },
+    {
+      "name": "es actual PDF conversion and sink cleanup",
+      "passed": true,
+      "detail": {
+        "bytes": 918532,
+        "pages": 2,
+        "images": 2,
+        "canvasWidth": 1600,
+        "canvasHeight": 3178,
+        "nonwhiteSamples": 94053,
+        "signatureBlueSamples": 336,
+        "type": "application/pdf"
+      }
+    },
+    {
+      "name": "PDF failure removes the real offscreen container",
+      "passed": true
+    },
+    {
+      "name": "no injection event or unexpected local resource request",
+      "passed": true
+    }
+  ]
+}

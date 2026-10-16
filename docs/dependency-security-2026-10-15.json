@@ -1,0 +1,436 @@
+{
+  "date": "2026-10-15",
+  "baseline": "2002c1ce9b3786fd175b3ecfc4cb2545acf43c24",
+  "before": {
+    "info": 0,
+    "low": 1,
+    "moderate": 18,
+    "high": 33,
+    "critical": 3,
+    "total": 55
+  },
+  "after": {
+    "info": 0,
+    "low": 0,
+    "moderate": 17,
+    "high": 23,
+    "critical": 0,
+    "total": 40
+  },
+  "changes": [
+    {
+      "path": "node_modules/@babel/compat-data",
+      "before": "7.29.0",
+      "after": "7.29.7"
+    },
+    {
+      "path": "node_modules/@babel/core",
+      "before": "7.29.0",
+      "after": "7.29.7"
+    },
+    {
+      "path": "node_modules/@babel/core/node_modules/@babel/code-frame",
+      "before": "7.29.0",
+      "after": "7.29.7"
+    },
+    {
+      "path": "node_modules/@babel/generator",
+      "before": "7.29.1",
+      "after": "7.29.8"
+    },
+    {
+      "path": "node_modules/@babel/helper-compilation-targets",
+      "before": "7.28.6",
+      "after": "7.29.7"
+    },
+    {
+      "path": "node_modules/@babel/helper-globals",
+      "before": "7.28.0",
+      "after": "7.29.7"
+    },
+    {
+      "path": "node_modules/@babel/helper-module-imports",
+      "before": "7.28.6",
+      "after": "7.29.7"
+    },
+    {
+      "path": "node_modules/@babel/helper-module-transforms",
+      "before": "7.28.6",
+      "after": "7.29.7"
+    },
+    {
+      "path": "node_modules/@babel/helper-string-parser",
+      "before": "7.27.1",
+      "after": "7.29.7"
+    },
+    {
+      "path": "node_modules/@babel/helper-validator-identifier",
+      "before": "7.28.5",
+      "after": "7.29.7"
+    },
+    {
+      "path": "node_modules/@babel/helper-validator-option",
+      "before": "7.27.1",
+      "after": "7.29.7"
+    },
+    {
+      "path": "node_modules/@babel/helpers",
+      "before": "7.28.6",
+      "after": "7.29.10"
+    },
+    {
+      "path": "node_modules/@babel/parser",
+      "before": "7.29.0",
+      "after": "7.29.9"
+    },
+    {
+      "path": "node_modules/@babel/template",
+      "before": "7.28.6",
+      "after": "7.29.7"
+    },
+    {
+      "path": "node_modules/@babel/template/node_modules/@babel/code-frame",
+      "before": "7.29.0",
+      "after": "7.29.7"
+    },
+    {
+      "path": "node_modules/@babel/traverse",
+      "before": "7.29.0",
+      "after": "7.29.10"
+    },
+    {
+      "path": "node_modules/@babel/traverse/node_modules/@babel/code-frame",
+      "before": "7.29.0",
+      "after": "7.29.7"
+    },
+    {
+      "path": "node_modules/@babel/types",
+      "before": "7.29.0",
+      "after": "7.29.8"
+    },
+    {
+      "path": "node_modules/@istanbuljs/load-nyc-config/node_modules/js-yaml",
+      "before": "3.14.2",
+      "after": "3.15.2"
+    },
+    {
+      "path": "node_modules/@react-native/dev-middleware/node_modules/ws",
+      "before": "6.2.3",
+      "after": "6.2.6"
+    },
+    {
+      "path": "node_modules/@xmldom/xmldom",
+      "before": "0.8.11",
+      "after": "0.8.15"
+    },
+    {
+      "path": "node_modules/anymatch/node_modules/picomatch",
+      "before": "2.3.1",
+      "after": "2.3.2"
+    },
+    {
+      "path": "node_modules/baseline-browser-mapping",
+      "before": "2.9.19",
+      "after": "2.11.29"
+    },
+    {
+      "path": "node_modules/brace-expansion",
+      "before": "2.0.2",
+      "after": "2.1.7"
+    },
+    {
+      "path": "node_modules/browserslist",
+      "before": "4.28.1",
+      "after": "4.29.3"
+    },
+    {
+      "path": "node_modules/caniuse-lite",
+      "before": "1.0.30001769",
+      "after": "1.0.30001816"
+    },
+    {
+      "path": "node_modules/compression",
+      "before": "1.8.1",
+      "after": "1.8.2"
+    },
+    {
+      "path": "node_modules/dompurify",
+      "before": "3.3.1",
+      "after": "3.4.17"
+    },
+    {
+      "path": "node_modules/electron-to-chromium",
+      "before": "1.5.286",
+      "after": "1.5.456"
+    },
+    {
+      "path": "node_modules/fflate",
+      "before": "0.8.2",
+      "after": "0.8.3"
+    },
+    {
+      "path": "node_modules/glob/node_modules/balanced-match",
+      "before": "4.0.2",
+      "after": "4.0.4"
+    },
+    {
+      "path": "node_modules/glob/node_modules/brace-expansion",
+      "before": "5.0.2",
+      "after": "5.0.12"
+    },
+    {
+      "path": "node_modules/glob/node_modules/minimatch",
+      "before": "10.2.0",
+      "after": "10.2.6"
+    },
+    {
+      "path": "node_modules/jest-util/node_modules/picomatch",
+      "before": "2.3.1",
+      "after": "2.3.2"
+    },
+    {
+      "path": "node_modules/jspdf",
+      "before": "4.1.0",
+      "after": "4.2.1"
+    },
+    {
+      "path": "node_modules/metro/node_modules/ws",
+      "before": "7.5.10",
+      "after": "7.5.13"
+    },
+    {
+      "path": "node_modules/micromatch/node_modules/picomatch",
+      "before": "2.3.1",
+      "after": "2.3.2"
+    },
+    {
+      "path": "node_modules/minimatch",
+      "before": "9.0.5",
+      "after": "9.0.9"
+    },
+    {
+      "path": "node_modules/nanoid",
+      "before": "3.3.11",
+      "after": "3.3.20"
+    },
+    {
+      "path": "node_modules/node-forge",
+      "before": "1.3.3",
+      "after": "1.4.0"
+    },
+    {
+      "path": "node_modules/node-releases",
+      "before": "2.0.27",
+      "after": "2.0.59"
+    },
+    {
+      "path": "node_modules/picomatch",
+      "before": "3.0.1",
+      "after": "3.0.2"
+    },
+    {
+      "path": "node_modules/react-devtools-core/node_modules/ws",
+      "before": "7.5.10",
+      "after": "7.5.13"
+    },
+    {
+      "path": "node_modules/react-native/node_modules/ws",
+      "before": "6.2.3",
+      "after": "6.2.6"
+    },
+    {
+      "path": "node_modules/shell-quote",
+      "before": "1.8.3",
+      "after": "1.12.0"
+    },
+    {
+      "path": "node_modules/source-map-js",
+      "before": "1.2.1",
+      "after": "1.2.2"
+    },
+    {
+      "path": "node_modules/tar",
+      "before": "7.5.7",
+      "after": "7.5.22"
+    },
+    {
+      "path": "node_modules/test-exclude/node_modules/brace-expansion",
+      "before": "1.1.12",
+      "after": "1.1.21"
+    },
+    {
+      "path": "node_modules/test-exclude/node_modules/minimatch",
+      "before": "3.1.2",
+      "after": "3.1.5"
+    },
+    {
+      "path": "node_modules/tinyglobby/node_modules/picomatch",
+      "before": "4.0.3",
+      "after": "4.0.7"
+    },
+    {
+      "path": "node_modules/undici",
+      "before": "6.23.0",
+      "after": "6.29.1"
+    },
+    {
+      "path": "node_modules/update-browserslist-db",
+      "before": "1.2.3",
+      "after": "1.3.4"
+    },
+    {
+      "path": "node_modules/ws",
+      "before": "8.19.0",
+      "after": "8.22.0"
+    },
+    {
+      "path": "node_modules/yaml",
+      "before": "2.8.2",
+      "after": "2.9.1"
+    }
+  ],
+  "remainingRoots": [
+    {
+      "name": "braces",
+      "severity": "high",
+      "version": "3.0.3",
+      "nodes": ["node_modules/braces"],
+      "advisories": [
+        {
+          "title": "braces vulnerable to stack-exhaustion denial of service through deeply nested patterns",
+          "url": "https://github.com/advisories/GHSA-vfj7-8cjw-p6xm",
+          "range": "<=3.0.3"
+        }
+      ],
+      "fix": {
+        "name": "expo",
+        "version": "44.0.6",
+        "isSemVerMajor": true
+      }
+    },
+    {
+      "name": "decode-uri-component",
+      "severity": "moderate",
+      "version": "0.2.2",
+      "nodes": ["node_modules/decode-uri-component"],
+      "advisories": [
+        {
+          "title": "decode-uri-component: Denial of service via exponential decoding of malformed percent-encoded input",
+          "url": "https://github.com/advisories/GHSA-vcc3-ghjq-m6fr",
+          "range": "<=0.4.2"
+        }
+      ],
+      "fix": {
+        "name": "expo-router",
+        "version": "58.0.20",
+        "isSemVerMajor": true
+      }
+    },
+    {
+      "name": "image-size",
+      "severity": "high",
+      "version": "1.2.1",
+      "nodes": ["node_modules/image-size"],
+      "advisories": [
+        {
+          "title": "image-size: JXL and HEIF parsers allow denial of service through infinite loops",
+          "url": "https://github.com/advisories/GHSA-5p2g-fcmc-qvqq",
+          "range": ">=1.2.0 <=2.0.2"
+        },
+        {
+          "title": "image-size: ICNS parser allows denial of service through an infinite loop",
+          "url": "https://github.com/advisories/GHSA-w3rx-r6r6-pgpr",
+          "range": ">=0.6.3 <=2.0.2"
+        }
+      ],
+      "fix": true
+    },
+    {
+      "name": "node-forge",
+      "severity": "high",
+      "version": "1.4.0",
+      "nodes": ["node_modules/node-forge"],
+      "advisories": [
+        {
+          "title": "node-forge RSA PKCS#1 v1.5 signature verification accepts extra nested DigestAlgorithm elements",
+          "url": "https://github.com/advisories/GHSA-86w9-cpqp-85rv",
+          "range": "<=1.4.0"
+        }
+      ],
+      "fix": {
+        "name": "expo",
+        "version": "44.0.6",
+        "isSemVerMajor": true
+      }
+    },
+    {
+      "name": "postcss",
+      "severity": "high",
+      "version": "8.4.49",
+      "nodes": ["node_modules/postcss"],
+      "advisories": [
+        {
+          "title": "PostCSS has XSS via Unescaped </style> in its CSS Stringify Output",
+          "url": "https://github.com/advisories/GHSA-qx2v-qp2m-jg93",
+          "range": "<8.5.10"
+        },
+        {
+          "title": "PostCSS: Arbitrary file read and information disclosure via attacker-controlled sourceMappingURL in CSS comments",
+          "url": "https://github.com/advisories/GHSA-6g55-p6wh-862q",
+          "range": "<=8.5.11"
+        },
+        {
+          "title": "PostCSS: incomplete fix of GHSA-6g55-p6wh-862q — attacker-controlled sourceMappingURL reads arbitrary .map files when `from` is unset",
+          "url": "https://github.com/advisories/GHSA-fxqj-rqcc-2cmp",
+          "range": "<=8.5.22"
+        },
+        {
+          "title": "PostCSS: Path Traversal in Previous Source Map Auto-Loading (sourceMappingURL) leads to Arbitrary .map File Disclosure",
+          "url": "https://github.com/advisories/GHSA-r28c-9q8g-f849",
+          "range": "<=8.5.17"
+        }
+      ],
+      "fix": {
+        "name": "expo",
+        "version": "44.0.6",
+        "isSemVerMajor": true
+      }
+    },
+    {
+      "name": "sprintf-js",
+      "severity": "moderate",
+      "version": "1.0.3",
+      "nodes": ["node_modules/sprintf-js"],
+      "advisories": [
+        {
+          "title": "sprintf-js vulnerable to denial of service through unbounded precision specifiers",
+          "url": "https://github.com/advisories/GHSA-hp3w-g68c-fv3c",
+          "range": "<=1.1.3"
+        }
+      ],
+      "fix": {
+        "name": "react-native",
+        "version": "0.88.0",
+        "isSemVerMajor": true
+      }
+    },
+    {
+      "name": "uuid",
+      "severity": "moderate",
+      "version": "7.0.3",
+      "nodes": ["node_modules/uuid"],
+      "advisories": [
+        {
+          "title": "uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided",
+          "url": "https://github.com/advisories/GHSA-w5hq-g745-h8pq",
+          "range": "<11.1.1"
+        }
+      ],
+      "fix": {
+        "name": "expo",
+        "version": "44.0.6",
+        "isSemVerMajor": true
+      }
+    }
+  ]
+}

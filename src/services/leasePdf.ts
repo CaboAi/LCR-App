@@ -6,7 +6,9 @@ export async function generateLeasePdf(
   locale: string,
 ): Promise<Blob> {
   const html = getLeaseTemplate(locale, data);
-  const html2pdf = (await import("html2pdf.js")).default;
+  // The package's dist entry embeds old jsPDF/DOMPurify copies. Build its source
+  // so the app actually uses the security versions in our lockfile.
+  const html2pdf = (await import("html2pdf.js/src/index.js")).default;
   const wrapper = document.createElement("div");
   wrapper.style.position = "absolute";
   wrapper.style.left = "-9999px";

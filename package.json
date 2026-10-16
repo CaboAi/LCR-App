@@ -5,7 +5,7 @@
   "main": "expo-router/entry",
   "scripts": {
     "build": "expo export --platform web",
-    "test": "node scripts/run-tests.cjs",
+    "test": "node scripts/run-tests.cjs && node scripts/test-pdf-dependencies.mjs",
     "supabase:login": "npx supabase login",
     "supabase:link": "node scripts/supabase-env.js link",
     "supabase:push": "npx supabase db push",
@@ -18,7 +18,8 @@
     "test:lifecycle": "node scripts/test-lease-lifecycle.mjs",
     "test:demo-schema": "node scripts/test-demo-schema.mjs",
     "test:cleanup": "node scripts/test-photo-cleanup.mjs",
-    "test:privacy": "node scripts/test-profile-privacy.mjs"
+    "test:privacy": "node scripts/test-profile-privacy.mjs",
+    "test:pdf-runtime": "node scripts/test-pdf-dependencies.mjs && node scripts/test-lease-template-browser.mjs --check"
   },
   "keywords": [],
   "author": "",
@@ -70,6 +71,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.16",
     "@types/react-signature-canvas": "^1.0.7",
+    "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~10.0.0",
     "prettier": "^3.9.10",

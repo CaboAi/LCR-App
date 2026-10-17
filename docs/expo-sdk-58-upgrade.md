@@ -22,6 +22,8 @@ Align Expo modules, React types, Reanimated/Worklets, FlashList, native UI depen
 
 Remove unused TypeScript `baseUrl`, which fails under TypeScript 6. Explicitly load React, Node 24 and Expo types. Update the tab-label color annotation and replace the removed `absoluteFillObject` alias with equivalent `absoluteFill`. SDK 58 changes [web safe-area handling](https://docs.expo.dev/router/migrate/sdk-57-to-58/); root CSS now applies the four browser `safe-area-inset-*` values. No native safe-area opt-out is introduced.
 
+The first Vercel preview failed during `npm ci`: local global npm configuration had skipped peer resolution, leaving optional React Native Metro peers absent from the lockfile. Default resolution also exposed the old translation packages' TypeScript-5-only peer ranges. Update **i18next 25.8.6 → 25.10.10** and **react-i18next 16.5.4 → 16.6.6**, remaining on their existing major versions with declared TypeScript 6 support. Regenerate the complete peer graph and add repository `.npmrc` with `legacy-peer-deps=false`, so local installs use the same behavior as Vercel without changing the user's global configuration. No force or peer-resolution bypass is used.
+
 Navigation regression checks now bundle the **actual Expo Router incoming parser and serializer**, including the real configuration validator. They reject the legacy navigation copy, `query-string` and `decode-uri-component` in the graph. Thirteen assertions cover route IDs, bilingual Unicode, repeated values, round-tripping, malformed queries and invalid configuration. The incoming graph has nine modules.
 
 The browser PDF fixture uses this same parser. TypeScript 6 exposed its fake HTML-to-PDF module's ESM/CommonJS bridge mismatch; repair that fixture with an explicit ESM marker and interoperability setting. Production PDF service code and PDF dependency versions remain unchanged.
@@ -34,7 +36,7 @@ Final lint reports **zero errors and 78 warnings: 37 existing warnings plus 41 c
 
 ## Security result
 
-The [audit snapshot](expo-sdk-58-audit-2026-10-16.json) records **35 → 21 affected dependency packages**, now **14 high, seven moderate and zero critical**. Counts include propagated findings, not unique vulnerabilities. Five underlying advisory packages become three: `decode-uri-component` and `sprintf-js` are absent. Remaining underlying findings:
+The [audit snapshot](expo-sdk-58-audit-2026-10-16.json) records **35 → 27 affected dependency packages**, now **20 high, seven moderate and zero critical**. Counts include propagated findings, not unique vulnerabilities. The preliminary SDK 58 graph reported 21; completing Metro's optional peers adds six propagated findings, with no additional underlying advisory package. Five underlying advisory packages become three: `decode-uri-component` and `sprintf-js` are absent. Remaining underlying findings:
 
 | Package      | Dependency path               |
 | ------------ | ----------------------------- |
@@ -46,7 +48,7 @@ This is not a clean security audit. Registry audits also miss vendored code, whi
 
 ## Verification
 
-- Clean `npm ci --prefer-offline` passes; Node **24.18.0**, npm **11.16.0**.
+- Clean `npm ci --prefer-offline` passes with peer resolution enabled by repository configuration; Node **24.18.0**, npm **11.16.0**.
 - Expo Doctor: **20/20**, with no ignored checks.
 - Typecheck, **445 unit tests**, PDF dependency-graph check and **13 real Router assertions** pass after the clean install.
 - Lint: **0 errors / 78 warnings**, with the policy and evidence above.

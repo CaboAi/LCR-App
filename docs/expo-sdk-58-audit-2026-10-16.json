@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-10-17T00:23:03.091Z",
+  "recordedAt": "2026-10-17T01:24:12.402Z",
   "baseRevision": "6f835adafb9af757b044b84d9d4c20abfd5c6b30",
   "versions": {
     "expo": {
@@ -105,9 +105,9 @@
     "info": 0,
     "low": 0,
     "moderate": 7,
-    "high": 14,
+    "high": 20,
     "critical": 0,
-    "total": 21
+    "total": 27
   },
   "advisoryPackages": [
     {
@@ -191,7 +191,19 @@
       "severity": "moderate"
     },
     {
+      "name": "@react-native-community/datetimepicker",
+      "severity": "high"
+    },
+    {
       "name": "@react-native/community-cli-plugin",
+      "severity": "high"
+    },
+    {
+      "name": "@react-native/metro-config",
+      "severity": "high"
+    },
+    {
+      "name": "@react-native/virtualized-lists",
       "severity": "high"
     },
     {
@@ -200,6 +212,10 @@
     },
     {
       "name": "expo",
+      "severity": "high"
+    },
+    {
+      "name": "expo-modules-core",
       "severity": "high"
     },
     {
@@ -228,6 +244,14 @@
     },
     {
       "name": "react-native",
+      "severity": "high"
+    },
+    {
+      "name": "react-native-reanimated",
+      "severity": "high"
+    },
+    {
+      "name": "react-native-worklets",
       "severity": "high"
     },
     {

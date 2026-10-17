@@ -1,5 +1,12 @@
 # Current implementation
 
+Original Step 12a adds [separate checks and CI](docs/checks-and-ci.md): frontend
+checks retain their existing scope, all four Edge entrypoints pass Deno checks,
+and 98 native backend tests include the production adapters. Frozen backend
+dependencies and three independent GitHub Actions jobs cover frontend, database
+models and Edge functions without hosted credentials or deployment commands.
+Generated schema types and service/query repair remain Step 12b/12c.
+
 October 17, 2026 source checkpoint: PRs #12 and #13 are included in `main` at
 `b91c245c0c9435b8f1a7cba7150bd104ce939f85`. Original Step 10's compatible dependency
 repairs and framework follow-ups are shipped; the two unresolved tooling advisory

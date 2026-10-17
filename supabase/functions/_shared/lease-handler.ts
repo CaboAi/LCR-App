@@ -1,10 +1,11 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.95.3";
+import type { Database as GeneratedDatabase } from "../../../src/types/database.generated.ts";
 
 export type LeaseDependencies = {
   getAuthUser(
     token: string,
   ): Promise<{ id: string; is_anonymous?: boolean } | null>;
-  getAdminClient(): Pick<SupabaseClient, "from">;
+  getAdminClient(): Pick<SupabaseClient<GeneratedDatabase>, "from">;
   executionEnabled: boolean;
 };
 
@@ -116,7 +117,7 @@ export function createLeaseExecutionHandler(deps: LeaseDependencies) {
           status: "sent_for_signature",
           start_date: start.toISOString().split("T")[0],
           end_date: end.toISOString().split("T")[0],
-        })
+        } satisfies GeneratedDatabase["public"]["Tables"]["leases"]["Insert"])
         .select()
         .single();
       if (leaseError || !lease)

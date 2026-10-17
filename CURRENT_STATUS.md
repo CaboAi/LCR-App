@@ -1,5 +1,13 @@
 # Current implementation
 
+The second Step 12b package aligns lease Auth/admin factories, query projections,
+insert payload and returned rows with the generated schema. Compile-only query
+contracts and seven native SDK transport tests preserve server-derived lease terms,
+owner/assigned-agent authorization, private renter lookups and the closed gate.
+See [generated types and lease-query verification](docs/generated-database-types.md).
+Frontend/domain and rate-limiter alignment remain Step 12b work; no schema or
+hosted setting changed.
+
 The first Step 12b package adds [generated public-schema types](docs/generated-database-types.md)
 from a fresh 43-migration native local replay and types the cleanup/account-deletion
 RPC boundary. Curated frontend/domain and profile-update restrictions remain

@@ -26,6 +26,7 @@ jobs:
           node-version: "24.18.0"
           cache: npm
       - run: npm ci
+      - run: npm run types:check
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run i18n:check

@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit",
     "typecheck:frontend": "npm run typecheck",
     "typecheck:edge": "deno task --config supabase/functions/deno.json check",
+    "types:check": "node scripts/check-generated-types.mjs",
     "test:edge": "deno task --config supabase/functions/deno.json test",
     "lint": "eslint app src scripts",
     "test:lifecycle": "node scripts/test-lease-lifecycle.mjs",

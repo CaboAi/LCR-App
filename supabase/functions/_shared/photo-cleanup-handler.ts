@@ -6,13 +6,12 @@ import {
   deletionJson,
 } from "./deletion-http.ts";
 
-export type CleanupId = string & { readonly __cleanupId: unique symbol };
-export type CleanupJob = {
-  id: CleanupId;
-  claim_token: CleanupId;
-  bucket: "property-photos" | "avatars";
-  prefix: string;
-};
+import type { Database as GeneratedDatabase } from "../../../src/types/database.generated.ts";
+
+// RPC transport fields stay raw until the existing job checks below validate
+// UUIDs, bucket, and canonical prefix before any Storage call.
+export type CleanupJob =
+  GeneratedDatabase["public"]["Functions"]["claim_photo_cleanup"]["Returns"][number];
 export type CleanupDependencies = {
   authenticate(token: string): Promise<{ id: string } | "worker" | null>;
   claim(

@@ -30,6 +30,8 @@ async function transportTest(
     blocked?: boolean;
     deleteFailure?: boolean;
     storageFailure?: boolean;
+    invalidBucket?: boolean;
+    networkFailure?: boolean;
   },
   run: (
     result: Response,
@@ -87,10 +89,14 @@ async function transportTest(
     }
     if (url.pathname === "/rest/v1/rpc/claim_photo_cleanup") {
       assert.deepEqual(body, {
-        p_property_id: account || options.worker ? null : property,
-        p_owner_id: options.worker ? null : owner,
+        ...(account || options.worker ? {} : { p_property_id: property }),
+        ...(options.worker ? {} : { p_owner_id: owner }),
       });
-      return json(claims++ === 0 ? [job] : []);
+      return json(
+        claims++ === 0
+          ? [{ ...job, bucket: options.invalidBucket ? "leases" : job.bucket }]
+          : [],
+      );
     }
     if (url.pathname === "/rest/v1/rpc/photo_cleanup_paths") {
       assert.deepEqual(body, {
@@ -101,14 +107,16 @@ async function transportTest(
     }
     if (url.pathname === "/rest/v1/rpc/photo_cleanup_pending") {
       assert.deepEqual(body, {
-        p_property_id: account || options.worker ? null : property,
-        p_owner_id: options.worker ? null : owner,
+        ...(account || options.worker ? {} : { p_property_id: property }),
+        ...(options.worker ? {} : { p_owner_id: owner }),
       });
       return json(false);
     }
     if (url.pathname === "/storage/v1/object/property-photos") {
       assert.equal(req.method, "DELETE");
       assert.deepEqual(body, { prefixes: [`${job.prefix}photo.png`] });
+      if (options.networkFailure)
+        throw new TypeError("Synthetic Storage transport failure");
       return options.storageFailure
         ? json({ message: "synthetic failure" }, 500)
         : json([{ name: `${job.prefix}photo.png` }]);
@@ -117,9 +125,19 @@ async function transportTest(
       assert.deepEqual(body, {
         p_job_id: job.id,
         p_claim_token: job.claim_token,
-        p_failed: options.storageFailure ?? false,
+        p_failed:
+          options.storageFailure ||
+          options.networkFailure ||
+          options.invalidBucket ||
+          false,
       });
-      return json(!options.storageFailure);
+      return json(
+        !(
+          options.storageFailure ||
+          options.networkFailure ||
+          options.invalidBucket
+        ),
+      );
     }
     throw new Error(`Unexpected local transport path: ${url.pathname}`);
   };
@@ -196,6 +214,44 @@ Deno.test(
     await transportTest({ storageFailure: true }, async (result, calls) => {
       assert.equal(result.status, 202);
       assert.equal(calls.at(-1)?.path, "/rest/v1/rpc/finish_photo_cleanup");
+    });
+  },
+);
+Deno.test(
+  "runtime invalid claimed bucket is retried before any enumeration or Storage call",
+  async () => {
+    await transportTest({ invalidBucket: true }, async (result, calls) => {
+      assert.equal(result.status, 202);
+      assert.deepEqual(
+        calls.map((call) => call.path),
+        [
+          "/auth/v1/user",
+          "/rest/v1/rpc/claim_photo_cleanup",
+          "/rest/v1/rpc/finish_photo_cleanup",
+        ],
+      );
+      assert.deepEqual(calls.at(-1)?.body, {
+        p_job_id: job.id,
+        p_claim_token: job.claim_token,
+        p_failed: true,
+      });
+    });
+  },
+);
+Deno.test(
+  "runtime Storage transport rejection records retry without successful acknowledgement",
+  async () => {
+    await transportTest({ networkFailure: true }, async (result, calls) => {
+      assert.equal(result.status, 202);
+      assert.equal(
+        calls.filter((call) => call.path.startsWith("/storage/")).length,
+        1,
+      );
+      assert.deepEqual(calls.at(-1)?.body, {
+        p_job_id: job.id,
+        p_claim_token: job.claim_token,
+        p_failed: true,
+      });
     });
   },
 );

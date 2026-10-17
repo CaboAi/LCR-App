@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { uploadPair, finalize } from "./test-lease-lifecycle.mjs";
+import { applyTestMigration } from "./apply-test-migration.mjs";
 
 const source = (path) =>
   readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -44,14 +45,7 @@ async function actor(
   }
 }
 async function apply(path) {
-  await db.exec("BEGIN");
-  try {
-    await db.exec(source(path));
-    await db.exec("COMMIT");
-  } catch (error) {
-    await db.exec("ROLLBACK");
-    throw error;
-  }
+  await applyTestMigration(db, source(path));
 }
 try {
   await db.exec(source("supabase/tests/fixtures/demo-foundation.sql"));

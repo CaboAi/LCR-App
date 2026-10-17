@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { PGlite } from "@electric-sql/pglite";
+import { applyTestMigration } from "./apply-test-migration.mjs";
 
 const root = new URL("../", import.meta.url);
 const source = (path) => readFileSync(new URL(path, root), "utf8");
@@ -48,12 +49,9 @@ try {
       );
       modeledStatements.push({ migration: name, statement: extension });
     }
-    await db.exec("BEGIN");
     try {
-      await db.exec(sql);
-      await db.exec("COMMIT");
+      await applyTestMigration(db, sql);
     } catch (error) {
-      await db.exec("ROLLBACK");
       throw new Error(
         `Migration ${name} failed after ${completed.length} files (${error.code}): ${error.message}`,
         { cause: error },

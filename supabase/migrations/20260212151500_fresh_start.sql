@@ -1,3 +1,5 @@
+BEGIN;
+
 -- ---------------------------------------------------------------------------
 -- RESET SCRIPT
 -- WARNING: This will delete all data in 'leases', 'properties', and 'profiles'.
@@ -162,3 +164,5 @@ USING (
     AND (p.landlord_id = auth.uid() OR p.agent_id = auth.uid())
   )
 );
+
+COMMIT;

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import test from "node:test";
+import { applyTestMigration } from "./apply-test-migration.mjs";
 
 const root = new URL("../", import.meta.url);
 const source = (file) => readFileSync(new URL(file, root), "utf8");
@@ -10,14 +11,7 @@ const files = readdirSync(new URL("supabase/migrations/", root))
   .filter((file) => file.endsWith(".sql"))
   .sort();
 const apply = async (db, file) => {
-  await db.exec("BEGIN");
-  try {
-    await db.exec(source("supabase/migrations/" + file));
-    await db.exec("COMMIT");
-  } catch (error) {
-    await db.exec("ROLLBACK");
-    throw error;
-  }
+  await applyTestMigration(db, source("supabase/migrations/" + file));
 };
 async function historical() {
   const db = new PGlite();

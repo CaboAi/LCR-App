@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
+import { applyTestMigration } from "./apply-test-migration.mjs";
 
 const migration = (name) =>
   readFileSync(
@@ -25,14 +26,7 @@ async function foundation() {
 }
 
 async function runReset(db) {
-  await db.exec("BEGIN");
-  try {
-    await db.exec(reset);
-    await db.exec("COMMIT");
-  } catch (error) {
-    await db.exec("ROLLBACK");
-    throw error;
-  }
+  await applyTestMigration(db, reset);
 }
 
 async function retainedState(db) {

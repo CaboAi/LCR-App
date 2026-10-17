@@ -1,16 +1,24 @@
 # Current implementation
 
-October 16, 2026 source checkpoint: PRs #12 and #13 are included in `main` at
+October 17, 2026 source checkpoint: PRs #12 and #13 are included in `main` at
 `b91c245c0c9435b8f1a7cba7150bd104ce939f85`. Original Step 10's compatible dependency
 repairs and framework follow-ups are shipped; the two unresolved tooling advisory
 packages have no published patch. See [tooling security](docs/tooling-dependency-security.md).
 
-Original Step 11 is in progress: [migration replay](docs/migration-replay.md)
+Original Step 11 source replay acceptance is complete: [migration replay](docs/migration-replay.md)
 passes all 43 migrations in the explicit local provider model, preserves populated
 historical data, refuses destructive reset with existing accounts, and disables
-unsafe seed/setup shortcuts. Actual Docker-backed provider verification and the
-existing hosted catalog/ledger transition remain pending. This source checkpoint
-does not apply migrations or change a hosted project. Hosted privacy verification
+unsafe seed/setup shortcuts. Native clean replay also passes all 43 migrations on
+an isolated Docker-backed Supabase stack (PostgreSQL 17.11, pg_net 0.20.4), without
+SQL substitutions or provider fixtures. Twenty-two actual local Auth/PostgREST/
+Storage checks pass, with fixture cleanup complete. Real CLI testing exposed the
+absence of implicit migration transactions; source transaction boundaries and the
+shared harness were corrected. Populated native forward acceptance also passes:
+12 staging checks, four unchanged remaining files applied by the local CLI, and
+21 verification assertions, including real Auth-table provisioning/email hooks.
+See the [native evidence](docs/migration-replay-provider-evidence-2026-10-17.json).
+The existing hosted catalog/ledger transition remains a separate required review
+before any rollout. No hosted project or background schedule was changed. Hosted privacy verification
 documentation remains separately tracked in open PR #8.
 
 ## Historical rollout notes

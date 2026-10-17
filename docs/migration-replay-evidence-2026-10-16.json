@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-10-17T05:11:19.671Z",
+  "recordedAt": "2026-10-17T16:23:41.314Z",
   "baseRevision": "b91c245c0c9435b8f1a7cba7150bd104ce939f85",
   "passed": true,
   "mode": "PGlite provider model; pg_net installation modeled, HTTP/Auth/Storage services unverified",
@@ -22,7 +22,7 @@
     },
     {
       "name": "20260212151500_fresh_start.sql",
-      "sha256": "1f643571076d9246daccf497773aae4fb3eae2505084252273aa5fc634c366ed"
+      "sha256": "bd2b5e2f5c460b965ea7684640f693fcfabde66fb4d33908dd71bb89acedf5e0"
     },
     {
       "name": "20260212223400_add_available_from.sql",
@@ -178,26 +178,36 @@
     },
     {
       "name": "20261014024950_trusted_photo_cleanup.sql",
-      "sha256": "dd2556bf289a9fba17a3e499600e5a03557a808fff5d7576a3b1bcbdb2946596"
+      "sha256": "9db2b910a0375622554b40dbe1d11e81ee5063b12c300f436ff7df1fd8fbdbd4"
     },
     {
       "name": "20261016004001_profile_contact_privacy.sql",
-      "sha256": "1a223c80c36022873dd7f025bb25fbd3d1f7960dfb6587ff95fc4a5acd7a7dae"
+      "sha256": "58ccf44f1983764dd4e551314db9a60470d90a7a1d96a243f73caa351482bb95"
     }
   ],
   "historicalCorrections": [
     {
       "name": "20260212151500_fresh_start.sql",
       "beforeSha256": "83925c4c747cedb0082d1f743fa2eeccf52cdc19e33fb6f6e9fa26d5294085b4",
-      "afterSha256": "1f643571076d9246daccf497773aae4fb3eae2505084252273aa5fc634c366ed"
+      "afterSha256": "bd2b5e2f5c460b965ea7684640f693fcfabde66fb4d33908dd71bb89acedf5e0"
     },
     {
       "name": "20260213173000_add_deletion_webhook.sql",
       "beforeSha256": "884c0f9bb664e3fa6215a468a2a1573e225d6b96e0b1a4a318afd73a1874dfa6",
       "afterSha256": "e059df6c53037992c5c5a955c2a3ec7c5c66a2a2603fbd21d9195a3b71459b04"
+    },
+    {
+      "name": "20261014024950_trusted_photo_cleanup.sql",
+      "beforeSha256": "dd2556bf289a9fba17a3e499600e5a03557a808fff5d7576a3b1bcbdb2946596",
+      "afterSha256": "9db2b910a0375622554b40dbe1d11e81ee5063b12c300f436ff7df1fd8fbdbd4"
+    },
+    {
+      "name": "20261016004001_profile_contact_privacy.sql",
+      "beforeSha256": "1a223c80c36022873dd7f025bb25fbd3d1f7960dfb6587ff95fc4a5acd7a7dae",
+      "afterSha256": "58ccf44f1983764dd4e551314db9a60470d90a7a1d96a243f73caa351482bb95"
     }
   ],
   "hostedProjectsChanged": false,
   "migrationLedgerChanged": false,
-  "providerAcceptance": "Pending actual Supabase/Postgres pg_net installation and provider service testing; PGlite results are a model."
+  "providerAcceptance": "Passed separately against actual disposable Supabase; see migration-replay-provider-evidence-2026-10-17.json. This file remains the PGlite model receipt."
 }

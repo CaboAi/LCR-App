@@ -1,9 +1,9 @@
 # Step 11 — migration replay and safe forward rollout
 
-Prepared October 16, 2026 (checks continued October 17 UTC) on
+October 17, 2026 source checkpoint on
 `fix/migration-replay`, based on main `b91c245`.
 This work prepares local reproducibility and reviewed forward changes. It does not
-apply migrations, repair history, deploy functions, or change any hosted project.
+apply hosted migrations, repair hosted history, deploy functions, or change any hosted project.
 
 ## What was broken
 
@@ -19,6 +19,12 @@ empty-data check. Automatic seed data contained fixed Auth records, obsolete
 profile columns and trigger disabling, incompatible with the current schema.
 Legacy setup/push shortcuts could target existing CLI linkage without the reviewed
 schema inventory required by the hosted rollout records.
+
+Real local CLI acceptance then exposed a transaction assumption hidden by the
+earlier model harness: the CLI did not implicitly wrap these migrations in a
+transaction. Explicit `BEGIN`/`COMMIT` now protect the historical reset, trusted
+cleanup and profile-privacy migrations. The shared test harness was corrected to
+respect source-owned transactions rather than conceal missing transaction bounds.
 
 ## Repairs and boundaries
 
@@ -70,11 +76,45 @@ reset/foundation checks exercise data preservation and refusal. Independent revi
 identified gaps in an earlier already-reconciled acceptance branch. That acceptance
 branch was removed; the migration now refuses all such targets before changes.
 
-## Real local stack acceptance — pending
+## Real local stack acceptance
 
-Full Docker-backed Supabase replay with genuine provider extensions is **PENDING**
-an available user Docker engine. Do not report provider replay complete from the
-PGlite result. Once available, use a new throwaway work directory with a unique
+An isolated Docker-backed Supabase stack, `lcr-replay-20261017`, passed all **43**
+chronological migrations on genuine PostgreSQL **17.11** with **pg_net 0.20.4**.
+This clean replay used the real provider catalog, including Storage ownership by
+`supabase_storage_admin`; it used **no SQL substitutions or provider fixture**.
+The unrelated local stack was not targeted.
+
+The same temporary stack passed **22 actual Auth/PostgREST/Storage HTTP checks**:
+three random synthetic users obtained real password sessions; provider hooks
+provisioned display/private accounts; private contact reads and paused-listing
+access were scoped correctly; an owner inserted a paused listing with returning
+data; real avatar/photo bytes survived authorized replacement and rejected
+outsider writes; a service-created private nonlegal PDF existed while outsider
+download and signed-URL requests were denied. Fixture cleanup completed. No lease,
+commission, contract, signing or execution action was created by these checks.
+
+The populated native forward path also passed. The disposable stack was reset
+through the first **39 migrations**, **12 staging checks** established historical
+fixtures, and `migration up --local` applied the remaining **four unchanged source
+files**. **Twenty-one verification assertions** passed: 19 covered retained data,
+schema/security state and the closed gate, while two exercised actual provider
+Auth-table provisioning and email-synchronization hooks. These are SQL trigger
+assertions, separate from the 22 real HTTP checks above.
+
+Source Step 11 replay acceptance is complete. The
+[native provider evidence](migration-replay-provider-evidence-2026-10-17.json)
+records this distinct acceptance layer. Existing hosted catalog/ledger transition
+still requires separate review before any rollout. No hosted project or background
+schedule was changed; concurrency and background-worker acceptance are outside
+this replay acceptance scope.
+
+Native refusal probes also passed: the populated historical reset and the
+already-reconciled foundation bridge refused with their expected errors. Catalog
+and data digests across 20 tables were identical before and after both probes;
+the signing gate stayed closed. The disposable project was then stopped and its
+volumes removed; the unrelated existing local database remained running.
+
+To reproduce provider acceptance, use a new throwaway work directory with a unique
 local project ID and only the reviewed configuration/migration inputs. Copy no
 `.env`, credentials, linked-project metadata, or operational Vault/scheduler SQL.
 
@@ -121,10 +161,19 @@ References: [CLI reset scope](https://supabase.com/docs/reference/cli/supabase-d
 - Typecheck and production web build pass. Lint reports **zero errors and 78
   existing warnings**; EN/es-MX parity remains **384 keys each**.
 - Independent review retested both reported guard defects after the acceptance
-  branch was removed. No source-review blocker remains for a draft PR.
+  branch was removed. No source-review blocker remains for PR review.
 - Automatic approval review rejected a direct `supabase:push` smoke test because a
   guard failure could reach a hosted project. It was not run; fake-CLI negative
   tests and explicit package-script inspection provide the command-guard evidence.
-- **Provider acceptance remains pending.** Docker Desktop did not respond; the
-  user was asked to finish engine startup. No hosted SQL, ledger change, reset,
-  seed, function deployment or provider substitution was performed to bypass it.
+- Native clean replay passes all **43 migrations** with genuine provider catalog
+  and extensions; **22 real local HTTP checks** pass and fixture cleanup completes.
+  Native populated forward acceptance also passes: **12 staging checks**, four
+  unchanged migration files applied through the CLI, and **21 verification
+  assertions**. The post-transaction-wrapper model replay/reset/foundation,
+  privacy, cleanup and reconciliation suites were independently rerun successfully;
+  fresh lint reports zero errors and 78 warnings.
+- Source Step 11 replay acceptance is complete. Provider SQL/HTTP acceptance does
+  not establish hosted catalog or migration-ledger compatibility.
+- No hosted SQL, ledger change, reset, seed, function deployment or scheduler
+  installation was performed. Existing hosted catalog/ledger transition remains a
+  separately reviewed blocked gate.

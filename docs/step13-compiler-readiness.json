@@ -1,0 +1,263 @@
+{
+  "errors": 0,
+  "warnings": 78,
+  "existingWarnings": 37,
+  "compilerReadinessWarnings": 41,
+  "reactCompilerEnabled": false,
+  "ruleLevels": {
+    "react-hooks/preserve-manual-memoization": 1,
+    "react-hooks/refs": 1,
+    "react-hooks/immutability": 1,
+    "react-hooks/set-state-in-effect": 1,
+    "react-hooks/rules-of-hooks": 2,
+    "react-hooks/exhaustive-deps": 1
+  },
+  "diagnostics": [
+    {
+      "file": "app/(tabs)/messages.tsx",
+      "line": 47,
+      "rule": "react-hooks/preserve-manual-memoization",
+      "message": "Compilation Skipped: Existing memoization could not be preserved"
+    },
+    {
+      "file": "app/(tabs)/messages.tsx",
+      "line": 100,
+      "rule": "react-hooks/set-state-in-effect",
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders"
+    },
+    {
+      "file": "app/(tabs)/profile.tsx",
+      "line": 121,
+      "rule": "react-hooks/set-state-in-effect",
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders"
+    },
+    {
+      "file": "app/(tabs)/profile.tsx",
+      "line": 391,
+      "rule": "react-hooks/immutability",
+      "message": "Error: This value cannot be modified"
+    },
+    {
+      "file": "app/(tabs)/profile.tsx",
+      "line": 399,
+      "rule": "react-hooks/immutability",
+      "message": "Error: This value cannot be modified"
+    },
+    {
+      "file": "app/(tabs)/profile.tsx",
+      "line": 433,
+      "rule": "react-hooks/immutability",
+      "message": "Error: This value cannot be modified"
+    },
+    {
+      "file": "app/sign/[leaseId].tsx",
+      "line": 509,
+      "rule": "react-hooks/refs",
+      "message": "Error: Cannot access refs during render"
+    },
+    {
+      "file": "app/sign/[leaseId].tsx",
+      "line": 587,
+      "rule": "react-hooks/set-state-in-effect",
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders"
+    },
+    {
+      "file": "app/sign/[leaseId].tsx",
+      "line": 592,
+      "rule": "react-hooks/set-state-in-effect",
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders"
+    },
+    {
+      "file": "app/sign/[leaseId].tsx",
+      "line": 720,
+      "rule": "react-hooks/immutability",
+      "message": "Error: This value cannot be modified"
+    },
+    {
+      "file": "src/components/ChatThread.tsx",
+      "line": 51,
+      "rule": "react-hooks/immutability",
+      "message": "Error: Cannot access variable before it is declared"
+    },
+    {
+      "file": "src/components/ChatThread.tsx",
+      "line": 52,
+      "rule": "react-hooks/immutability",
+      "message": "Error: Cannot access variable before it is declared"
+    },
+    {
+      "file": "src/components/CommissionTracker.tsx",
+      "line": 133,
+      "rule": "react-hooks/set-state-in-effect",
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders"
+    },
+    {
+      "file": "src/components/CreateListing.tsx",
+      "line": 104,
+      "rule": "react-hooks/refs",
+      "message": "Error: Cannot access refs during render"
+    },
+    {
+      "file": "src/components/CreateListing.tsx",
+      "line": 564,
+      "rule": "react-hooks/refs",
+      "message": "Error: Cannot access refs during render"
+    },
+    {
+      "file": "src/components/CreateListing.tsx",
+      "line": 565,
+      "rule": "react-hooks/refs",
+      "message": "Error: Cannot access refs during render"
+    },
+    {
+      "file": "src/components/CreateListing.tsx",
+      "line": 568,
+      "rule": "react-hooks/refs",
+      "message": "Error: Cannot access refs during render"
+    },
+    {
+      "file": "src/components/CreateListing.tsx",
+      "line": 568,
+      "rule": "react-hooks/refs",
+      "message": "Error: Cannot access refs during render"
+    },
+    {
+      "file": "src/components/LandlordLeaseDashboard.tsx",
+      "line": 137,
+      "rule": "react-hooks/set-state-in-effect",
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders"
+    },
+    {
+      "file": "src/components/LeadDashboard.tsx",
+      "line": 222,
+      "rule": "react-hooks/set-state-in-effect",
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders"
+    },
+    {
+      "file": "src/components/NotificationCenter.tsx",
+      "line": 42,
+      "rule": "react-hooks/immutability",
+      "message": "Error: Cannot access variable before it is declared"
+    },
+    {
+      "file": "src/components/NotificationCenter.tsx",
+      "line": 43,
+      "rule": "react-hooks/immutability",
+      "message": "Error: Cannot access variable before it is declared"
+    },
+    {
+      "file": "src/components/PropertyDetail.tsx",
+      "line": 40,
+      "rule": "react-hooks/immutability",
+      "message": "Error: Cannot access variable before it is declared"
+    },
+    {
+      "file": "src/components/PropertyFeed.tsx",
+      "line": 394,
+      "rule": "react-hooks/set-state-in-effect",
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders"
+    },
+    {
+      "file": "src/components/RenterLeaseDashboard.tsx",
+      "line": 112,
+      "rule": "react-hooks/set-state-in-effect",
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders"
+    },
+    {
+      "file": "src/hooks/useChat.ts",
+      "line": 42,
+      "rule": "react-hooks/set-state-in-effect",
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders"
+    },
+    {
+      "file": "src/hooks/useCommissions.ts",
+      "line": 49,
+      "rule": "react-hooks/set-state-in-effect",
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders"
+    },
+    {
+      "file": "src/hooks/useLeads.ts",
+      "line": 42,
+      "rule": "react-hooks/set-state-in-effect",
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders"
+    },
+    {
+      "file": "src/hooks/useLeads.ts",
+      "line": 128,
+      "rule": "react-hooks/set-state-in-effect",
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders"
+    },
+    {
+      "file": "src/hooks/useLeases.ts",
+      "line": 39,
+      "rule": "react-hooks/set-state-in-effect",
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders"
+    },
+    {
+      "file": "src/hooks/useLeases.ts",
+      "line": 81,
+      "rule": "react-hooks/set-state-in-effect",
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders"
+    },
+    {
+      "file": "src/hooks/useNotifications.ts",
+      "line": 46,
+      "rule": "react-hooks/set-state-in-effect",
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders"
+    },
+    {
+      "file": "src/hooks/useProperties.ts",
+      "line": 39,
+      "rule": "react-hooks/set-state-in-effect",
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders"
+    },
+    {
+      "file": "src/hooks/useProperties.ts",
+      "line": 94,
+      "rule": "react-hooks/set-state-in-effect",
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders"
+    },
+    {
+      "file": "src/hooks/useProperties.ts",
+      "line": 145,
+      "rule": "react-hooks/set-state-in-effect",
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders"
+    },
+    {
+      "file": "src/hooks/useRatings.ts",
+      "line": 59,
+      "rule": "react-hooks/set-state-in-effect",
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders"
+    },
+    {
+      "file": "src/hooks/useSavedProperties.ts",
+      "line": 42,
+      "rule": "react-hooks/set-state-in-effect",
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders"
+    },
+    {
+      "file": "src/providers/SessionProvider.tsx",
+      "line": 34,
+      "rule": "react-hooks/set-state-in-effect",
+      "message": "Error: Calling setState synchronously within an effect can trigger cascading renders"
+    },
+    {
+      "file": "src/providers/SessionProvider.tsx",
+      "line": 48,
+      "rule": "react-hooks/immutability",
+      "message": "Error: Cannot access variable before it is declared"
+    },
+    {
+      "file": "src/ui/motion.ts",
+      "line": 21,
+      "rule": "react-hooks/immutability",
+      "message": "Error: This value cannot be modified"
+    },
+    {
+      "file": "src/ui/motion.ts",
+      "line": 24,
+      "rule": "react-hooks/immutability",
+      "message": "Error: This value cannot be modified"
+    }
+  ]
+}

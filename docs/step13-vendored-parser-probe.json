@@ -1,0 +1,9 @@
+{
+  "sdk": "57",
+  "parser": "expo-router/build/react-navigation/core/getStateFromPath.js",
+  "status": null,
+  "error": "ETIMEDOUT",
+  "legacyDecoderInParser": true,
+  "stdout": "",
+  "stderr": ""
+}

@@ -9,6 +9,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { build, stop } from "esbuild";
+import { buildNavigationRuntime } from "./navigation-runtime.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const sources = [
@@ -40,6 +41,7 @@ function browserBootstrap(modules) {
       };
     if (id === "html2pdf.js/src/index.js")
       return {
+        __esModule: true,
         default: () => {
           const worker = (
             window.lcrHtml2pdfOverride || window.LcrPdfRuntime.html2pdf
@@ -565,16 +567,10 @@ async function browserTests({ pdf = true } = {}) {
 }
 
 async function buildBundle() {
-  const navigation = await build({
-    absWorkingDir: root,
-    entryPoints: [
-      "node_modules/@react-navigation/core/lib/module/getStateFromPath.js",
-    ],
-    bundle: true,
-    platform: "browser",
+  const navigation = await buildNavigationRuntime({
+    parserOnly: true,
     format: "iife",
     globalName: "LcrNavigationRuntime",
-    write: false,
   });
   // Avoid the package's prebuilt dist bundle: its embedded dependencies ignore
   // lockfile updates. Match the source entry used by the real lease PDF service.
@@ -602,6 +598,7 @@ async function buildBundle() {
         compilerOptions: {
           module: ts.ModuleKind.CommonJS,
           target: ts.ScriptTarget.ES2022,
+          esModuleInterop: true,
         },
       }).outputText,
     ]),

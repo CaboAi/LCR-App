@@ -1,0 +1,266 @@
+{
+  "recordedAt": "2026-10-17T01:24:12.402Z",
+  "baseRevision": "6f835adafb9af757b044b84d9d4c20abfd5c6b30",
+  "versions": {
+    "expo": {
+      "before": "55.0.31",
+      "sdk56": "56.0.23",
+      "sdk57": "57.0.30",
+      "after": "58.0.14"
+    },
+    "expo-router": {
+      "before": "55.0.18",
+      "sdk56": "56.2.21",
+      "sdk57": "57.0.28",
+      "after": "58.0.23"
+    },
+    "react": {
+      "before": "19.2.0",
+      "sdk56": "19.2.3",
+      "sdk57": "19.2.3",
+      "after": "19.3.0"
+    },
+    "react-dom": {
+      "before": "19.2.0",
+      "sdk56": "19.2.3",
+      "sdk57": "19.2.3",
+      "after": "19.3.0"
+    },
+    "react-native": {
+      "before": "0.83.10",
+      "sdk56": "0.85.3",
+      "sdk57": "0.86.3",
+      "after": "0.88.0"
+    },
+    "typescript": {
+      "before": "5.9.3",
+      "sdk56": "6.0.3",
+      "sdk57": "6.0.3",
+      "after": "6.0.3"
+    },
+    "@types/node": {
+      "before": "25.2.3",
+      "sdk56": "24.19.2",
+      "sdk57": "24.19.2",
+      "after": "24.19.2"
+    },
+    "@react-navigation/native": {
+      "before": "7.5.1",
+      "sdk56": null,
+      "sdk57": null,
+      "after": null
+    },
+    "@react-navigation/stack": {
+      "before": "7.7.1",
+      "sdk56": null,
+      "sdk57": null,
+      "after": null
+    },
+    "react-native-reanimated": {
+      "before": "4.2.1",
+      "sdk56": "4.3.1",
+      "sdk57": "4.5.1",
+      "after": "4.7.1"
+    },
+    "react-native-worklets": {
+      "before": "0.7.4",
+      "sdk56": "0.8.3",
+      "sdk57": "0.10.1",
+      "after": "0.13.0"
+    },
+    "@react-native-community/datetimepicker": {
+      "before": "8.6.0",
+      "sdk56": "9.1.0",
+      "sdk57": "9.1.0",
+      "after": "9.2.1"
+    },
+    "jspdf": {
+      "before": "4.2.1",
+      "sdk56": "4.2.1",
+      "sdk57": "4.2.1",
+      "after": "4.2.1"
+    },
+    "dompurify": {
+      "before": "3.4.17",
+      "sdk56": "3.4.17",
+      "sdk57": "3.4.17",
+      "after": "3.4.17"
+    },
+    "fflate": {
+      "before": "0.8.3",
+      "sdk56": "0.8.3",
+      "sdk57": "0.8.3",
+      "after": "0.8.3"
+    }
+  },
+  "beforeCounts": {
+    "info": 0,
+    "low": 0,
+    "moderate": 14,
+    "high": 21,
+    "critical": 0,
+    "total": 35
+  },
+  "counts": {
+    "info": 0,
+    "low": 0,
+    "moderate": 7,
+    "high": 20,
+    "critical": 0,
+    "total": 27
+  },
+  "advisoryPackages": [
+    {
+      "name": "braces",
+      "severity": "high",
+      "range": "*",
+      "nodes": ["node_modules/braces"],
+      "advisories": [
+        {
+          "title": "braces vulnerable to stack-exhaustion denial of service through deeply nested patterns",
+          "url": "https://github.com/advisories/GHSA-vfj7-8cjw-p6xm",
+          "range": "<=3.0.3",
+          "severity": "high"
+        }
+      ]
+    },
+    {
+      "name": "node-forge",
+      "severity": "high",
+      "range": "*",
+      "nodes": ["node_modules/node-forge"],
+      "advisories": [
+        {
+          "title": "node-forge RSA PKCS#1 v1.5 signature verification accepts extra nested DigestAlgorithm elements",
+          "url": "https://github.com/advisories/GHSA-86w9-cpqp-85rv",
+          "range": "<=1.4.0",
+          "severity": "high"
+        }
+      ]
+    },
+    {
+      "name": "uuid",
+      "severity": "moderate",
+      "range": "<11.1.1",
+      "nodes": ["node_modules/uuid"],
+      "advisories": [
+        {
+          "title": "uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided",
+          "url": "https://github.com/advisories/GHSA-w5hq-g745-h8pq",
+          "range": "<11.1.1",
+          "severity": "moderate"
+        }
+      ]
+    }
+  ],
+  "affectedPackages": [
+    {
+      "name": "@expo/cli",
+      "severity": "high"
+    },
+    {
+      "name": "@expo/code-signing-certificates",
+      "severity": "high"
+    },
+    {
+      "name": "@expo/config",
+      "severity": "moderate"
+    },
+    {
+      "name": "@expo/config-plugins",
+      "severity": "moderate"
+    },
+    {
+      "name": "@expo/inline-modules",
+      "severity": "moderate"
+    },
+    {
+      "name": "@expo/local-build-cache-provider",
+      "severity": "moderate"
+    },
+    {
+      "name": "@expo/metro",
+      "severity": "high"
+    },
+    {
+      "name": "@expo/metro-config",
+      "severity": "high"
+    },
+    {
+      "name": "@expo/prebuild-config",
+      "severity": "moderate"
+    },
+    {
+      "name": "@react-native-community/datetimepicker",
+      "severity": "high"
+    },
+    {
+      "name": "@react-native/community-cli-plugin",
+      "severity": "high"
+    },
+    {
+      "name": "@react-native/metro-config",
+      "severity": "high"
+    },
+    {
+      "name": "@react-native/virtualized-lists",
+      "severity": "high"
+    },
+    {
+      "name": "braces",
+      "severity": "high"
+    },
+    {
+      "name": "expo",
+      "severity": "high"
+    },
+    {
+      "name": "expo-modules-core",
+      "severity": "high"
+    },
+    {
+      "name": "metro",
+      "severity": "high"
+    },
+    {
+      "name": "metro-config",
+      "severity": "high"
+    },
+    {
+      "name": "metro-file-map",
+      "severity": "high"
+    },
+    {
+      "name": "metro-transform-worker",
+      "severity": "high"
+    },
+    {
+      "name": "micromatch",
+      "severity": "high"
+    },
+    {
+      "name": "node-forge",
+      "severity": "high"
+    },
+    {
+      "name": "react-native",
+      "severity": "high"
+    },
+    {
+      "name": "react-native-reanimated",
+      "severity": "high"
+    },
+    {
+      "name": "react-native-worklets",
+      "severity": "high"
+    },
+    {
+      "name": "uuid",
+      "severity": "moderate"
+    },
+    {
+      "name": "xcode",
+      "severity": "moderate"
+    }
+  ]
+}

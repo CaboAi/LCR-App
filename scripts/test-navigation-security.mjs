@@ -1,23 +1,9 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import { build } from "esbuild";
+import { buildNavigationRuntime } from "./navigation-runtime.mjs";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const bundle = await build({
-  absWorkingDir: root,
-  stdin: {
-    contents: `export { getStateFromPath } from "./node_modules/@react-navigation/core/lib/module/getStateFromPath.js";
-      export { getPathFromState } from "./node_modules/@react-navigation/core/lib/module/getPathFromState.js";`,
-    resolveDir: root,
-  },
-  bundle: true,
-  platform: "browser",
-  format: "cjs",
-  write: false,
-  metafile: true,
-});
+const bundle = await buildNavigationRuntime();
+const parser = await buildNavigationRuntime({ parserOnly: true });
 
 // Run the real navigation parser in a disposable child. A regression must not
 // stall the test runner itself when hostile query strings exhaust the CPU.
@@ -41,7 +27,8 @@ const result = spawnSync(process.execPath, [], {
     assert.equal(parse(path).params.city, 'San José');
     assert.deepEqual(parse(path).params.tag, ['one', 'two']);
     assert.equal(parse(path).params.id, 'home-1');
-    console.log(JSON.stringify({passed: true, checks: 12}));
+    assert.throws(() => module.exports.getStateFromPath('/listing/home-1', { screens: 'invalid' }), /screens/);
+    console.log(JSON.stringify({passed: true, checks: 13}));
     })();
   `,
   encoding: "utf8",
@@ -53,17 +40,36 @@ assert.equal(
   0,
   `Navigation parser failed or exceeded its 2-second child-process budget: ${result.error?.message || result.stderr}`,
 );
-const inputs = Object.keys(bundle.metafile.inputs);
+const inputs = Object.keys(parser.metafile.inputs);
+assert(
+  inputs.includes("node_modules/expo-router/build/fork/getStateFromPath.js"),
+  "Navigation checks must execute the incoming parser used by Expo Router",
+);
+assert(
+  inputs.includes("node_modules/expo-router/build/fork/validatePathConfig.js"),
+  "Navigation checks must retain Expo Router's real configuration validator",
+);
 assert(
   !inputs.some((input) =>
     /node_modules\/(query-string|decode-uri-component)\//.test(input),
   ),
   "The incoming navigation parser must not include the vulnerable query decoder",
 );
+assert(
+  !Object.keys(bundle.metafile.inputs).some((input) =>
+    /node_modules\/(query-string|decode-uri-component)\/|expo-router\/build\/react-navigation\//.test(
+      input,
+    ),
+  ),
+  "Navigation parsing and serialization must exclude the legacy decoder and vendored navigation copy",
+);
 console.log(result.stdout.trim());
 console.log(
   JSON.stringify({
     parserModules: inputs.length,
     legacyDecoderInParser: false,
+    legacyDecoderInSerializer: Object.keys(bundle.metafile.inputs).some(
+      (input) => /node_modules\/decode-uri-component\//.test(input),
+    ),
   }),
 );

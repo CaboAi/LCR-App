@@ -1,4 +1,5 @@
 import "react-native-url-polyfill/auto";
+import "../src/safe-area.css";
 import React, { useEffect, useState } from "react";
 import {
   View,

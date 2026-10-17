@@ -962,7 +962,7 @@ const styles = StyleSheet.create({
 
   // ── Verified Stamp ──
   stampOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     justifyContent: "center",
     alignItems: "center",
     zIndex: 10,

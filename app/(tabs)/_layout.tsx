@@ -1,4 +1,5 @@
 import React from "react";
+import type { ColorValue } from "react-native";
 import { Tabs, useRouter } from "expo-router";
 import {
   View,
@@ -27,7 +28,7 @@ import {
 
 // Use the full tab width, including the button's default inset, for long labels.
 const renderTabLabel = (label: string) =>
-  function TabLabel({ color }: { color: string }) {
+  function TabLabel({ color }: { color: ColorValue }) {
     return (
       <Text
         numberOfLines={1}

@@ -12,11 +12,11 @@ Deposit and rent are arranged directly with the landlord or agent. LCR does not 
 
 ## Development
 
-The app uses Expo SDK 55, React Native, TypeScript and Supabase Auth, PostgreSQL and private Storage. Sign-on-glass uses react-signature-canvas and html2pdf.js. Current templates remain demonstration drafts; the existing signing/execution release gates remain closed by default.
+The app uses Expo SDK 58, React Native, TypeScript and Supabase Auth, PostgreSQL and private Storage. Sign-on-glass uses react-signature-canvas and html2pdf.js. Current templates remain demonstration drafts; the existing signing/execution release gates remain closed by default.
 
 Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY in local environment configuration and Vercel Production/Preview settings.
 
-Use a Node.js version supported by SDK 55 (`^20.19.4`, `^22.13.0`, `^24.3.0` or `^25.0.0`). Native development builds must be rebuilt after this SDK upgrade; iOS builds require Xcode 26. See the [framework upgrade verification](docs/expo-sdk-55-upgrade.md) for tested platforms and remaining dependency findings.
+Use Node.js 24 for development and verification. Native clients must be rebuilt and tested separately after this SDK upgrade. See the [framework upgrade verification](docs/expo-sdk-58-upgrade.md) for tested platforms, native release requirements and remaining dependency findings.
 
 ```sh
 npm install

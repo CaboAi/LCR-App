@@ -3,6 +3,22 @@
 -- WARNING: This will delete all data in 'leases', 'properties', and 'profiles'.
 -- ---------------------------------------------------------------------------
 
+-- Keep this historical reset restricted to empty databases. The locks and reset
+-- must share the migration transaction so signups cannot race the empty check.
+LOCK TABLE auth.users, public.profiles, public.properties, public.leases
+  IN ACCESS EXCLUSIVE MODE;
+
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM auth.users)
+    OR EXISTS (SELECT 1 FROM public.profiles)
+    OR EXISTS (SELECT 1 FROM public.properties)
+    OR EXISTS (SELECT 1 FROM public.leases) THEN
+    RAISE EXCEPTION 'Historical reset requires an empty database; use a reviewed forward migration for existing data';
+  END IF;
+END;
+$$;
+
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 DROP FUNCTION IF EXISTS public.handle_new_user();
 

@@ -5,10 +5,10 @@
   "main": "expo-router/entry",
   "scripts": {
     "build": "expo export --platform web",
-    "test": "node scripts/run-tests.cjs && node scripts/test-pdf-dependencies.mjs && node scripts/test-navigation-security.mjs && node scripts/test-xcode-dependency.mjs",
+    "test": "node scripts/run-tests.cjs && node scripts/test-pdf-dependencies.mjs && node scripts/test-navigation-security.mjs && node scripts/test-xcode-dependency.mjs && node scripts/test-supabase-commands.mjs",
     "supabase:login": "npx supabase login",
     "supabase:link": "node scripts/supabase-env.js link",
-    "supabase:push": "npx supabase db push",
+    "supabase:push": "node scripts/supabase-env.js push",
     "supabase:setup": "node scripts/supabase-env.js setup",
     "i18n:check": "node scripts/i18n-check.js",
     "vercel:env:production": "vercel env pull .env.local --environment=production",
@@ -21,7 +21,8 @@
     "test:privacy": "node scripts/test-profile-privacy.mjs",
     "test:pdf-runtime": "node scripts/test-pdf-dependencies.mjs && node scripts/test-lease-template-browser.mjs --check",
     "test:navigation": "node scripts/test-navigation-security.mjs",
-    "test:xcode": "node scripts/test-xcode-dependency.mjs"
+    "test:xcode": "node scripts/test-xcode-dependency.mjs",
+    "test:migrations": "node scripts/test-migration-replay.mjs && node scripts/test-historical-reset.mjs && node scripts/test-replay-foundation.mjs"
   },
   "keywords": [],
   "author": "",

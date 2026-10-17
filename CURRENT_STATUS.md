@@ -1,5 +1,23 @@
 # Current implementation
 
+October 16, 2026 source checkpoint: PRs #12 and #13 are included in `main` at
+`b91c245c0c9435b8f1a7cba7150bd104ce939f85`. Original Step 10's compatible dependency
+repairs and framework follow-ups are shipped; the two unresolved tooling advisory
+packages have no published patch. See [tooling security](docs/tooling-dependency-security.md).
+
+Original Step 11 is in progress: [migration replay](docs/migration-replay.md)
+passes all 43 migrations in the explicit local provider model, preserves populated
+historical data, refuses destructive reset with existing accounts, and disables
+unsafe seed/setup shortcuts. Actual Docker-backed provider verification and the
+existing hosted catalog/ledger transition remain pending. This source checkpoint
+does not apply migrations or change a hosted project. Hosted privacy verification
+documentation remains separately tracked in open PR #8.
+
+## Historical rollout notes
+
+The notes below record earlier source/rollout checkpoints and are not a fresh
+hosted catalog audit; their pending-state statements must be read at those dates.
+
 See [README](README.md) and [the current rollout](docs/remove-payments.md). Earlier marketplace scorecards are superseded.
 
 PRs #2–#6 are merged. The user approved the isolated-demo schema rollout and hosted walkthrough. The [lease verification record](docs/hosted-demo-walkthrough.md) records two-party signing, real Storage/Realtime checks, INSERT-returning policy and calendar-date fixes. Payment functions and obsolete Vercel Stripe configuration were removed. The original project remains untouched; do not blindly push migrations against its unverified schema or the demo's divergent ledger.

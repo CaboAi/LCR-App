@@ -5,7 +5,7 @@
   "main": "expo-router/entry",
   "scripts": {
     "build": "expo export --platform web",
-    "test": "node scripts/run-tests.cjs && node scripts/test-pdf-dependencies.mjs && node scripts/test-navigation-security.mjs",
+    "test": "node scripts/run-tests.cjs && node scripts/test-pdf-dependencies.mjs && node scripts/test-navigation-security.mjs && node scripts/test-xcode-dependency.mjs",
     "supabase:login": "npx supabase login",
     "supabase:link": "node scripts/supabase-env.js link",
     "supabase:push": "npx supabase db push",
@@ -20,7 +20,8 @@
     "test:cleanup": "node scripts/test-photo-cleanup.mjs",
     "test:privacy": "node scripts/test-profile-privacy.mjs",
     "test:pdf-runtime": "node scripts/test-pdf-dependencies.mjs && node scripts/test-lease-template-browser.mjs --check",
-    "test:navigation": "node scripts/test-navigation-security.mjs"
+    "test:navigation": "node scripts/test-navigation-security.mjs",
+    "test:xcode": "node scripts/test-xcode-dependency.mjs"
   },
   "keywords": [],
   "author": "",
@@ -64,7 +65,10 @@
   },
   "overrides": {
     "glob": "^13.0.0",
-    "rimraf": "^5.0.0"
+    "rimraf": "^5.0.0",
+    "xcode@3.0.1": {
+      "uuid": "11.1.1"
+    }
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.16",

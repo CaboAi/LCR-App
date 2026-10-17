@@ -1,0 +1,213 @@
+{
+  "recordedAt": "2026-10-17T16:23:41.314Z",
+  "baseRevision": "b91c245c0c9435b8f1a7cba7150bd104ce939f85",
+  "passed": true,
+  "mode": "PGlite provider model; pg_net installation modeled, HTTP/Auth/Storage services unverified",
+  "hashEncoding": "UTF-8 with LF newlines",
+  "migrations": 43,
+  "modeledStatements": [
+    {
+      "migration": "20260213173000_add_deletion_webhook.sql",
+      "statement": "CREATE EXTENSION IF NOT EXISTS pg_net WITH SCHEMA extensions;"
+    }
+  ],
+  "completed": [
+    {
+      "name": "20260212145500_create_profiles_and_properties.sql",
+      "sha256": "4fcc87c38489f83f1300927c7a952ddcb3ff9a3d4259520fa304053bb20dd812"
+    },
+    {
+      "name": "20260212150000_security_policies.sql",
+      "sha256": "04270de2b7b58a071e1c5a78f86a749265a7687f05c45a01f8ebcf28585c7459"
+    },
+    {
+      "name": "20260212151500_fresh_start.sql",
+      "sha256": "bd2b5e2f5c460b965ea7684640f693fcfabde66fb4d33908dd71bb89acedf5e0"
+    },
+    {
+      "name": "20260212223400_add_available_from.sql",
+      "sha256": "5bde7d1de25e97986e543626e13f540745dbb0989f09db3fe3fce472ecba1854"
+    },
+    {
+      "name": "20260212233000_add_listing_details.sql",
+      "sha256": "2daeaff5cf2dc4e5249a1c0e95ad3c845100a4f583a2c0ad3a33caca4c156625"
+    },
+    {
+      "name": "20260212234500_create_leads_table.sql",
+      "sha256": "da26b058a4afa70f5e055c6547273f831e2d133bef683096bc19b19e5f3cbd65"
+    },
+    {
+      "name": "20260212235000_create_commissions_table.sql",
+      "sha256": "6e6953154819add46769494d9fa9be19ad0dbbef20bd532abb9eedacd133f652"
+    },
+    {
+      "name": "20260212235500_create_messages_table.sql",
+      "sha256": "c129ecb6e7f07f3d14c0c28b5ed6190fe9b6a2f89a4526147b0af52c60d2d6df"
+    },
+    {
+      "name": "20260213000000_create_notifications_table.sql",
+      "sha256": "ec3a38f556c61fa7d8e6e6b73c556ea8e6f71865edefe221df4dac6cd494e0bf"
+    },
+    {
+      "name": "20260213000001_fix_missing_rls_policies.sql",
+      "sha256": "b2eac0a16310013c999822c808e7547283c2d544841ae7c96a4becc997399399"
+    },
+    {
+      "name": "20260213000500_notification_automation.sql",
+      "sha256": "33548e70c83f9a72421a2229a6fed491b33eae46cd73f3f43f024e51c17e4f2b"
+    },
+    {
+      "name": "20260213002000_enhance_leases_for_signatures.sql",
+      "sha256": "cebc7bbfd89e261652f8a3b278c528bb377cb45b91f3d9257fc622f35ea7acc9"
+    },
+    {
+      "name": "20260213171500_create_ratings_table.sql",
+      "sha256": "44552235c114e1b2b2dd07f47a9074f26326717050a28bc7a0ffc8b771a1a469"
+    },
+    {
+      "name": "20260213172500_setup_storage_bucket.sql",
+      "sha256": "45bf973f65844160f296f5b4ccb00c6bc9f149b2521206dffa81da36afb95575"
+    },
+    {
+      "name": "20260213173000_add_deletion_webhook.sql",
+      "sha256": "e059df6c53037992c5c5a955c2a3ec7c5c66a2a2603fbd21d9195a3b71459b04"
+    },
+    {
+      "name": "20260213173500_lease_renter_id_immutable.sql",
+      "sha256": "09367b45bf02e98c83e07388e8ff4db83dab57d0051b46feaf52e699c41b7722"
+    },
+    {
+      "name": "20260213180000_audit_logs_and_profile_role_trigger.sql",
+      "sha256": "cd5342c4a5326bbff483e06ea7d3cb2394deeb05ee6b7bd03fc0f2b1ca57dbc7"
+    },
+    {
+      "name": "20260213190000_api_usage_table.sql",
+      "sha256": "1676306cf1b4ed4ea11e42b76ffbfd6e6fdd491a250defe382d78be61e7ba8c0"
+    },
+    {
+      "name": "20260213200000_profile_deletion_audit_trigger.sql",
+      "sha256": "891e40a794935c806a8e9df0b421ca5fe4e8e8f4aa64e7cd67447285608327fa"
+    },
+    {
+      "name": "20260214100000_profile_edit_fields.sql",
+      "sha256": "85e27b5cfc68c8f86cbe70c697ba18e3ba967185c0266317b3f22cd97164f6c3"
+    },
+    {
+      "name": "20260214100100_create_avatars_bucket.sql",
+      "sha256": "55dec666ce1fe9b03139faf5d7a964275d99f96f3c311992198d0978e616ccb7"
+    },
+    {
+      "name": "20260214200000_create_payments_table.sql",
+      "sha256": "7d21adef074f8dadbde279c9bcf7bb8112edb07dfafd362a770c97fda540a9c7"
+    },
+    {
+      "name": "20260214210000_lease_signature_fields.sql",
+      "sha256": "82efc7175018ea273b3cc31ff5b8b6bfa9e4485f595d843dc2ef64131a839cdf"
+    },
+    {
+      "name": "20260214220000_ensure_leads_table.sql",
+      "sha256": "09011b793701c4e6f13646ad2d54e32eb51e6a58fab64468886c7c0582d3af48"
+    },
+    {
+      "name": "20260214230000_ensure_leads_insert_policy.sql",
+      "sha256": "f56f35d2a0df27e3977e35cd593df65af436d3ab1191366972f404e473a4b4bb"
+    },
+    {
+      "name": "20260215010000_ensure_listing_detail_columns.sql",
+      "sha256": "8c48346410733210b391df7c6cd5881a743054025b48910bf49b9cfb35ad5a71"
+    },
+    {
+      "name": "20260215020000_ensure_lease_rent_columns.sql",
+      "sha256": "2c3e65c0ef1e3ba31c5f75bab08fb13d889df432f764b3f467b9c053ef5e6a3b"
+    },
+    {
+      "name": "20260215030000_create_saved_properties.sql",
+      "sha256": "a3c4d6ad2a9d7a55c763320fb7d9e9dbb1cf7831c02f0a45b633b64e81bc62b5"
+    },
+    {
+      "name": "20260216000000_notifications_i18n.sql",
+      "sha256": "e8e85e07bccf9ef2d1046161f50f3af9b06335eaadd559d793fec400aae6e511"
+    },
+    {
+      "name": "20261010000000_restrict_payment_client_writes.sql",
+      "sha256": "93dd90ba043c949407126c7cd8369840fadc8bb2991ebdd48e5fd252638dfdfd"
+    },
+    {
+      "name": "20261011000000_private_lease_downloads.sql",
+      "sha256": "cb1936971e5088a18d195f5ad629e189943e80a8c2554a1e6a3a851b3bfddc22"
+    },
+    {
+      "name": "20261011010000_immutable_lease_uploads.sql",
+      "sha256": "ecb5c5416019c1a0f110ccf84058e4fbccdaa73b58a34dd38816a4209e78f3a8"
+    },
+    {
+      "name": "20261011020000_lease_contract_fields.sql",
+      "sha256": "d0663184d50fe33ba59571d997391ceb4c403a311346e46c70fd4166e972eab5"
+    },
+    {
+      "name": "20261011021000_server_managed_lease_terms.sql",
+      "sha256": "d3a5e741714eff06c1c153a11c268d821c6939e1e6aaa878c79373045ee3fb7c"
+    },
+    {
+      "name": "20261011022000_preserve_property_agent_assignment.sql",
+      "sha256": "d42a7e8fb40323a0072d04c1f3b85c888af43d3e61157aa7863c89eb2385ba8d"
+    },
+    {
+      "name": "20261012010000_finalize_lease_signature.sql",
+      "sha256": "603921e9b05674eb5bfdf5b01c0d5b04e232892064fe48c29edc8d6113206648"
+    },
+    {
+      "name": "20261012020000_property_photo_authorization.sql",
+      "sha256": "42e3990589223163c232cf1b9e0a9cc45254996e44d106b546072a975260caf1"
+    },
+    {
+      "name": "20261012030000_two_party_lease_signing.sql",
+      "sha256": "d8d4fec59fe5df6ca0e574e5c5d927e1d1cffb9a19ac9e7cd1b28bdc5f578121"
+    },
+    {
+      "name": "20261012040000_remove_payments.sql",
+      "sha256": "cb42281a01969513d85c43150a5d9937a6fb60422281069b9eeb746d7aa6df14"
+    },
+    {
+      "name": "20261013183000_reconcile_replay_foundation.sql",
+      "sha256": "4890e3399a8ed552fe81c90cefbfd3fbd9a8362f424c3f4d49e7c494491415c8"
+    },
+    {
+      "name": "20261013183916_fix_insert_returning_visibility.sql",
+      "sha256": "5c9699de0cbb0929f8e1dfcbe62bb2ee828076614353475438a6e6ec36f0ff5c"
+    },
+    {
+      "name": "20261014024950_trusted_photo_cleanup.sql",
+      "sha256": "9db2b910a0375622554b40dbe1d11e81ee5063b12c300f436ff7df1fd8fbdbd4"
+    },
+    {
+      "name": "20261016004001_profile_contact_privacy.sql",
+      "sha256": "58ccf44f1983764dd4e551314db9a60470d90a7a1d96a243f73caa351482bb95"
+    }
+  ],
+  "historicalCorrections": [
+    {
+      "name": "20260212151500_fresh_start.sql",
+      "beforeSha256": "83925c4c747cedb0082d1f743fa2eeccf52cdc19e33fb6f6e9fa26d5294085b4",
+      "afterSha256": "bd2b5e2f5c460b965ea7684640f693fcfabde66fb4d33908dd71bb89acedf5e0"
+    },
+    {
+      "name": "20260213173000_add_deletion_webhook.sql",
+      "beforeSha256": "884c0f9bb664e3fa6215a468a2a1573e225d6b96e0b1a4a318afd73a1874dfa6",
+      "afterSha256": "e059df6c53037992c5c5a955c2a3ec7c5c66a2a2603fbd21d9195a3b71459b04"
+    },
+    {
+      "name": "20261014024950_trusted_photo_cleanup.sql",
+      "beforeSha256": "dd2556bf289a9fba17a3e499600e5a03557a808fff5d7576a3b1bcbdb2946596",
+      "afterSha256": "9db2b910a0375622554b40dbe1d11e81ee5063b12c300f436ff7df1fd8fbdbd4"
+    },
+    {
+      "name": "20261016004001_profile_contact_privacy.sql",
+      "beforeSha256": "1a223c80c36022873dd7f025bb25fbd3d1f7960dfb6587ff95fc4a5acd7a7dae",
+      "afterSha256": "58ccf44f1983764dd4e551314db9a60470d90a7a1d96a243f73caa351482bb95"
+    }
+  ],
+  "hostedProjectsChanged": false,
+  "migrationLedgerChanged": false,
+  "providerAcceptance": "Passed separately against actual disposable Supabase; see migration-replay-provider-evidence-2026-10-17.json. This file remains the PGlite model receipt."
+}

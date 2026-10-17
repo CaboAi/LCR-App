@@ -1,5 +1,31 @@
 # Current implementation
 
+October 17, 2026 source checkpoint: PRs #12 and #13 are included in `main` at
+`b91c245c0c9435b8f1a7cba7150bd104ce939f85`. Original Step 10's compatible dependency
+repairs and framework follow-ups are shipped; the two unresolved tooling advisory
+packages have no published patch. See [tooling security](docs/tooling-dependency-security.md).
+
+Original Step 11 source replay acceptance is complete: [migration replay](docs/migration-replay.md)
+passes all 43 migrations in the explicit local provider model, preserves populated
+historical data, refuses destructive reset with existing accounts, and disables
+unsafe seed/setup shortcuts. Native clean replay also passes all 43 migrations on
+an isolated Docker-backed Supabase stack (PostgreSQL 17.11, pg_net 0.20.4), without
+SQL substitutions or provider fixtures. Twenty-two actual local Auth/PostgREST/
+Storage checks pass, with fixture cleanup complete. Real CLI testing exposed the
+absence of implicit migration transactions; source transaction boundaries and the
+shared harness were corrected. Populated native forward acceptance also passes:
+12 staging checks, four unchanged remaining files applied by the local CLI, and
+21 verification assertions, including real Auth-table provisioning/email hooks.
+See the [native evidence](docs/migration-replay-provider-evidence-2026-10-17.json).
+The existing hosted catalog/ledger transition remains a separate required review
+before any rollout. No hosted project or background schedule was changed. Hosted privacy verification
+documentation remains separately tracked in open PR #8.
+
+## Historical rollout notes
+
+The notes below record earlier source/rollout checkpoints and are not a fresh
+hosted catalog audit; their pending-state statements must be read at those dates.
+
 See [README](README.md) and [the current rollout](docs/remove-payments.md). Earlier marketplace scorecards are superseded.
 
 PRs #2–#6 are merged. The user approved the isolated-demo schema rollout and hosted walkthrough. The [lease verification record](docs/hosted-demo-walkthrough.md) records two-party signing, real Storage/Realtime checks, INSERT-returning policy and calendar-date fixes. Payment functions and obsolete Vercel Stripe configuration were removed. The original project remains untouched; do not blindly push migrations against its unverified schema or the demo's divergent ledger.

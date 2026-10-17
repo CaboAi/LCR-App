@@ -1,3 +1,5 @@
+BEGIN;
+
 -- Review and apply separately. No Storage bytes are deleted by this migration.
 -- Deletion events and their cleanup jobs commit or roll back together.
 DO $$ BEGIN
@@ -191,3 +193,5 @@ GRANT EXECUTE ON FUNCTION public.account_deletion_allowed(uuid),public.claim_pho
 COMMENT ON TABLE lcr_private.photo_cleanup_jobs IS 'Committed deletion outbox and retired-ID tombstones; drain via Storage API, never SQL DELETE on storage.objects. No FK to deleted accounts/listings.';
 COMMENT ON TABLE lcr_private.account_deletions IS 'Minimal deletion completion record and retired Auth ID; no email, name or contact data.';
 COMMENT ON TABLE lcr_private.used_record_ids IS 'Permanent creation reservations prevent stale cleanup from targeting a reused Auth/listing ID, including concurrent inserts. Never prune during ordinary cleanup.';
+
+COMMIT;

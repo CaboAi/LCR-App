@@ -1,0 +1,611 @@
+{
+  "recordedAt": "2026-10-17T16:25:30.964Z",
+  "cliVersion": "2.121.0",
+  "scope": "Disposable local Supabase project lcr-replay-20261017 only",
+  "inputs": {
+    "project": "lcr-replay-20261017",
+    "target": "C:/Users/mario/Documents/Codex/2026-10-11/lcr-app-step-7/work/step11-provider",
+    "ports": {
+      "api": 55431,
+      "db": 55432
+    },
+    "files": [
+      {
+        "name": "20260212145500_create_profiles_and_properties.sql",
+        "sha256": "8d58248c27f8a13f73df7e4d552b5eb7aeba6657923fbbe456e6e6f849262d36"
+      },
+      {
+        "name": "20260212150000_security_policies.sql",
+        "sha256": "04fad332183e02147c865566dd38f9849e55b3d703364c422b2f3a7c3161e825"
+      },
+      {
+        "name": "20260212151500_fresh_start.sql",
+        "sha256": "cfe55eddde5f2eb6c4124fba1b6d06bdda1fdf021c7644e5e26755515b2ca4d1"
+      },
+      {
+        "name": "20260212223400_add_available_from.sql",
+        "sha256": "aa9e67c08bc606f3edc62038af88b8454018ea25900c3b0d3ae0eb03750a7bfc"
+      },
+      {
+        "name": "20260212233000_add_listing_details.sql",
+        "sha256": "fe3c99bbd8548497384af1d56b72e85a2dfe9b4a45deb82a95fb2cdde69b122d"
+      },
+      {
+        "name": "20260212234500_create_leads_table.sql",
+        "sha256": "6ef2532f44253689e289aa85d6796e4843ff75ad9ffb77dc4a4e938a4eeef037"
+      },
+      {
+        "name": "20260212235000_create_commissions_table.sql",
+        "sha256": "6d4440bb355e524ae85f2e53acc180bdd9dabf47816376776770707cdf2421cd"
+      },
+      {
+        "name": "20260212235500_create_messages_table.sql",
+        "sha256": "476fbaf64b53b67842bf0b14b984c4e2346b6e68e064a43d3f0bf0443ce73840"
+      },
+      {
+        "name": "20260213000000_create_notifications_table.sql",
+        "sha256": "f0a5bfcbd1daa83fbb465b7135e0b397c8362c840d1cebf0a7903ab0741ca87a"
+      },
+      {
+        "name": "20260213000001_fix_missing_rls_policies.sql",
+        "sha256": "f649862d5a441a4e7584c8ce1b9baf19fa25fa852879c4c194ac2cf9bd97e5aa"
+      },
+      {
+        "name": "20260213000500_notification_automation.sql",
+        "sha256": "ee65bb5da720725f71fe9c1b5fecf2e1391db91b0f32de8867543b34f738cb49"
+      },
+      {
+        "name": "20260213002000_enhance_leases_for_signatures.sql",
+        "sha256": "736bca8e759f8830bd142a8437d8ca10e9d7d32d1d9a371ff734842d675ee2ec"
+      },
+      {
+        "name": "20260213171500_create_ratings_table.sql",
+        "sha256": "cb503dfca2a911428e744661780bb392ea66c5a2fa3bfa0da30df9e76057b48c"
+      },
+      {
+        "name": "20260213172500_setup_storage_bucket.sql",
+        "sha256": "922848428f9b41fd1d874de53e4f3a86b6fcfbf4e0670036f41761dc3860e0d8"
+      },
+      {
+        "name": "20260213173000_add_deletion_webhook.sql",
+        "sha256": "5a32fcfad0461a93aa6a0ba4890398354e98bf06e318f0529a5325acb2bd62cb"
+      },
+      {
+        "name": "20260213173500_lease_renter_id_immutable.sql",
+        "sha256": "211ea8c8af83fa2a0db5ec6356422ef3bd4c90f16f77c20a6aa9228b957adea1"
+      },
+      {
+        "name": "20260213180000_audit_logs_and_profile_role_trigger.sql",
+        "sha256": "c4e6555829012a8b79f0dbbc75169312b0d119025db3cb0526cdfe985065c1d3"
+      },
+      {
+        "name": "20260213190000_api_usage_table.sql",
+        "sha256": "5db14e39752bcfcc2b2366b8d0734dbdd68f69076390401fcb0438ce5adc6300"
+      },
+      {
+        "name": "20260213200000_profile_deletion_audit_trigger.sql",
+        "sha256": "df8d677db1d6e9bbe3e48a57b5eca5261f8499acbfd600badb0c2cfb957fe634"
+      },
+      {
+        "name": "20260214100000_profile_edit_fields.sql",
+        "sha256": "a40cc87bedc1890b22495931c05e593c43679a5751bb7a31ed4dd9f60da66957"
+      },
+      {
+        "name": "20260214100100_create_avatars_bucket.sql",
+        "sha256": "ed11a3ed8e23bc3ebc7c437bd2ea2b3ebd53248e60bdbef1fa870c787c2d622d"
+      },
+      {
+        "name": "20260214200000_create_payments_table.sql",
+        "sha256": "6ed0b4b04e3b7c3843e73846c97c111d36f9c4859a60b7d45822ab6a4d8d236b"
+      },
+      {
+        "name": "20260214210000_lease_signature_fields.sql",
+        "sha256": "f3d2a1f341eeb478ddb9f887e1c646aa0fee9cc2282460271bc3647e64c06140"
+      },
+      {
+        "name": "20260214220000_ensure_leads_table.sql",
+        "sha256": "a0c171ffcdd4b22afca9040cdcdf998914a06737665e9867a152213a8d3d9b96"
+      },
+      {
+        "name": "20260214230000_ensure_leads_insert_policy.sql",
+        "sha256": "5eb5151ab0acf0db49b9b24a82592ad0e47091ad8dcc4f1e60d49f39a6cbb216"
+      },
+      {
+        "name": "20260215010000_ensure_listing_detail_columns.sql",
+        "sha256": "7f80640ff1df97066f062c12d6b17d0e536a69028e57ca5fd9eca30931c40f43"
+      },
+      {
+        "name": "20260215020000_ensure_lease_rent_columns.sql",
+        "sha256": "151004ca5f24b60fedc249fde31704bcb5f2dce66776de330633312bcec49964"
+      },
+      {
+        "name": "20260215030000_create_saved_properties.sql",
+        "sha256": "0ed22e558ac4673879968f6f9df1140dbcce3cf5276c91bdb0e7f83f26687f0b"
+      },
+      {
+        "name": "20260216000000_notifications_i18n.sql",
+        "sha256": "eac77510154a19aab98ba9019f2b58430c8ae584a8ad1eedcae3d2a27eadfd5e"
+      },
+      {
+        "name": "20261010000000_restrict_payment_client_writes.sql",
+        "sha256": "71fe294d64fbb9c98af156600b52c2e2a814d0bcd5c3012730ff6218b40579ca"
+      },
+      {
+        "name": "20261011000000_private_lease_downloads.sql",
+        "sha256": "d8367f99be2655677c0913a3979e6362221afa59ee2a45948be632c992fc7d2c"
+      },
+      {
+        "name": "20261011010000_immutable_lease_uploads.sql",
+        "sha256": "559dc66958f089e4c74fb3962f54c6a1103525d4e6591217261ece651f451998"
+      },
+      {
+        "name": "20261011020000_lease_contract_fields.sql",
+        "sha256": "690b5292fe1dcb41eb7241efb677abf9b0a13f66f8edb163cb427ea54b309ee5"
+      },
+      {
+        "name": "20261011021000_server_managed_lease_terms.sql",
+        "sha256": "b9cd3faac8a0589c40bd4572e7fbb96d27658e00d124a719500e33cf0d898ea8"
+      },
+      {
+        "name": "20261011022000_preserve_property_agent_assignment.sql",
+        "sha256": "c1dc2634e1b832851f6c791902bd39caffbac008cd9950909c43aa69f79c0d86"
+      },
+      {
+        "name": "20261012010000_finalize_lease_signature.sql",
+        "sha256": "9af04bc4546b813f12bf93029f291c72943bf7bbdcc817aac102a3bff7d55a29"
+      },
+      {
+        "name": "20261012020000_property_photo_authorization.sql",
+        "sha256": "15c780b9aa5131a43309b6bbadbd057a4d74e5dd2ec60435d182207d8fa10d5e"
+      },
+      {
+        "name": "20261012030000_two_party_lease_signing.sql",
+        "sha256": "00f76784c6a5af72217437bd4bdd98460fdd68b8b60be1ad7f0a407a2da5c680"
+      },
+      {
+        "name": "20261012040000_remove_payments.sql",
+        "sha256": "1d2f87ab811721c12a24b5fa4ba1dc779aa9c084b1825fdf7e0ff0e75ddda75e"
+      },
+      {
+        "name": "20261013183000_reconcile_replay_foundation.sql",
+        "sha256": "94daa69d3bf2d27d7e27dcb31d0aefeacebab5f5e19e319577762729be6b2d01"
+      },
+      {
+        "name": "20261013183916_fix_insert_returning_visibility.sql",
+        "sha256": "00f0201e424996565528e2cce314b65e5f5bd1ff656a6ab28969690bbeedc06a"
+      },
+      {
+        "name": "20261014024950_trusted_photo_cleanup.sql",
+        "sha256": "f448634ac5f384db110aa6aaf774c7032206cfdcc090d5401fbf667829a8bd66"
+      },
+      {
+        "name": "20261016004001_profile_contact_privacy.sql",
+        "sha256": "1805a80f501fa9979eac697a7a0122073cb5ea43603a7678d133769f10cfdf72"
+      }
+    ],
+    "recordedAt": "2026-10-17T16:20:58.471Z"
+  },
+  "cleanReplay": {
+    "recordedAt": "2026-10-17T16:18:36.893Z",
+    "passed": true,
+    "project": "lcr-replay-20261017",
+    "container": {
+      "name": "supabase_db_lcr-replay-20261017",
+      "id": "b991785087a40be6a7fd3c84d023af17bd5943294790bd18063a7e17a31a10fc",
+      "image": "public.ecr.aws/supabase/postgres:17.11.0.004"
+    },
+    "exactMigrations": 43,
+    "sqlSubstitutions": 0,
+    "providerFixtureUsed": false,
+    "catalog": {
+      "serverVersion": "17.11",
+      "currentUser": "postgres",
+      "sessionUser": "postgres",
+      "extensions": [
+        {
+          "name": "uuid-ossp",
+          "version": "1.1",
+          "schema": "extensions"
+        },
+        {
+          "name": "pgcrypto",
+          "version": "1.3",
+          "schema": "extensions"
+        },
+        {
+          "name": "pg_net",
+          "version": "0.20.4",
+          "schema": "extensions"
+        }
+      ],
+      "storageOwner": "supabase_storage_admin",
+      "storageOwnerMembership": false,
+      "storageColumns": [
+        "archived_at",
+        "bucket_id",
+        "created_at",
+        "id",
+        "is_delete_marker",
+        "is_versioned",
+        "last_accessed_at",
+        "metadata",
+        "name",
+        "owner",
+        "owner_id",
+        "path_tokens",
+        "updated_at",
+        "user_metadata",
+        "version"
+      ],
+      "storageHelpers": {
+        "only": true,
+        "any": true,
+        "httpPost": true
+      },
+      "ledger": [
+        "20260212145500",
+        "20260212150000",
+        "20260212151500",
+        "20260212223400",
+        "20260212233000",
+        "20260212234500",
+        "20260212235000",
+        "20260212235500",
+        "20260213000000",
+        "20260213000001",
+        "20260213000500",
+        "20260213002000",
+        "20260213171500",
+        "20260213172500",
+        "20260213173000",
+        "20260213173500",
+        "20260213180000",
+        "20260213190000",
+        "20260213200000",
+        "20260214100000",
+        "20260214100100",
+        "20260214200000",
+        "20260214210000",
+        "20260214220000",
+        "20260214230000",
+        "20260215010000",
+        "20260215020000",
+        "20260215030000",
+        "20260216000000",
+        "20261010000000",
+        "20261011000000",
+        "20261011010000",
+        "20261011020000",
+        "20261011021000",
+        "20261011022000",
+        "20261012010000",
+        "20261012020000",
+        "20261012030000",
+        "20261012040000",
+        "20261013183000",
+        "20261013183916",
+        "20261014024950",
+        "20261016004001"
+      ],
+      "publicRls": [
+        {
+          "table": "api_usage",
+          "enabled": true
+        },
+        {
+          "table": "audit_logs",
+          "enabled": true
+        },
+        {
+          "table": "commissions",
+          "enabled": true
+        },
+        {
+          "table": "leads",
+          "enabled": true
+        },
+        {
+          "table": "leases",
+          "enabled": true
+        },
+        {
+          "table": "messages",
+          "enabled": true
+        },
+        {
+          "table": "notifications",
+          "enabled": true
+        },
+        {
+          "table": "profile_accounts",
+          "enabled": true
+        },
+        {
+          "table": "profiles",
+          "enabled": true
+        },
+        {
+          "table": "properties",
+          "enabled": true
+        },
+        {
+          "table": "ratings",
+          "enabled": true
+        },
+        {
+          "table": "saved_properties",
+          "enabled": true
+        }
+      ],
+      "authUsers": 0,
+      "paymentsRemoved": true,
+      "signingGate": false,
+      "legacyCleanupAbsent": true,
+      "requiredPrivateTables": {
+        "jobs": true,
+        "retiredIds": true,
+        "contacts": true
+      }
+    }
+  },
+  "http": {
+    "checkedAt": "2026-10-17T16:19:42.287Z",
+    "apiUrl": "http://127.0.0.1:55431",
+    "target": "lcr-replay-20261017",
+    "mode": "actual local Auth/PostgREST/Storage HTTP",
+    "checks": [
+      {
+        "name": "real Auth creation and password session: owner",
+        "passed": true
+      },
+      {
+        "name": "real Auth creation and password session: renter",
+        "passed": true
+      },
+      {
+        "name": "real Auth creation and password session: outsider",
+        "passed": true
+      },
+      {
+        "name": "provider trigger provisions display and private account: owner",
+        "passed": true
+      },
+      {
+        "name": "provider trigger provisions display and private account: renter",
+        "passed": true
+      },
+      {
+        "name": "provider trigger provisions display and private account: outsider",
+        "passed": true
+      },
+      {
+        "name": "outsider cannot read owner private contact account",
+        "passed": true
+      },
+      {
+        "name": "display table exposes no private email column",
+        "passed": true
+      },
+      {
+        "name": "owner inserts paused listing with genuine INSERT RETURNING",
+        "passed": true
+      },
+      {
+        "name": "outsider cannot read paused listing",
+        "passed": true
+      },
+      {
+        "name": "owner uploads real PNG avatar bytes",
+        "passed": true
+      },
+      {
+        "name": "owner replaces avatar through standard upload",
+        "passed": true
+      },
+      {
+        "name": "outsider cannot overwrite owner avatar",
+        "passed": true
+      },
+      {
+        "name": "fresh avatar download preserves authorized replacement bytes",
+        "passed": true
+      },
+      {
+        "name": "owner uploads canonical property photo bytes",
+        "passed": true
+      },
+      {
+        "name": "outsider cannot upload into owner property folder",
+        "passed": true
+      },
+      {
+        "name": "outsider cannot overwrite property photo",
+        "passed": true
+      },
+      {
+        "name": "property photo bytes remain intact",
+        "passed": true
+      },
+      {
+        "name": "service uploads private nonlegal proof object without lease row",
+        "passed": true
+      },
+      {
+        "name": "service verifies private proof bytes exist",
+        "passed": true
+      },
+      {
+        "name": "outsider cannot download existing private proof",
+        "passed": true
+      },
+      {
+        "name": "outsider cannot create signed URL for existing private proof",
+        "passed": true
+      }
+    ],
+    "cleanup": [
+      {
+        "name": "remove own fixture object in leases",
+        "passed": true
+      },
+      {
+        "name": "remove own fixture object in property-photos",
+        "passed": true
+      },
+      {
+        "name": "remove own fixture object in property-photos",
+        "passed": true
+      },
+      {
+        "name": "remove own fixture object in avatars",
+        "passed": true
+      },
+      {
+        "name": "remove own disposable listing if present",
+        "passed": true
+      },
+      {
+        "name": "delete own disposable Auth account",
+        "passed": true
+      },
+      {
+        "name": "delete own disposable Auth account",
+        "passed": true
+      },
+      {
+        "name": "delete own disposable Auth account",
+        "passed": true
+      },
+      {
+        "name": "clear local client session",
+        "passed": true
+      },
+      {
+        "name": "clear local client session",
+        "passed": true
+      },
+      {
+        "name": "clear local client session",
+        "passed": true
+      },
+      {
+        "name": "clear local client session",
+        "passed": true
+      }
+    ],
+    "passed": true,
+    "createsLeasesOrContracts": false,
+    "cleanupComplete": true,
+    "notes": [
+      "No leases, commissions, contracts, signing, execution or external endpoints used.",
+      "Private cleanup queues, deletion-completion records and ID reservations may remain intentionally; never force-prune source guards.",
+      "Signing gate is checked separately by operator SQL, not inferred by these HTTP checks."
+    ]
+  },
+  "populatedForward": {
+    "stage": {
+      "passed": true,
+      "mode": "stage",
+      "project": "lcr-replay-20261017",
+      "container": {
+        "name": "supabase_db_lcr-replay-20261017",
+        "id": "a73078a18d812d5c9441a7a17364902b3dbbc5153309ae1d1ab33dd9e11b7ebd",
+        "image": "public.ecr.aws/supabase/postgres:17.11.0.004"
+      },
+      "postgres": "17.11",
+      "ledgerMigrations": 39,
+      "assertions": 12,
+      "assertionGroups": [
+        8,
+        4
+      ],
+      "syntheticAuthRows": 3,
+      "signingGate": false,
+      "sqlSha256": "7064f647cf53b77faf5bb60a8019908d991e2bbb6f375b965a0006e7127f572e",
+      "sqlSubstitutions": 0,
+      "elapsedMs": 3908,
+      "limitations": "SQL provider-table fixture; no Auth HTTP signup, Storage bytes, signing, payments, or hosted actions."
+    },
+    "verify": {
+      "passed": true,
+      "mode": "verify",
+      "project": "lcr-replay-20261017",
+      "container": {
+        "name": "supabase_db_lcr-replay-20261017",
+        "id": "a73078a18d812d5c9441a7a17364902b3dbbc5153309ae1d1ab33dd9e11b7ebd",
+        "image": "public.ecr.aws/supabase/postgres:17.11.0.004"
+      },
+      "postgres": "17.11",
+      "ledgerMigrations": 43,
+      "assertions": 21,
+      "assertionGroups": [
+        19,
+        2
+      ],
+      "syntheticAuthRows": 3,
+      "signingGate": false,
+      "sqlSha256": "2ced052091efcc10d85b4959a937175976b6e44a2b8f80e132c760ebd8caafa2",
+      "sqlSubstitutions": 0,
+      "elapsedMs": 1554,
+      "limitations": "SQL provider-table fixture; no Auth HTTP signup, Storage bytes, signing, payments, or hosted actions."
+    }
+  },
+  "sourceFix": "Real CLI does not implicitly enclose each migration in a transaction. Added explicit BEGIN/COMMIT to reset, cleanup, and privacy migrations; model helper now respects source-owned transactions.",
+  "sqlSubstitutions": 0,
+  "providerFixtureUsed": false,
+  "hostedProjectsChanged": false,
+  "hostedMigrationLedgerChanged": false,
+  "signingGateEnabled": false,
+  "limitations": [
+    "No hosted schema or ledger rollout was attempted. The backdated bridge requires separate hosted catalog/ledger review.",
+    "No legally binding lease signing, formal execution, background worker dispatch, pg_net HTTP dispatch, or real PostgreSQL concurrency test is claimed.",
+    "Synthetic forward records and private test receipts exist only inside the disposable local database, removed with its scoped shutdown.",
+    "The unrelated local Supabase stack was preserved."
+  ],
+  "nativeRefusals": {
+    "recordedAt": "2026-10-17T16:25:08.844Z",
+    "passed": true,
+    "project": "lcr-replay-20261017",
+    "container": {
+      "name": "supabase_db_lcr-replay-20261017",
+      "id": "a73078a18d812d5c9441a7a17364902b3dbbc5153309ae1d1ab33dd9e11b7ebd",
+      "image": "public.ecr.aws/supabase/postgres:17.11.0.004"
+    },
+    "ledgerMigrations": 43,
+    "syntheticAuthRows": 3,
+    "dataTablesCompared": 20,
+    "beforeAfterDigests": {
+      "catalogSha256": "987fce377ba562be0e34393354a6f59e44373b29eda6c0bc81087084b8705d03",
+      "dataSha256": "ce35bffc083ada79f5b2545edf0a5d68aca7dc67a4bae86d8bba7e59d69a84d6"
+    },
+    "signingGate": false,
+    "cases": [
+      {
+        "migration": "20260212151500_fresh_start.sql",
+        "passed": true,
+        "sqlState": "P0001",
+        "expectedError": "Historical reset requires an empty database; use a reviewed forward migration for existing data",
+        "ownsTransaction": true,
+        "sqlSha256": "cfe55eddde5f2eb6c4124fba1b6d06bdda1fdf021c7644e5e26755515b2ca4d1",
+        "sqlSubstitutions": 0,
+        "catalogUnchanged": true,
+        "dataUnchanged": true,
+        "gateClosed": true
+      },
+      {
+        "migration": "20261013183000_reconcile_replay_foundation.sql",
+        "passed": true,
+        "sqlState": "P0001",
+        "expectedError": "Already reconciled application foundation; review catalog and divergent migration ledger separately",
+        "ownsTransaction": false,
+        "sqlSha256": "94daa69d3bf2d27d7e27dcb31d0aefeacebab5f5e19e319577762729be6b2d01",
+        "sqlSubstitutions": 0,
+        "catalogUnchanged": true,
+        "dataUnchanged": true,
+        "gateClosed": true
+      }
+    ],
+    "elapsedMs": 4122,
+    "limitations": "Disposable local provider only; no CLI reset/up, other stack, hosted action, signing, or payment performed by this runner."
+  }
+}

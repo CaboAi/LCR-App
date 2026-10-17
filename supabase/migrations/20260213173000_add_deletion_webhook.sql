@@ -1,5 +1,5 @@
 -- Enable the pg_net extension to allow HTTP requests from SQL
-CREATE EXTENSION IF NOT EXISTS net WITH SCHEMA extensions;
+CREATE EXTENSION IF NOT EXISTS pg_net WITH SCHEMA extensions;
 
 -- Create the trigger function that calls the Edge Function
 CREATE OR REPLACE FUNCTION public.on_property_deleted_cleanup()

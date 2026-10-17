@@ -26,6 +26,7 @@ npx expo start --web
 npm run typecheck
 npm run lint
 npm test
+npm run test:migrations
 npm run test:lifecycle
 npm run test:privacy
 npm run i18n:check
@@ -33,5 +34,7 @@ npm run build
 ```
 
 The lifecycle suite runs PostgreSQL locally in WASM and never connects to Supabase. See [the removal audit and rollout](docs/remove-payments.md) for unapplied migrations, operator commands and verification limits.
+
+The [migration replay guide](docs/migration-replay.md) describes local provider-model testing, disabled automatic seeding and the historical corrections. Hosted push/setup shortcuts are disabled: the hosted ledger requires separate catalog review and a forward-only rollout. The local replay test makes no hosted connection and does not establish provider extension or HTTP behavior.
 
 See [profile/contact privacy](docs/profile-contact-privacy.md) for the owner-only account split, its unapplied migration, local checks and coordinated rollout requirements. Inquiries and leases use in-app chat; contacts stay private to their account owner.

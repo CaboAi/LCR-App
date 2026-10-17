@@ -1,3 +1,5 @@
+BEGIN;
+
 -- Review/apply separately against the reconciled demo. No hosted rollout implied.
 -- profiles is participant-scoped display identity, not a public user directory.
 DO $$
@@ -131,3 +133,5 @@ GRANT EXECUTE ON FUNCTION public.update_my_profile(uuid,text,text,text,text) TO 
 COMMENT ON TABLE public.profiles IS 'Display identity visible only to authorized inquiry/listing/lease participants; no contact or account fields.';
 COMMENT ON TABLE public.profile_accounts IS 'Owner-only account fields. Email is synchronized from Auth, not client editable. Never share contacts with counterparties.';
 NOTIFY pgrst,'reload schema';
+
+COMMIT;

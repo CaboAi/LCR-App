@@ -22,6 +22,8 @@ See the [tooling security follow-up](docs/tooling-dependency-security.md) for th
 
 See [checks and CI](docs/checks-and-ci.md) for separate frontend and Deno backend checks, the pinned backend runtime, and automated pull-request verification.
 
+The [generated database type guide](docs/generated-database-types.md) records local schema provenance and the first typed cleanup/account backend boundary. Run `npm run types:check` to detect stale generated artifacts.
+
 ```sh
 npm install
 npx expo start --web

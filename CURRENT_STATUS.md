@@ -1,5 +1,11 @@
 # Current implementation
 
+The first Step 12b package adds [generated public-schema types](docs/generated-database-types.md)
+from a fresh 43-migration native local replay and types the cleanup/account-deletion
+RPC boundary. Curated frontend/domain and profile-update restrictions remain
+unchanged. CI checks generation provenance; remaining frontend and backend module
+alignment is still Step 12b work. No hosted schema or ledger change is implied.
+
 Original Step 12a adds [separate checks and CI](docs/checks-and-ci.md): frontend
 checks retain their existing scope, all four Edge entrypoints pass Deno checks,
 and 98 native backend tests include the production adapters. Frozen backend

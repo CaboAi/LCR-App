@@ -20,6 +20,8 @@ Use Node.js 24 for development and verification. Native clients must be rebuilt 
 
 See the [tooling security follow-up](docs/tooling-dependency-security.md) for the scoped UUID fix, its compatibility checks and the two remaining upstream advisory blockers.
 
+See [checks and CI](docs/checks-and-ci.md) for separate frontend and Deno backend checks, the pinned backend runtime, and automated pull-request verification.
+
 ```sh
 npm install
 npx expo start --web

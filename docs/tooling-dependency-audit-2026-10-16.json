@@ -1,0 +1,117 @@
+{
+  "recordedAt": "2026-10-17T02:46:35.883Z",
+  "baseRevision": "8552cfb807fb624784b7d4105d10dc9ed9ba1519",
+  "before": {
+    "counts": {
+      "info": 0,
+      "low": 0,
+      "moderate": 7,
+      "high": 20,
+      "critical": 0,
+      "total": 27
+    },
+    "versions": {
+      "node_modules/braces": "3.0.3",
+      "node_modules/node-forge": "1.4.0",
+      "node_modules/uuid": "7.0.3",
+      "node_modules/xcode": "3.0.1"
+    },
+    "advisoryPackages": [
+      {
+        "name": "braces",
+        "severity": "high",
+        "range": "*",
+        "nodes": ["node_modules/braces"],
+        "advisories": [
+          {
+            "title": "braces vulnerable to stack-exhaustion denial of service through deeply nested patterns",
+            "url": "https://github.com/advisories/GHSA-vfj7-8cjw-p6xm",
+            "range": "<=3.0.3",
+            "severity": "high"
+          }
+        ]
+      },
+      {
+        "name": "node-forge",
+        "severity": "high",
+        "range": "*",
+        "nodes": ["node_modules/node-forge"],
+        "advisories": [
+          {
+            "title": "node-forge RSA PKCS#1 v1.5 signature verification accepts extra nested DigestAlgorithm elements",
+            "url": "https://github.com/advisories/GHSA-86w9-cpqp-85rv",
+            "range": "<=1.4.0",
+            "severity": "high"
+          }
+        ]
+      },
+      {
+        "name": "uuid",
+        "severity": "moderate",
+        "range": "<11.1.1",
+        "nodes": ["node_modules/uuid"],
+        "advisories": [
+          {
+            "title": "uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided",
+            "url": "https://github.com/advisories/GHSA-w5hq-g745-h8pq",
+            "range": "<11.1.1",
+            "severity": "moderate"
+          }
+        ]
+      }
+    ]
+  },
+  "after": {
+    "counts": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 20,
+      "critical": 0,
+      "total": 20
+    },
+    "versions": {
+      "node_modules/braces": "3.0.3",
+      "node_modules/node-forge": "1.4.0",
+      "node_modules/uuid": "11.1.1",
+      "node_modules/xcode": "3.0.1"
+    },
+    "advisoryPackages": [
+      {
+        "name": "braces",
+        "severity": "high",
+        "range": "*",
+        "nodes": ["node_modules/braces"],
+        "advisories": [
+          {
+            "title": "braces vulnerable to stack-exhaustion denial of service through deeply nested patterns",
+            "url": "https://github.com/advisories/GHSA-vfj7-8cjw-p6xm",
+            "range": "<=3.0.3",
+            "severity": "high"
+          }
+        ]
+      },
+      {
+        "name": "node-forge",
+        "severity": "high",
+        "range": "*",
+        "nodes": ["node_modules/node-forge"],
+        "advisories": [
+          {
+            "title": "node-forge RSA PKCS#1 v1.5 signature verification accepts extra nested DigestAlgorithm elements",
+            "url": "https://github.com/advisories/GHSA-86w9-cpqp-85rv",
+            "range": "<=1.4.0",
+            "severity": "high"
+          }
+        ]
+      }
+    ]
+  },
+  "override": {
+    "consumer": "xcode@3.0.1",
+    "declaredUuidRange": "^7.0.3",
+    "selectedUuid": "11.1.1",
+    "outsideDeclaredRange": true,
+    "reason": "No stable xcode release removes uuid; selected patched UUID release retains the consumer CommonJS v4 API."
+  }
+}

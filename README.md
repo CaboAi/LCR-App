@@ -18,6 +18,8 @@ Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY in local environm
 
 Use Node.js 24 for development and verification. Native clients must be rebuilt and tested separately after this SDK upgrade. See the [framework upgrade verification](docs/expo-sdk-58-upgrade.md) for tested platforms, native release requirements and remaining dependency findings.
 
+See the [tooling security follow-up](docs/tooling-dependency-security.md) for the scoped UUID fix, its compatibility checks and the two remaining upstream advisory blockers.
+
 ```sh
 npm install
 npx expo start --web

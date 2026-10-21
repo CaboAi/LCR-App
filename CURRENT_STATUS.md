@@ -1,12 +1,5 @@
 # Current implementation
 
-The independent Step 12b rate-limit package types both inline clients and checks
-the usage insert against the generated schema. The existing 50-request/24-hour
-handler behavior is preserved. See [rate-limit verification](docs/generated-database-types.md#rate-limit-query-alignment).
-Lease alignment remains separately tracked in PR #17, verified open and unmerged
-on October 21, 2026; this package starts from `main` and does not include it.
-Frontend/domain alignment remains Step 12b work.
-
 The first Step 12b package adds [generated public-schema types](docs/generated-database-types.md)
 from a fresh 43-migration native local replay and types the cleanup/account-deletion
 RPC boundary. Curated frontend/domain and profile-update restrictions remain

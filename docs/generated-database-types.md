@@ -61,8 +61,9 @@ does not independently introspect a live database.
 
 ## Remaining Step 12b work
 
-Frontend/client modules, lease execution and rate limiting still use their prior
-types. Future packages should align each boundary with the generated schema and
+Frontend/client modules still use their prior types. Lease alignment is separately
+tracked in PR #17, verified open and unmerged on October 21, 2026. Future packages
+should align each remaining boundary with the generated schema and
 retain narrower domain/permission payloads. Known differences include nullable
 listing arrays, lease consent fields, relationship metadata and enum definitions.
 The historical catalog still contains the unused `Deposit Paid` lead-status enum
@@ -83,3 +84,25 @@ The native adapter suite adds invalid-bucket and Storage transport rejection
 cases. Together with authorization tests it runs 100 backend tests, covering
 retry before any unauthorized Storage access and preserving account restrictions.
 These tests use synthetic transports, not hosted requests.
+
+## Rate-limit query alignment
+
+Both inline clients in `rate-limit-middleware/index.ts` now use
+`GeneratedDatabase`; the usage insert also uses `satisfies` with the generated
+`api_usage.Insert` type. The exact-count query, owner and timestamp filters,
+insert payload, 50-request/24-hour limit, callback/serve wiring and responses are
+unchanged. The file also follows repository Prettier formatting. Generated types,
+provenance, migrations, dependencies and frontend permission types are unchanged.
+
+Scratch copies of the actual production entrypoint reproduce acceptance of an
+invented insert column before this repair, then reject that column, a missing
+required user ID, an incorrect insert value and nonexistent tables through the
+admin and Auth clients after it. Restored copies pass the existing frozen-lockfile
+Edge check task. Removing types and formatting with the same compiler produces
+identical minified runtime JavaScript before and after this repair.
+
+The entrypoint starts `serve` on import, so this type-only slice does not import it
+into a runtime test or refactor its handler. The compile probes execute no Auth
+lookups, requests or inserts. Repository reference searches still find the README
+invocation example and no application caller; this repair retains the endpoint.
+This independent package is based on `main` at `06570dc` and excludes PR #17.

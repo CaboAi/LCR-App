@@ -12,7 +12,6 @@ import { finalizeLeaseSignature } from "./leaseFinalization";
 import type {
   LeaseSignatureConsent,
   LeaseFinalizationResult,
-  LeaseFinalizationClient,
 } from "./leaseFinalization";
 
 export function openLeaseDocument(
@@ -56,12 +55,7 @@ export async function finalizeLease(
   version: LeaseDocumentVersion,
   consent: LeaseSignatureConsent,
 ): Promise<LeaseFinalizationResult> {
-  // Keep the legacy generated-schema typing workaround at this RPC boundary.
-  return finalizeLeaseSignature(
-    supabase as unknown as LeaseFinalizationClient,
-    version,
-    consent,
-  );
+  return finalizeLeaseSignature(supabase, version, consent);
 }
 
 export async function loadLeaseSignature(

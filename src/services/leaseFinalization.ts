@@ -1,3 +1,5 @@
+import type { Database } from "../types/database";
+
 export const LEASE_SIGNATURE_CONSENT_VERSION = "lcr-demo-signature-v1" as const;
 
 export type LeaseSignatureConsent = Readonly<{
@@ -16,13 +18,7 @@ export type LeaseFinalizationResult = {
 export type LeaseFinalizationClient = {
   rpc(
     name: "finalize_lease_signature",
-    args: {
-      p_lease_id: string;
-      p_version_id: string;
-      p_consent_version: string;
-      p_language: string;
-      p_accepted: boolean;
-    },
+    args: Database["public"]["Functions"]["finalize_lease_signature"]["Args"],
   ): PromiseLike<{ data: unknown; error: unknown }>;
 };
 

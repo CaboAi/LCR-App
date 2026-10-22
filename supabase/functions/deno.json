@@ -2,9 +2,10 @@
   "nodeModulesDir": "none",
   "lock": "./deno.lock",
   "tasks": {
-    "check": "deno check --frozen-lockfile delete-user/index.ts delete-property-photos/index.ts lease-execution/index.ts rate-limit-middleware/index.ts tests/deletion-runtime.types.ts",
+    "check": "deno check --frozen-lockfile delete-user/index.ts delete-property-photos/index.ts lease-execution/index.ts rate-limit-middleware/index.ts tests/deletion-runtime.types.ts tests/lease-runtime.types.ts",
     "test:auth": "deno test --frozen-lockfile tests/cleanup-auth.test.ts tests/lease-auth.test.ts",
     "test:runtime": "deno test --frozen-lockfile --allow-env=SUPABASE_URL,SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY,PHOTO_CLEANUP_SECRET tests/deletion-runtime.deno.ts",
-    "test": "deno task test:auth && deno task test:runtime"
+    "test:lease-runtime": "deno test --frozen-lockfile --allow-env=SUPABASE_URL,SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY,LEASE_EXECUTION_MODE tests/lease-runtime.deno.ts",
+    "test": "deno task test:auth && deno task test:runtime && deno task test:lease-runtime"
   }
 }

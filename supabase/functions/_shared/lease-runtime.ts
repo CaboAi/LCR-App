@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.95.3";
+import type { Database as GeneratedDatabase } from "../../../src/types/database.generated.ts";
 import { isTestLeaseExecutionMode } from "./lease-handler.ts";
 import type { LeaseDependencies } from "./lease-handler.ts";
 
@@ -17,7 +18,7 @@ const authOptions = {
 export function createLeaseDependencies(): LeaseDependencies {
   return {
     async getAuthUser(token) {
-      const auth = createClient(
+      const auth = createClient<GeneratedDatabase>(
         required("SUPABASE_URL"),
         required("SUPABASE_ANON_KEY"),
         { auth: authOptions },
@@ -27,7 +28,7 @@ export function createLeaseDependencies(): LeaseDependencies {
       return data.user;
     },
     getAdminClient() {
-      return createClient(
+      return createClient<GeneratedDatabase>(
         required("SUPABASE_URL"),
         required("SUPABASE_SERVICE_ROLE_KEY"),
         { auth: authOptions },

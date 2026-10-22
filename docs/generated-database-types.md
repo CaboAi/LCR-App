@@ -61,8 +61,8 @@ does not independently introspect a live database.
 
 ## Remaining Step 12b work
 
-Frontend/client modules, lease execution and rate limiting still use their prior
-types. Future packages should align each boundary with the generated schema and
+Frontend/client modules and rate limiting still use their prior types. Future
+packages should align each boundary with the generated schema and
 retain narrower domain/permission payloads. Known differences include nullable
 listing arrays, lease consent fields, relationship metadata and enum definitions.
 The historical catalog still contains the unused `Deposit Paid` lead-status enum
@@ -83,3 +83,31 @@ The native adapter suite adds invalid-bucket and Storage transport rejection
 cases. Together with authorization tests it runs 100 backend tests, covering
 retry before any unauthorized Storage access and preserving account restrictions.
 These tests use synthetic transports, not hosted requests.
+
+## Lease-query alignment — second Step 12b package
+
+The lease adapter's Auth/admin factories and the handler's injected `from` boundary
+now use the generated database schema. Property/renter projections and the returned
+lease row infer their actual fields; the lease insert uses an explicit generated
+`Insert` check for required and unknown columns. Six compile-only contracts derive
+from the actual production factory and reject invented fields/tables, incomplete
+inserts, incorrect result types and invalid projections. These run in the existing
+Edge check task alongside the cleanup contracts.
+
+The SDK's generated row types do not enforce lease workflow states: the database
+represents status as text. Existing runtime authorization, server-derived rent and
+dates, signature workflow, generic errors and the disabled execution gate remain
+unchanged. Frontend/domain/profile permission types and generated artifacts are
+unchanged; no migration or regeneration is needed for this package.
+
+Seven new native SDK transport tests cover owner/assigned-agent success, outsider
+denial, the closed gate, missing property/renter and redacted insert failure. They
+assert exact query projections/filters and insert keys, ignore forged client rent,
+status and dates, and verify the response. They mock HTTP without network
+permission and restore four named environment variables and fetch after every
+case. An isolated-demo URL is used only to exercise the existing test-mode gate;
+no real Auth lookup, database write or lease creation occurs.
+
+The complete native backend suite now runs 107 tests: 90 authorization, 10 cleanup
+adapter and seven lease adapter tests. Existing Node handler fixtures retain their
+test-only query-builder cast; production clients and queries have no such cast.

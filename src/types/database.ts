@@ -45,22 +45,7 @@ export type Database = {
         Row: Lease;
         Insert: LeaseInsert;
         Update: LeaseUpdate;
-        Relationships: [
-          {
-            foreignKeyName: "leases_property_id_fkey";
-            columns: ["property_id"];
-            isOneToOne: false;
-            referencedRelation: "properties";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "leases_renter_id_fkey";
-            columns: ["renter_id"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
-        ];
+        Relationships: GeneratedTables["leases"]["Relationships"];
       };
       leads: {
         Row: Lead;
@@ -200,16 +185,7 @@ export type Database = {
         };
         Returns: string;
       };
-      finalize_lease_signature: {
-        Args: {
-          p_lease_id: string;
-          p_version_id: string;
-          p_consent_version: string;
-          p_language: string;
-          p_accepted: boolean;
-        };
-        Returns: Json;
-      };
+      finalize_lease_signature: GeneratedDatabase["public"]["Functions"]["finalize_lease_signature"];
     };
     Enums: {
       user_role: UserRole;
@@ -241,64 +217,31 @@ export type Property = GeneratedTables["properties"]["Row"];
 export type PropertyInsert = GeneratedTables["properties"]["Insert"];
 export type PropertyUpdate = GeneratedTables["properties"]["Update"];
 
-export type Lease = {
-  contract_snapshot: Json;
-  id: string;
-  property_id: string;
-  renter_id: string;
-  start_date: string;
-  end_date: string;
-  status: string;
-  monthly_rent: number | null;
-  envelope_id: string | null;
-  landlord_signed_by: string | null;
-  landlord_signed_version_id: string | null;
-  landlord_signed_at: string | null;
-  landlord_signature_url: string | null;
-  landlord_document_url: string | null;
-  landlord_signature_consent_version: string | null;
-  landlord_signature_language: string | null;
-  signed_by: string | null;
-  signed_version_id: string | null;
-  signature_language: string | null;
-  signature_url: string | null;
-  document_url: string | null;
-  signed_at: string | null;
-  created_at: string;
-  updated_at: string;
-};
+export type Lease = GeneratedTables["leases"]["Row"];
 
-export type LeaseInsert = {
-  id?: string;
-  property_id: string;
-  renter_id: string;
-  start_date: string;
-  end_date: string;
-  status?: string;
-  monthly_rent?: number | null;
-  envelope_id?: string | null;
-  signature_url?: string | null;
-  document_url?: string | null;
-  signed_at?: string | null;
-  created_at?: string;
-  updated_at?: string;
-};
+type LeaseWritableField =
+  | "id"
+  | "property_id"
+  | "renter_id"
+  | "start_date"
+  | "end_date"
+  | "status"
+  | "monthly_rent"
+  | "envelope_id"
+  | "signature_url"
+  | "document_url"
+  | "signed_at"
+  | "created_at"
+  | "updated_at";
 
-export type LeaseUpdate = {
-  id?: string;
-  property_id?: string;
-  renter_id?: string;
-  start_date?: string;
-  end_date?: string;
-  status?: string;
-  monthly_rent?: number | null;
-  envelope_id?: string | null;
-  signature_url?: string | null;
-  document_url?: string | null;
-  signed_at?: string | null;
-  created_at?: string;
-  updated_at?: string;
-};
+export type LeaseInsert = Pick<
+  GeneratedTables["leases"]["Insert"],
+  LeaseWritableField
+>;
+export type LeaseUpdate = Pick<
+  GeneratedTables["leases"]["Update"],
+  LeaseWritableField
+>;
 
 export type Lead = {
   id: string;

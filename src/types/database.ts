@@ -1,13 +1,14 @@
-export type Json =
-  | string
-  | number
-  | boolean
-  | null
-  | { [key: string]: Json | undefined }
-  | Json[];
+import type {
+  Database as GeneratedDatabase,
+  Json as GeneratedJson,
+} from "./database.generated";
 
-export type UserRole = "renter" | "landlord" | "agent";
-export type PropertyStatus = "active" | "rented" | "paused";
+type GeneratedTables = GeneratedDatabase["public"]["Tables"];
+
+export type Json = GeneratedJson;
+export type UserRole = GeneratedDatabase["public"]["Enums"]["user_role"];
+export type PropertyStatus =
+  GeneratedDatabase["public"]["Enums"]["property_status"];
 export type LeaseStatus =
   | "pending"
   | "sent_for_signature"
@@ -26,47 +27,19 @@ export type Database = {
         Row: Profile;
         Insert: ProfileInsert;
         Update: ProfileUpdate;
-        Relationships: [];
+        Relationships: GeneratedTables["profiles"]["Relationships"];
       };
       profile_accounts: {
         Row: ProfileAccount;
-        Insert: { id: string } & Partial<Omit<ProfileAccount, "id">>;
-        Update: Partial<
-          Pick<
-            ProfileAccount,
-            "role" | "first_name" | "last_name" | "phone_number"
-          >
-        >;
-        Relationships: [
-          {
-            foreignKeyName: "profile_accounts_id_fkey";
-            columns: ["id"];
-            isOneToOne: true;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
-        ];
+        Insert: ProfileAccountInsert;
+        Update: ProfileAccountUpdate;
+        Relationships: GeneratedTables["profile_accounts"]["Relationships"];
       };
       properties: {
         Row: Property;
         Insert: PropertyInsert;
         Update: PropertyUpdate;
-        Relationships: [
-          {
-            foreignKeyName: "properties_landlord_id_fkey";
-            columns: ["landlord_id"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "properties_agent_id_fkey";
-            columns: ["agent_id"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
-        ];
+        Relationships: GeneratedTables["properties"]["Relationships"];
       };
       leases: {
         Row: Lease;
@@ -249,104 +222,24 @@ export type Database = {
   };
 };
 
-export type Profile = {
-  id: string;
-  full_name: string | null;
-  bio: string | null;
-  avatar_url: string | null;
-};
+export type Profile = GeneratedTables["profiles"]["Row"];
 
-export type ProfileAccount = {
-  id: string;
-  role: UserRole;
-  first_name: string | null;
-  last_name: string | null;
-  email: string | null;
-  phone_number: string | null;
-  created_at: string;
-  updated_at: string;
-};
+export type ProfileAccount = GeneratedTables["profile_accounts"]["Row"];
 
 /** Only use for the signed-in account's own screen, never a counterparty. */
 export type AccountProfile = Profile & ProfileAccount;
 
-export type ProfileInsert = {
-  id: string;
-  full_name?: string | null;
-  bio?: string | null;
-  avatar_url?: string | null;
-};
+export type ProfileInsert = GeneratedTables["profiles"]["Insert"];
+export type ProfileUpdate = Partial<Pick<Profile, "bio" | "avatar_url">>;
+export type ProfileAccountInsert =
+  GeneratedTables["profile_accounts"]["Insert"];
+export type ProfileAccountUpdate = Partial<
+  Pick<ProfileAccount, "role" | "first_name" | "last_name" | "phone_number">
+>;
 
-export type ProfileUpdate = {
-  bio?: string | null;
-  avatar_url?: string | null;
-};
-
-export type Property = {
-  id: string;
-  landlord_id: string;
-  agent_id: string | null;
-  address: string;
-  city: string;
-  latitude: number | null;
-  longitude: number | null;
-  property_type: string;
-  bedrooms: number;
-  bathrooms: number;
-  monthly_rent_mxn: number;
-  status: PropertyStatus;
-  description: string | null;
-  house_rules: string | null;
-  amenities: string[];
-  photos: string[];
-  available_from: string | null;
-  created_at: string;
-  updated_at: string;
-};
-
-export type PropertyInsert = {
-  id?: string;
-  landlord_id: string;
-  agent_id?: string | null;
-  address: string;
-  city: string;
-  latitude?: number | null;
-  longitude?: number | null;
-  property_type: string;
-  bedrooms: number;
-  bathrooms: number;
-  monthly_rent_mxn: number;
-  status?: PropertyStatus;
-  description?: string | null;
-  house_rules?: string | null;
-  amenities?: string[];
-  photos?: string[];
-  available_from?: string | null;
-  created_at?: string;
-  updated_at?: string;
-};
-
-export type PropertyUpdate = {
-  id?: string;
-  landlord_id?: string;
-  agent_id?: string | null;
-  address?: string;
-  city?: string;
-  latitude?: number | null;
-  longitude?: number | null;
-  property_type?: string;
-  bedrooms?: number;
-  bathrooms?: number;
-  monthly_rent_mxn?: number;
-  status?: PropertyStatus;
-  description?: string | null;
-  house_rules?: string | null;
-  amenities?: string[];
-  photos?: string[];
-  available_from?: string | null;
-  created_at?: string;
-  updated_at?: string;
-};
+export type Property = GeneratedTables["properties"]["Row"];
+export type PropertyInsert = GeneratedTables["properties"]["Insert"];
+export type PropertyUpdate = GeneratedTables["properties"]["Update"];
 
 export type Lease = {
   contract_snapshot: Json;

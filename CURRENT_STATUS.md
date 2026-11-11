@@ -1,18 +1,12 @@
 # Current implementation
 
-The second Step 12b package aligns lease Auth/admin factories, query projections,
-insert payload and returned rows with the generated schema. Compile-only query
-contracts and seven native SDK transport tests preserve server-derived lease terms,
-owner/assigned-agent authorization, private renter lookups and the closed gate.
-See [generated types and lease-query verification](docs/generated-database-types.md).
-Frontend/domain and rate-limiter alignment remain Step 12b work; no schema or
-hosted setting changed.
-
-The first Step 12b package adds [generated public-schema types](docs/generated-database-types.md)
-from a fresh 43-migration native local replay and types the cleanup/account-deletion
-RPC boundary. Curated frontend/domain and profile-update restrictions remain
-unchanged. CI checks generation provenance; remaining frontend and backend module
-alignment is still Step 12b work. No hosted schema or ledger change is implied.
+The [engineering roadmap](docs/engineering-roadmap.md) records the current
+package and remaining steps. As of November 11, 2026, Step 12b is in progress.
+Main contains the [generated schema, cleanup and backend lease types](docs/generated-database-types.md),
+[rate-limit types](docs/generated-rate-limit-types.md),
+[profile and listing types](docs/generated-profile-listing-types.md), and
+[frontend lease types](docs/generated-frontend-lease-types.md). These are source
+changes; they do not establish a hosted rollout.
 
 Original Step 12a adds [separate checks and CI](docs/checks-and-ci.md): frontend
 checks retain their existing scope, all four Edge entrypoints pass Deno checks,
@@ -39,8 +33,9 @@ shared harness were corrected. Populated native forward acceptance also passes:
 21 verification assertions, including real Auth-table provisioning/email hooks.
 See the [native evidence](docs/migration-replay-provider-evidence-2026-10-17.json).
 The existing hosted catalog/ledger transition remains a separate required review
-before any rollout. No hosted project or background schedule was changed. Hosted privacy verification
-documentation remains separately tracked in open PR #8.
+before any rollout. No hosted project or background schedule was changed.
+Hosted privacy verification documentation is tracked separately in
+[PR #8](https://github.com/CaboAi/LCR-App/pull/8), verified open on November 11, 2026.
 
 ## Historical rollout notes
 

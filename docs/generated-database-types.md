@@ -61,10 +61,9 @@ does not independently introspect a live database.
 
 ## Remaining Step 12b work
 
-Frontend/client modules and rate limiting still use their prior types. Future
-packages should align each boundary with the generated schema and
-retain narrower domain/permission payloads. Known differences include nullable
-listing arrays, lease consent fields, relationship metadata and enum definitions.
+See the [engineering roadmap](engineering-roadmap.md) for merged packages and
+the remaining frontend domains. Align each boundary with the generated schema
+and retain narrower domain and permission payloads.
 The historical catalog still contains the unused `Deposit Paid` lead-status enum
 value; generation records it faithfully and adds no payment behavior.
 

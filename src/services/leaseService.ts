@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase";
+import { leaseIdFromResponse } from "./leaseResponse";
 import type { Lease } from "../types/database";
 
 export type { LeaseStatus, Lease } from "../types/database";
@@ -8,17 +9,14 @@ export interface LeaseWithDetails extends Lease {
     id: string;
     description: string | null;
     address: string;
-    property_images?: { image_url: string }[];
-  };
-  landlord?: {
-    id: string;
-    full_name: string | null;
-  };
+    landlord_id: string;
+    agent_id: string | null;
+  } | null;
   renter?: {
     id: string;
     full_name: string | null;
     avatar_url: string | null;
-  };
+  } | null;
 }
 
 export interface LeaseResult<T> {
@@ -52,7 +50,7 @@ export async function fetchLeasesByRenter(
       return { success: false, error: error.message };
     }
 
-    return { success: true, data: data as LeaseWithDetails[] };
+    return { success: true, data };
   } catch (err) {
     return {
       success: false,
@@ -97,7 +95,7 @@ export async function fetchLeasesByOwner(
           row.property &&
           (row.property.landlord_id === ownerId ||
             row.property.agent_id === ownerId),
-      ) as LeaseWithDetails[],
+      ),
     };
   } catch (err) {
     return {
@@ -125,12 +123,9 @@ export async function executeLease(
       return { success: false, error: response.error.message };
     }
 
-    return {
-      success: true,
-      data: {
-        leaseId: response.data.lease.id,
-      },
-    };
+    const leaseId = leaseIdFromResponse(response.data);
+    if (!leaseId) return { success: false, error: "Invalid lease response" };
+    return { success: true, data: { leaseId } };
   } catch (err) {
     return {
       success: false,

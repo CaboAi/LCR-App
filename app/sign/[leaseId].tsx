@@ -46,6 +46,7 @@ import {
   loadLeaseSignature,
 } from "../../src/services/leaseDocumentService";
 import { createLeaseDocumentVersion } from "../../src/services/leaseDocumentUploads";
+import { parseLeaseContractSnapshot } from "../../src/services/leaseSnapshot";
 import type { LeaseDocumentVersion } from "../../src/services/leaseDocumentUploads";
 import {
   canSignLeaseSignature,
@@ -521,7 +522,8 @@ export default function SignLeaseScreen() {
         return;
       }
 
-      const { data: leaseData, error } = await (supabase.from("leases") as any)
+      const { data: leaseData, error } = await supabase
+        .from("leases")
         .select(
           `
           *,
@@ -558,20 +560,13 @@ export default function SignLeaseScreen() {
         );
       }
       // Publish a complete document snapshot after both party lookups finish.
-      setLandlordName(
-        leaseData.contract_snapshot?.landlordName ?? loadedLandlordName,
-      );
-      setRenterName(
-        leaseData.contract_snapshot?.renterName ?? loadedRenterName,
-      );
+      const snapshot = parseLeaseContractSnapshot(leaseData.contract_snapshot);
+      setLandlordName(snapshot?.landlordName ?? loadedLandlordName);
+      setRenterName(snapshot?.renterName ?? loadedRenterName);
       setProperty({
         ...leaseData.properties,
-        address:
-          leaseData.contract_snapshot?.propertyAddress ??
-          leaseData.properties?.address,
-        city:
-          leaseData.contract_snapshot?.propertyCity ??
-          leaseData.properties?.city,
+        address: snapshot?.propertyAddress ?? leaseData.properties?.address,
+        city: snapshot?.propertyCity ?? leaseData.properties?.city,
       });
       setLease(leaseData);
     } catch (err: any) {

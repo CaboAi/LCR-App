@@ -1,5 +1,5 @@
 import { supabase } from "../lib/supabase";
-import type { LeadStatus, Lead } from "../types/database";
+import type { LeadStatus, Lead, LeadUpdate } from "../types/database";
 
 export type { LeadStatus, Lead } from "../types/database";
 
@@ -9,13 +9,14 @@ export interface LeadWithDetails extends Lead {
     description: string | null;
     address: string;
     monthly_rent_mxn: number;
-    property_images?: { image_url: string }[];
-  };
+    landlord_id: string;
+    agent_id: string | null;
+  } | null;
   renter?: {
     id: string;
     full_name: string | null;
     avatar_url: string | null;
-  };
+  } | null;
 }
 
 export interface LeadResult<T> {
@@ -61,7 +62,7 @@ export async function fetchLeadsByOwner(
           row.property &&
           (row.property.landlord_id === ownerId ||
             row.property.agent_id === ownerId),
-      ) as LeadWithDetails[],
+      ),
     };
   } catch (err) {
     return {
@@ -97,7 +98,7 @@ export async function fetchLeadsByRenter(
       return { success: false, error: error.message };
     }
 
-    return { success: true, data: data as LeadWithDetails[] };
+    return { success: true, data };
   } catch (err) {
     return {
       success: false,
@@ -126,7 +127,7 @@ export async function createLead(
       return { success: false, error: error.message };
     }
 
-    return { success: true, data: data as Lead };
+    return { success: true, data };
   } catch (err) {
     return {
       success: false,
@@ -141,7 +142,7 @@ export async function updateLeadStatus(
   notes?: string,
 ): Promise<LeadResult<Lead>> {
   try {
-    const updates: Partial<Lead> = { status };
+    const updates: LeadUpdate = { status };
     if (notes !== undefined) {
       updates.message = notes;
     }
@@ -157,7 +158,7 @@ export async function updateLeadStatus(
       return { success: false, error: error.message };
     }
 
-    return { success: true, data: data as Lead };
+    return { success: true, data };
   } catch (err) {
     return {
       success: false,
@@ -182,7 +183,7 @@ export async function checkExistingLead(
       return { success: false, error: error.message };
     }
 
-    return { success: true, data: data as Lead | null };
+    return { success: true, data };
   } catch (err) {
     return {
       success: false,

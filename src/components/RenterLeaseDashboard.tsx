@@ -12,6 +12,7 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../lib/supabase";
 import { openLeaseDocument } from "../services/leaseDocumentService";
+import { loadRenterLeases } from "../services/leaseQueries";
 import { Session } from "@supabase/supabase-js";
 import ReviewSystem from "./ReviewSystem";
 import ChatThread from "./ChatThread";
@@ -59,20 +60,9 @@ export default function RenterLeaseDashboard({
   const fetchLeases = useCallback(async () => {
     try {
       setLoading(true);
-      const { data, error } = await (supabase.from("leases") as any)
-        .select(
-          `
-          *,
-          properties:property_id(*)
-        `,
-        )
-        .eq("renter_id", session.user.id)
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-      let result = data || [];
+      const result = await loadRenterLeases(supabase, session.user.id);
       if (isDemo && result.length === 0) {
-        result = [
+        setLeases([
           {
             id: "demo-lease-1",
             property_id: "demo-prop-1",
@@ -95,9 +85,10 @@ export default function RenterLeaseDashboard({
               description: "Modern Villa with Ocean View",
             },
           },
-        ];
+        ]);
+      } else {
+        setLeases(result);
       }
-      setLeases(result);
     } catch (error) {
       console.error("Error fetching renter leases:", error);
       if (!isDemo)

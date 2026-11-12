@@ -16,9 +16,12 @@ export type LeaseStatus =
   | "active"
   | "completed"
   | "cancelled";
-export type LeadStatus =
-  "Interested" | "Contacted" | "Viewing Scheduled" | "Lease Sent";
-export type RatingCategory = "property" | "renter";
+export type LeadStatus = Extract<
+  GeneratedDatabase["public"]["Enums"]["lead_status"],
+  "Interested" | "Contacted" | "Viewing Scheduled" | "Lease Sent"
+>;
+export type RatingCategory =
+  GeneratedDatabase["public"]["Enums"]["rating_category"];
 
 export type Database = {
   public: {
@@ -51,124 +54,49 @@ export type Database = {
         Row: Lead;
         Insert: LeadInsert;
         Update: LeadUpdate;
-        Relationships: [
-          {
-            foreignKeyName: "leads_property_id_fkey";
-            columns: ["property_id"];
-            isOneToOne: false;
-            referencedRelation: "properties";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "leads_renter_id_fkey";
-            columns: ["renter_id"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
-        ];
+        Relationships: GeneratedTables["leads"]["Relationships"];
       };
       messages: {
         Row: Message;
         Insert: MessageInsert;
         Update: MessageUpdate;
-        Relationships: [
-          {
-            foreignKeyName: "messages_sender_id_fkey";
-            columns: ["sender_id"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
-        ];
+        Relationships: GeneratedTables["messages"]["Relationships"];
       };
       notifications: {
         Row: Notification;
-        Insert: NotificationInsert;
+        Insert: never;
         Update: NotificationUpdate;
-        Relationships: [];
+        Relationships: GeneratedTables["notifications"]["Relationships"];
       };
       commissions: {
         Row: Commission;
-        Insert: CommissionInsert;
-        Update: CommissionUpdate;
-        Relationships: [
-          {
-            foreignKeyName: "commissions_lease_id_fkey";
-            columns: ["lease_id"];
-            isOneToOne: false;
-            referencedRelation: "leases";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "commissions_agent_id_fkey";
-            columns: ["agent_id"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
-        ];
+        Insert: never;
+        Update: never;
+        Relationships: GeneratedTables["commissions"]["Relationships"];
       };
       ratings: {
         Row: Rating;
         Insert: RatingInsert;
         Update: RatingUpdate;
-        Relationships: [
-          {
-            foreignKeyName: "ratings_rater_id_fkey";
-            columns: ["rater_id"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "ratings_renter_id_fkey";
-            columns: ["renter_id"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "ratings_property_id_fkey";
-            columns: ["property_id"];
-            isOneToOne: false;
-            referencedRelation: "properties";
-            referencedColumns: ["id"];
-          },
-        ];
+        Relationships: GeneratedTables["ratings"]["Relationships"];
       };
       audit_logs: {
         Row: AuditLog;
         Insert: AuditLogInsert;
         Update: AuditLogUpdate;
-        Relationships: [];
+        Relationships: GeneratedTables["audit_logs"]["Relationships"];
       };
       api_usage: {
         Row: ApiUsage;
         Insert: ApiUsageInsert;
         Update: ApiUsageUpdate;
-        Relationships: [];
+        Relationships: GeneratedTables["api_usage"]["Relationships"];
       };
       saved_properties: {
         Row: SavedProperty;
         Insert: SavedPropertyInsert;
         Update: SavedPropertyUpdate;
-        Relationships: [
-          {
-            foreignKeyName: "saved_properties_property_id_fkey";
-            columns: ["property_id"];
-            isOneToOne: false;
-            referencedRelation: "properties";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "saved_properties_user_id_fkey";
-            columns: ["user_id"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
-        ];
+        Relationships: GeneratedTables["saved_properties"]["Relationships"];
       };
     };
     Views: {
@@ -190,7 +118,8 @@ export type Database = {
     Enums: {
       user_role: UserRole;
       property_status: PropertyStatus;
-      lead_status: LeadStatus;
+      lead_status: GeneratedDatabase["public"]["Enums"]["lead_status"];
+      rating_category: RatingCategory;
     };
     CompositeTypes: {
       [_: string]: never;
@@ -215,7 +144,24 @@ export type ProfileAccountUpdate = Partial<
 
 export type Property = GeneratedTables["properties"]["Row"];
 export type PropertyInsert = GeneratedTables["properties"]["Insert"];
-export type PropertyUpdate = GeneratedTables["properties"]["Update"];
+export type PropertyUpdate = Pick<
+  GeneratedTables["properties"]["Update"],
+  | "address"
+  | "city"
+  | "latitude"
+  | "longitude"
+  | "property_type"
+  | "bedrooms"
+  | "bathrooms"
+  | "monthly_rent_mxn"
+  | "status"
+  | "description"
+  | "house_rules"
+  | "amenities"
+  | "photos"
+  | "available_from"
+  | "updated_at"
+>;
 
 export type Lease = GeneratedTables["leases"]["Row"];
 
@@ -243,59 +189,17 @@ export type LeaseUpdate = Pick<
   LeaseWritableField
 >;
 
-export type Lead = {
-  id: string;
-  property_id: string;
-  renter_id: string;
-  status: LeadStatus;
-  message: string | null;
-  created_at: string;
-  updated_at: string;
-};
-
-export type LeadInsert = {
-  id?: string;
-  property_id: string;
-  renter_id: string;
+export type Lead = GeneratedTables["leads"]["Row"];
+export type LeadInsert = Omit<GeneratedTables["leads"]["Insert"], "status"> & {
   status?: LeadStatus;
-  message?: string | null;
-  created_at?: string;
-  updated_at?: string;
 };
-
-export type LeadUpdate = {
-  id?: string;
-  property_id?: string;
-  renter_id?: string;
+export type LeadUpdate = Omit<GeneratedTables["leads"]["Update"], "status"> & {
   status?: LeadStatus;
-  message?: string | null;
-  created_at?: string;
-  updated_at?: string;
 };
 
-export type Message = {
-  id: string;
-  lead_id: string;
-  sender_id: string;
-  content: string;
-  created_at: string;
-};
-
-export type MessageInsert = {
-  id?: string;
-  lead_id: string;
-  sender_id: string;
-  content: string;
-  created_at?: string;
-};
-
-export type MessageUpdate = {
-  id?: string;
-  lead_id?: string;
-  sender_id?: string;
-  content?: string;
-  created_at?: string;
-};
+export type Message = GeneratedTables["messages"]["Row"];
+export type MessageInsert = GeneratedTables["messages"]["Insert"];
+export type MessageUpdate = GeneratedTables["messages"]["Update"];
 
 // Canonical event slug. Server emits the slug + structured `params`; the client
 // renders localized copy via `notifications.types.<type>.title/.body`. Listed
@@ -308,174 +212,29 @@ export type NotificationType =
   | "new_message"
   | (string & {});
 
-export type Notification = {
-  id: string;
-  user_id: string;
-  type: NotificationType;
-  // Structured, canonical interpolation values (raw address, raw lead-status
-  // enum, names). Localized into copy at read time by NotificationCenter.
-  params: Json;
-  // title/content are legacy: composed copy is gone, but old rows may still
-  // carry them and they serve as a cheap render fallback.
-  title: string | null;
-  content: string | null;
-  metadata: Json;
-  is_read: boolean;
-  created_at: string;
-};
+export type Notification = GeneratedTables["notifications"]["Row"];
+export type NotificationInsert = GeneratedTables["notifications"]["Insert"];
+export type NotificationUpdate = Pick<
+  GeneratedTables["notifications"]["Update"],
+  "is_read"
+>;
 
-export type NotificationInsert = {
-  id?: string;
-  user_id: string;
-  type: NotificationType;
-  params?: Json;
-  title?: string | null;
-  content?: string | null;
-  metadata?: Json;
-  is_read?: boolean;
-  created_at?: string;
-};
+export type Commission = GeneratedTables["commissions"]["Row"];
+export type CommissionInsert = GeneratedTables["commissions"]["Insert"];
+export type CommissionUpdate = GeneratedTables["commissions"]["Update"];
 
-export type NotificationUpdate = {
-  id?: string;
-  user_id?: string;
-  type?: NotificationType;
-  params?: Json;
-  title?: string | null;
-  content?: string | null;
-  metadata?: Json;
-  is_read?: boolean;
-  created_at?: string;
-};
+export type Rating = GeneratedTables["ratings"]["Row"];
+export type RatingInsert = GeneratedTables["ratings"]["Insert"];
+export type RatingUpdate = GeneratedTables["ratings"]["Update"];
 
-export type Commission = {
-  id: string;
-  lease_id: string;
-  agent_id: string;
-  amount_mxn: number;
-  status: string;
-  paid_at: string | null;
-  created_at: string;
-  updated_at: string;
-};
+export type AuditLog = GeneratedTables["audit_logs"]["Row"];
+export type AuditLogInsert = GeneratedTables["audit_logs"]["Insert"];
+export type AuditLogUpdate = GeneratedTables["audit_logs"]["Update"];
 
-export type CommissionInsert = {
-  id?: string;
-  lease_id: string;
-  agent_id: string;
-  amount_mxn: number;
-  status?: string;
-  paid_at?: string | null;
-  created_at?: string;
-  updated_at?: string;
-};
+export type ApiUsage = GeneratedTables["api_usage"]["Row"];
+export type ApiUsageInsert = GeneratedTables["api_usage"]["Insert"];
+export type ApiUsageUpdate = GeneratedTables["api_usage"]["Update"];
 
-export type CommissionUpdate = {
-  id?: string;
-  property_id?: string;
-  agent_id?: string;
-  amount_mxn?: number;
-  status?: string;
-  paid_at?: string | null;
-  created_at?: string;
-  updated_at?: string;
-};
-
-export type Rating = {
-  id: string;
-  property_id: string | null;
-  renter_id: string | null;
-  rater_id: string;
-  category: RatingCategory;
-  rating: number;
-  comment: string | null;
-  created_at: string;
-};
-
-export type RatingInsert = {
-  id?: string;
-  property_id?: string | null;
-  renter_id?: string | null;
-  rater_id: string;
-  category: RatingCategory;
-  rating: number;
-  comment?: string | null;
-  created_at?: string;
-};
-
-export type RatingUpdate = {
-  id?: string;
-  property_id?: string | null;
-  renter_id?: string | null;
-  rater_id?: string;
-  category?: RatingCategory;
-  rating?: number;
-  comment?: string | null;
-  created_at?: string;
-};
-
-export type AuditLog = {
-  id: string;
-  actor_id: string | null;
-  action: string;
-  target_id: string | null;
-  metadata: Json;
-  created_at: string;
-};
-
-export type AuditLogInsert = {
-  id?: string;
-  actor_id?: string | null;
-  action: string;
-  target_id?: string | null;
-  metadata?: Json;
-  created_at?: string;
-};
-
-export type AuditLogUpdate = {
-  id?: string;
-  actor_id?: string | null;
-  action?: string;
-  target_id?: string | null;
-  metadata?: Json;
-  created_at?: string;
-};
-
-export type ApiUsage = {
-  id: string;
-  user_id: string;
-  created_at: string;
-};
-
-export type ApiUsageInsert = {
-  id?: string;
-  user_id: string;
-  created_at?: string;
-};
-
-export type ApiUsageUpdate = {
-  id?: string;
-  user_id?: string;
-  created_at?: string;
-};
-
-export type SavedProperty = {
-  id: string;
-  user_id: string;
-  property_id: string;
-  created_at: string;
-};
-
-export type SavedPropertyInsert = {
-  id?: string;
-  user_id: string;
-  property_id: string;
-  created_at?: string;
-};
-
-export type SavedPropertyUpdate = {
-  id?: string;
-  user_id?: string;
-  property_id?: string;
-  created_at?: string;
-};
+export type SavedProperty = GeneratedTables["saved_properties"]["Row"];
+export type SavedPropertyInsert = GeneratedTables["saved_properties"]["Insert"];
+export type SavedPropertyUpdate = GeneratedTables["saved_properties"]["Update"];

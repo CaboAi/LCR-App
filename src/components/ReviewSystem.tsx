@@ -9,6 +9,7 @@ import {
 } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
+import { submitReview } from '../services/reviewWrites'
 import { RatingCategory } from '../types/database'
 import { COLORS, SPACING, TYPE, RADII, ELEVATION } from '../theme/theme'
 import { Star } from 'lucide-react-native'
@@ -47,7 +48,7 @@ export default function ReviewSystem({
     try {
       setIsSubmitting(true)
 
-      const { error } = await (supabase.from('ratings') as any).insert({
+      await submitReview(supabase, {
         property_id: propertyId,
         renter_id: renterId,
         rater_id: raterId,
@@ -56,7 +57,6 @@ export default function ReviewSystem({
         comment: comment.trim() || null,
       })
 
-      if (error) throw error
 
       if (!IS_WEB) {
         Alert.alert(t('review.thankYouTitle'), t('review.submittedMessage'))

@@ -59,7 +59,10 @@ frontend CI job runs it before typechecking. A changed migration or generated
 artifact requires regeneration and a reviewed provenance update; this hash check
 does not independently introspect a live database.
 
-## Remaining Step 12b work
+## Remaining work at the first package checkpoint
+
+Later packages completed the frontend table alignment; see the
+[remaining table types record](generated-remaining-table-types.md).
 
 See the [engineering roadmap](engineering-roadmap.md) for merged packages and
 the remaining frontend domains. Align each boundary with the generated schema

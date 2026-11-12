@@ -6,13 +6,13 @@ export type { Commission } from "../types/database";
 export interface CommissionWithDetails extends Commission {
   lease?: {
     id: string;
-    monthly_rent: number;
+    monthly_rent: number | null;
     property?: {
       id: string;
       description: string | null;
       address: string;
-    };
-  };
+    } | null;
+  } | null;
 }
 
 export interface CommissionResult<T> {
@@ -48,7 +48,7 @@ export async function fetchCommissionsByAgent(
       return { success: false, error: error.message };
     }
 
-    return { success: true, data: data as CommissionWithDetails[] };
+    return { success: true, data };
   } catch (err) {
     return {
       success: false,

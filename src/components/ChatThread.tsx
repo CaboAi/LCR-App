@@ -14,7 +14,7 @@ import {
 import Animated, { FadeIn } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../lib/supabase";
-import type { Message, Profile, Lead } from "../types/database";
+import type { Message, Profile } from "../types/database";
 import { ChatBubble } from "./ChatBubble";
 import { COLORS, SPACING, TYPE, RADII } from "../theme/theme";
 import { formatTime } from "../utils/format";
@@ -73,7 +73,8 @@ export default function ChatThread({
         .single();
 
       if (leadError) throw leadError;
-      const lead = leadData as any;
+      if (!leadData?.properties) throw new Error("Lead property unavailable");
+      const lead = leadData;
 
       const renterId = lead.renter_id;
       const landlordId = lead.properties.landlord_id;
@@ -85,12 +86,8 @@ export default function ChatThread({
 
       if (profileError) throw profileError;
 
-      const renterProfile = (profileData as any[]).find(
-        (p) => p.id === renterId,
-      );
-      const landlordProfile = (profileData as any[]).find(
-        (p) => p.id === landlordId,
-      );
+      const renterProfile = profileData.find((p) => p.id === renterId);
+      const landlordProfile = profileData.find((p) => p.id === landlordId);
 
       setProfiles({ renter: renterProfile, landlord: landlordProfile });
 
@@ -143,7 +140,7 @@ export default function ChatThread({
         lead_id: leadId,
         sender_id: currentUserId,
         content: inputText.trim(),
-      } as any);
+      });
 
       if (error) throw error;
       setInputText("");

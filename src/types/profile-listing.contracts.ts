@@ -40,6 +40,12 @@ export async function profileListingContracts(client: typeof supabase) {
     amenities: nullableAmenities,
   });
   client.from("properties").update({ photos: null, amenities: null });
+  // @ts-expect-error Ownership is not part of the client update grant.
+  client.from("properties").update({ landlord_id: "other" });
+  // @ts-expect-error Agent assignment is not part of the client update grant.
+  client.from("properties").update({ agent_id: "other" });
+  // @ts-expect-error Listing identity cannot be reassigned.
+  client.from("properties").update({ id: "other" });
   // @ts-expect-error A listing insert requires its owner and required terms.
   client.from("properties").insert({ address: "Incomplete listing" });
   // @ts-expect-error Listing workflow status comes from the generated enum.

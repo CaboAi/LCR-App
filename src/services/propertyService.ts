@@ -1,6 +1,10 @@
 import { supabase } from "../lib/supabase";
 import { deleteListing } from "./listingDeletion";
-import type { Property, PropertyInsert } from "../types/database";
+import type {
+  Property,
+  PropertyInsert,
+  PropertyUpdate,
+} from "../types/database";
 
 export type { Property } from "../types/database";
 export type PropertyWithImages = Property & {
@@ -54,7 +58,7 @@ export async function fetchProperties(
       return { success: false, error: error.message };
     }
 
-    return { success: true, data: data as PropertyWithImages[] };
+    return { success: true, data };
   } catch (err) {
     return {
       success: false,
@@ -77,7 +81,7 @@ export async function fetchPropertyById(
       return { success: false, error: error.message };
     }
 
-    return { success: true, data: data as PropertyWithImages };
+    return { success: true, data };
   } catch (err) {
     return {
       success: false,
@@ -100,7 +104,7 @@ export async function fetchPropertiesByOwner(
       return { success: false, error: error.message };
     }
 
-    return { success: true, data: data as PropertyWithImages[] };
+    return { success: true, data };
   } catch (err) {
     return {
       success: false,
@@ -128,7 +132,7 @@ export async function createProperty(
       return { success: false, error: error.message };
     }
 
-    return { success: true, data: data as Property };
+    return { success: true, data };
   } catch (err) {
     return {
       success: false,
@@ -139,7 +143,7 @@ export async function createProperty(
 
 export async function updateProperty(
   propertyId: string,
-  updates: Partial<CreatePropertyParams>,
+  updates: PropertyUpdate,
 ): Promise<PropertyResult<Property>> {
   try {
     const { data, error } = await supabase
@@ -153,7 +157,7 @@ export async function updateProperty(
       return { success: false, error: error.message };
     }
 
-    return { success: true, data: data as Property };
+    return { success: true, data };
   } catch (err) {
     return {
       success: false,

@@ -32,7 +32,7 @@ interface LeadWithProperty extends Lead {
     id: string;
     full_name: string | null;
     avatar_url: string | null;
-  };
+  } | null;
 }
 
 const STATUS_ORDER: LeadStatus[] = [
@@ -48,7 +48,7 @@ function StatusStepper({
   disabled,
   onSelect,
 }: {
-  current: LeadStatus;
+  current: Lead["status"];
   disabled: boolean;
   onSelect: (s: LeadStatus) => void;
 }) {
@@ -208,7 +208,7 @@ export default function LeadDashboard({
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      setLeads((data as any) || []);
+      setLeads(data || []);
     } catch (error: any) {
       console.error("Error fetching leads:", error);
       if (!IS_WEB) Alert.alert(t("common.alerts.error"), t("leads.loadFailed"));
@@ -258,7 +258,8 @@ export default function LeadDashboard({
 
       // 1. Update the Lead status in Supabase first
       if (!isDemo) {
-        const { error } = await (supabase.from("leads") as any)
+        const { error } = await supabase
+          .from("leads")
           .update({ status: newStatus, updated_at: new Date().toISOString() })
           .eq("id", leadId);
 

@@ -1,19 +1,23 @@
 # Current implementation
 
 The [engineering roadmap](docs/engineering-roadmap.md) records the current
-package and remaining steps. As of November 11, 2026, Step 12b is in progress.
-Main contains the [generated schema, cleanup and backend lease types](docs/generated-database-types.md),
+package and remaining steps. The Step 12b frontend table alignment and Step 12c
+service/query repairs are prepared on a review branch; see the [service and query
+review](docs/step12-service-query-review.md) for scope and verification. These
+changes have not been merged or deployed and do not establish hosted schema
+compatibility.
+
+Main already contains the [generated schema, cleanup and backend lease types](docs/generated-database-types.md),
 [rate-limit types](docs/generated-rate-limit-types.md),
 [profile and listing types](docs/generated-profile-listing-types.md), and
-[frontend lease types](docs/generated-frontend-lease-types.md). These are source
-changes; they do not establish a hosted rollout.
+[frontend lease types](docs/generated-frontend-lease-types.md).
 
 Original Step 12a adds [separate checks and CI](docs/checks-and-ci.md): frontend
 checks retain their existing scope, all four Edge entrypoints pass Deno checks,
 and 98 native backend tests include the production adapters. Frozen backend
 dependencies and three independent GitHub Actions jobs cover frontend, database
 models and Edge functions without hosted credentials or deployment commands.
-Generated schema types and service/query repair remain Step 12b/12c.
+Generated schema types and service/query repair were subsequently addressed in Steps 12b/12c.
 
 October 17, 2026 source checkpoint: PRs #12 and #13 are included in `main` at
 `b91c245c0c9435b8f1a7cba7150bd104ce939f85`. Original Step 10's compatible dependency

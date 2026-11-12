@@ -287,17 +287,16 @@ export default function PropertyFeed({ role, isDemo }: PropertyFeedProps) {
 
       if (!error && data && data.length > 0) {
         // Fetch ratings for these properties
-        const propertyIds = data.map((p: any) => p.id)
-        const { data: ratingsData } = await (supabase
-          .from('ratings') as any)
+        const propertyIds = data.map((p) => p.id)
+        const { data: ratingsData } = await supabase.from('ratings')
           .select('property_id, rating')
           .in('property_id', propertyIds)
           .eq('category', 'property')
 
-        finalProperties = data.map((p: any) => {
-          const pRatings = ratingsData?.filter((r: any) => r.property_id === p.id) || []
+        finalProperties = data.map((p) => {
+          const pRatings = ratingsData?.filter((r) => r.property_id === p.id) || []
           const avg = pRatings.length > 0
-            ? pRatings.reduce((acc: number, r: any) => acc + r.rating, 0) / pRatings.length
+            ? pRatings.reduce((acc, r) => acc + r.rating, 0) / pRatings.length
             : undefined
           return {
             ...p,

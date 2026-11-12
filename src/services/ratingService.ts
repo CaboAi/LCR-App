@@ -1,15 +1,10 @@
 import { supabase } from "../lib/supabase";
-import type { RatingCategory, Rating } from "../types/database";
+import type { Rating } from "../types/database";
 
 export type { RatingCategory, Rating } from "../types/database";
 
-export interface RatingWithReviewer extends Rating {
-  reviewer?: {
-    id: string;
-    full_name: string | null;
-    avatar_url: string | null;
-  };
-}
+// The query selects only rating columns; reviewer profiles are not embedded.
+export type RatingWithReviewer = Rating;
 
 export interface RatingResult<T> {
   success: boolean;
@@ -37,7 +32,7 @@ export async function fetchPropertyRatings(
       return { success: false, error: error.message };
     }
 
-    return { success: true, data: data as RatingWithReviewer[] };
+    return { success: true, data };
   } catch (err) {
     return {
       success: false,
@@ -79,83 +74,6 @@ export async function fetchPropertyRatingStats(
       success: false,
       error:
         err instanceof Error ? err.message : "Failed to fetch rating stats",
-    };
-  }
-}
-
-export interface SubmitRatingParams {
-  leaseId: string;
-  reviewerId: string;
-  category: RatingCategory;
-  score: number;
-  comment?: string;
-  propertyId?: string;
-  revieweeId?: string;
-}
-
-export async function submitRating(
-  params: SubmitRatingParams,
-): Promise<RatingResult<Rating>> {
-  try {
-    const { data, error } = await supabase
-      .from("ratings")
-      .insert({
-        rater_id: params.reviewerId,
-        category: params.category,
-        rating: params.score,
-        comment: params.comment || null,
-        property_id: params.propertyId || null,
-        renter_id: params.revieweeId || null,
-      })
-      .select()
-      .single();
-
-    if (error) {
-      return { success: false, error: error.message };
-    }
-
-    return { success: true, data: data as Rating };
-  } catch (err) {
-    return {
-      success: false,
-      error: err instanceof Error ? err.message : "Failed to submit rating",
-    };
-  }
-}
-
-export async function checkExistingRating(
-  leaseId: string,
-  reviewerId: string,
-  category: RatingCategory,
-): Promise<RatingResult<Rating | null>> {
-  try {
-    const { data: lease, error: leaseError } = await supabase
-      .from("leases")
-      .select("property_id,renter_id")
-      .eq("id", leaseId)
-      .single();
-    if (leaseError || !lease)
-      return { success: false, error: "Lease unavailable" };
-    const { data, error } = await supabase
-      .from("ratings")
-      .select("*")
-      .eq(
-        category === "property" ? "property_id" : "renter_id",
-        category === "property" ? lease.property_id : lease.renter_id,
-      )
-      .eq("rater_id", reviewerId)
-      .eq("category", category)
-      .maybeSingle();
-
-    if (error) {
-      return { success: false, error: error.message };
-    }
-
-    return { success: true, data: data as Rating | null };
-  } catch (err) {
-    return {
-      success: false,
-      error: err instanceof Error ? err.message : "Failed to check rating",
     };
   }
 }

@@ -13,6 +13,7 @@ import { canSignLeaseSignature } from "../services/leaseFinalization";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../lib/supabase";
 import { openLeaseDocument } from "../services/leaseDocumentService";
+import { loadLandlordLeases } from "../services/leaseQueries";
 import type { Session } from "@supabase/supabase-js";
 import { COLORS, SPACING, TYPE, RADII, NUMERIC } from "../theme/theme";
 import { formatPrice } from "../utils/currency";
@@ -45,29 +46,10 @@ export default function LandlordLeaseDashboard({
   const fetchLeases = useCallback(async () => {
     try {
       setLoading(true);
-      const { data, error } = await (supabase.from("leases") as any)
-        .select(
-          `
-          *,
-          properties:property_id(id, address, city, landlord_id, agent_id),
-          renter:renter_id(id, full_name, avatar_url)
-        `,
-        )
-        .order("created_at", { ascending: false });
+      const ownedLeases = await loadLandlordLeases(supabase, session.user.id);
 
-      if (error) throw error;
-      let result = data || [];
-
-      // Supabase embedded filters may return rows with null joins; filter them out
-      result = result.filter(
-        (l: any) =>
-          l.properties &&
-          (l.properties.landlord_id === session.user.id ||
-            l.properties.agent_id === session.user.id),
-      );
-
-      if (isDemo && result.length === 0) {
-        result = [
+      if (isDemo && ownedLeases.length === 0) {
+        setLeases([
           {
             id: "demo-lease-1",
             property_id: "demo-prop-1",
@@ -94,36 +76,21 @@ export default function LandlordLeaseDashboard({
               avatar_url: null,
             },
           },
-        ];
+        ]);
+      } else {
+        setLeases(ownedLeases);
       }
-      setLeases(result);
     } catch (error) {
       console.error("Error fetching landlord leases:", error);
       if (!isDemo) Alert.alert(t("common.alerts.error"), t("lease.loadFailed"));
 
-      // Fallback: try using the service-layer query which uses landlord_id/agent_id columns on leases table
+      // Retry the same scoped query after an initial failure.
       try {
-        const { data: fallbackData } = await (supabase.from("leases") as any)
-          .select(
-            `
-            *,
-            properties:property_id(id, address, city, landlord_id, agent_id),
-            renter:renter_id(id, full_name, avatar_url)
-          `,
-          )
-          .order("created_at", { ascending: false });
-
-        if (fallbackData) {
-          const filtered = fallbackData.filter((l: any) => {
-            const prop = l.properties;
-            return (
-              prop &&
-              (prop.landlord_id === session.user.id ||
-                prop.agent_id === session.user.id)
-            );
-          });
-          setLeases(filtered);
-        }
+        const fallbackData = await loadLandlordLeases(
+          supabase,
+          session.user.id,
+        );
+        setLeases(fallbackData);
       } catch (_) {
         // fallback also failed, keep empty
       }

@@ -18,10 +18,10 @@ import { processImageForUpload, uploadImageToStorage } from "../utils/images";
 import {
   createPropertyPhotoSubmission,
   savePropertyPhotos,
-  requireSavedPropertyId,
   requirePropertyPhotoContext,
 } from "../services/propertyPhotoSubmission";
 import type { PropertyPhotoSubmission } from "../services/propertyPhotoSubmission";
+import { insertListing, updateListing } from "../services/listingWrites";
 import type { Property, PropertyInsert } from "../types/database";
 import {
   PROPERTY_TYPES,
@@ -223,13 +223,10 @@ export default function CreateListing({
           generateUUID,
           async createProperty(property) {
             await requireCurrentContext();
-            const { data, error } = await supabase
-              .from("properties")
-              .insert({ ...listingFields, ...property } as any)
-              .select("id")
-              .single();
-            if (error) throw error;
-            requireSavedPropertyId(data, submission.propertyId);
+            await insertListing(supabase, submission.propertyId, {
+              ...listingFields,
+              ...property,
+            });
           },
           async uploadPhoto(uri, path) {
             const processed = await processImageForUpload(uri);
@@ -246,18 +243,11 @@ export default function CreateListing({
           },
           async saveProperty(photos) {
             await requireCurrentContext();
-            const { data, error } = await supabase
-              .from("properties")
-              .update({
-                ...listingFields,
-                photos,
-                ...(submission.mode === "create" ? { status: "active" } : {}),
-              } as any)
-              .eq("id", submission.propertyId)
-              .select("id")
-              .single();
-            if (error) throw error;
-            requireSavedPropertyId(data, submission.propertyId);
+            await updateListing(supabase, submission.propertyId, {
+              ...listingFields,
+              photos,
+              ...(submission.mode === "create" ? { status: "active" } : {}),
+            });
           },
         },
       );

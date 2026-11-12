@@ -32,7 +32,7 @@ export default function PropertyDetail({
   onClose,
 }: PropertyDetailProps) {
   const { t } = useTranslation();
-  const [reviews, setReviews] = useState<any[]>([]);
+  const [reviews, setReviews] = useState<Rating[]>([]);
   const [loadingReviews, setLoadingReviews] = useState(true);
   const [avgRating, setAvgRating] = useState(0);
 
@@ -42,7 +42,8 @@ export default function PropertyDetail({
 
   const fetchReviews = async () => {
     try {
-      const { data, error } = await (supabase.from("ratings") as any)
+      const { data, error } = await supabase
+        .from("ratings")
         .select("*")
         .eq("property_id", property.id)
         .eq("category", "property")
@@ -52,10 +53,7 @@ export default function PropertyDetail({
 
       if (data && data.length > 0) {
         setReviews(data);
-        const sum = data.reduce(
-          (acc: number, curr: any) => acc + curr.rating,
-          0,
-        );
+        const sum = data.reduce((acc, curr) => acc + curr.rating, 0);
         setAvgRating(sum / data.length);
       }
     } catch (error) {
@@ -65,22 +63,19 @@ export default function PropertyDetail({
     }
   };
 
-  const renderReview = ({ item }: { item: any }) => (
+  const renderReview = ({ item }: { item: Rating }) => (
     <Card padded elevation="e1" style={styles.reviewCard}>
       <View style={styles.reviewHeader}>
         <View style={styles.reviewerInfo}>
           <Image
             source={{
-              uri:
-                item.profiles?.avatar_url ||
-                `https://i.pravatar.cc/100?u=${item.rater_id}`,
+              uri: `https://i.pravatar.cc/100?u=${item.rater_id}`,
             }}
             style={styles.avatar}
           />
           <View>
             <Text style={styles.reviewerName}>
-              {item.profiles?.full_name ||
-                t("listing.detail.anonymousReviewer")}
+              {t("listing.detail.anonymousReviewer")}
             </Text>
             <Text style={styles.reviewDate}>{formatDate(item.created_at)}</Text>
           </View>

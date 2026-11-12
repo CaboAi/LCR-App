@@ -3,8 +3,6 @@ import * as ratingService from "../services/ratingService";
 import type {
   RatingWithReviewer,
   RatingStats,
-  SubmitRatingParams,
-  RatingCategory,
 } from "../services/ratingService";
 
 export interface UsePropertyRatingsReturn {
@@ -69,63 +67,5 @@ export function usePropertyRatings(
     isLoading,
     error,
     refetch,
-  };
-}
-
-export interface UseSubmitRatingReturn {
-  isSubmitting: boolean;
-  error: string | null;
-  submitRating: (params: SubmitRatingParams) => Promise<boolean>;
-  checkExisting: (
-    leaseId: string,
-    reviewerId: string,
-    category: RatingCategory,
-  ) => Promise<boolean>;
-}
-
-export function useSubmitRating(): UseSubmitRatingReturn {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const submitRating = useCallback(
-    async (params: SubmitRatingParams): Promise<boolean> => {
-      setIsSubmitting(true);
-      setError(null);
-
-      const result = await ratingService.submitRating(params);
-
-      setIsSubmitting(false);
-
-      if (!result.success) {
-        setError(result.error ?? "Failed to submit rating");
-        return false;
-      }
-
-      return true;
-    },
-    [],
-  );
-
-  const checkExisting = useCallback(
-    async (
-      leaseId: string,
-      reviewerId: string,
-      category: RatingCategory,
-    ): Promise<boolean> => {
-      const result = await ratingService.checkExistingRating(
-        leaseId,
-        reviewerId,
-        category,
-      );
-      return result.success && result.data !== null;
-    },
-    [],
-  );
-
-  return {
-    isSubmitting,
-    error,
-    submitRating,
-    checkExisting,
   };
 }

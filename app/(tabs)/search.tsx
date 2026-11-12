@@ -137,20 +137,18 @@ export default function SearchScreen() {
       })
 
       if (!error && data && data.length > 0) {
-        const propertyIds = data.map((p: any) => p.id)
-        const { data: ratingsData } = await (
-          supabase.from('ratings') as any
-        )
+        const propertyIds = data.map((p) => p.id)
+        const { data: ratingsData } = await supabase.from('ratings')
           .select('property_id, rating')
           .in('property_id', propertyIds)
           .eq('category', 'property')
 
-        const withRatings: PropertyWithRating[] = data.map((p: any) => {
+        const withRatings: PropertyWithRating[] = data.map((p) => {
           const pRatings =
-            ratingsData?.filter((r: any) => r.property_id === p.id) || []
+            ratingsData?.filter((r) => r.property_id === p.id) || []
           const avg =
             pRatings.length > 0
-              ? pRatings.reduce((acc: number, r: any) => acc + r.rating, 0) /
+              ? pRatings.reduce((acc, r) => acc + r.rating, 0) /
                 pRatings.length
               : undefined
           return {

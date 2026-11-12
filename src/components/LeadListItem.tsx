@@ -2,13 +2,13 @@ import React from 'react'
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
 import { ChevronRight } from 'lucide-react-native'
 import { COLORS, SPACING, TYPE, RADII, NUMERIC } from '../theme/theme'
-import type { LeadStatus } from '../types/database'
+import type { Lead } from '../types/database'
 import { StatusBadge } from '../ui'
 
 type LeadListItemProps = {
   renterName: string
   propertyTitle: string
-  status: LeadStatus
+  status: Lead['status']
   date: string
   onPress?: () => void
   embedded?: boolean

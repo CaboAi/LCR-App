@@ -88,7 +88,7 @@ export default function NotificationCenter({
 
   const markAsRead = async (id: string) => {
     try {
-      const { error } = await (supabase as any)
+      const { error } = await supabase
         .from("notifications")
         .update({ is_read: true })
         .eq("id", id);

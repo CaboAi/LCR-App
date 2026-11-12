@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../lib/supabase";
+import { loadAgentCommissions } from "../services/commissionQueries";
 import { COLORS, SPACING, TYPE, RADII, NUMERIC } from "../theme/theme";
 import { Commission } from "../types/database";
 import { formatPrice } from "../utils/currency";
@@ -105,22 +106,8 @@ export default function CommissionTracker({ isDemo }: { isDemo?: boolean }) {
       } = await supabase.auth.getUser();
       if (!user) return;
 
-      const { data, error } = await supabase
-        .from("commissions")
-        .select(
-          `
-          *,
-          leases!inner(
-            *,
-            properties!inner(address, city)
-          )
-        `,
-        )
-        .eq("agent_id", user.id)
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-      setCommissions((data as any) || []);
+      const data = await loadAgentCommissions(supabase, user.id);
+      setCommissions(data);
     } catch (error) {
       console.error("Error fetching commissions:", error);
     } finally {

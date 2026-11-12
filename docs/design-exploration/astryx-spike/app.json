@@ -1,0 +1,1 @@
+{"expo":{"name":"LCR Astryx spike","slug":"lcr-astryx-spike","platforms":["web"],"sdkVersion":"58.0.0","web":{"bundler":"metro","output":"single"},"plugins":["expo-router"]}}

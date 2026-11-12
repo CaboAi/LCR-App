@@ -26,7 +26,7 @@ const copy = {
   editorialPalette:'Papel · oliva · tinta',editorialType:'Serif expresiva con una sans discreta para los detalles.',editorialSpace:'Ritmo de 8 px; bordes rectos; contraste entre espacios densos y abiertos.',editorialNav:'Navegación sutil e imágenes arquitectónicas de mayor tamaño.'
  }
 };
-let lang='en', theme='coastal', screen='discover', mobile=false, selectedListing=0;
+let lang='en', theme='neutral', screen='discover', mobile=false, selectedListing=0;
 if(typeof location!=='undefined'){const q=new URLSearchParams(location.search);if(['coastal','neutral','editorial'].includes(q.get('theme')))theme=q.get('theme');if(['discover','property','dashboard'].includes(q.get('screen')))screen=q.get('screen');if(['en','es'].includes(q.get('lang')))lang=q.get('lang');mobile=q.get('mobile')==='1'}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const themes={coastal:{colors:['#faf8f4','#f1ebe2','#a8432b','#302d27']},neutral:{colors:['#f5f6f4','#e9eeeb','#375b50','#202a27']},editorial:{colors:['#f4f0e8','#e8e0d1','#303e32','#282820']}};

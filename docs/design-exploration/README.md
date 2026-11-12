@@ -1,14 +1,14 @@
 # LCR design exploration handoff
 
-## Outcome and recommendation
+## Selected direction
 
 The interactive preview uses the [Los Cabos Rental marketing lockup](https://github.com/CaboAi/lcr-marketing-site/blob/main/images/brand/lcr-lockup.svg) for all three directions. The saved screenshots show an earlier version of the preview.
 
 The [interactive exploration](index.html) compares Coastal refined, Modern neutral and Editorial property across discovery, property details and the landlord dashboard. Switch direction, screen, language and preview width using the controls. The sample image is AI-generated, is reused for illustration, and is not an actual listing. This is an offline HTML/CSS/JS concept; its controls do not connect to LCR. It does not itself use Astryx. Desktop screenshots are illustrative captures made before the final narrow-screen adjustments.
 
-Recommend Coastal refined for review: it retains a recognizable Cabo character while making the interface calmer and clearer. Use Modern neutral's disciplined treatment for dense dashboards and Editorial property's larger imagery selectively. The owner has not yet chosen a direction; this recommendation is not a production design decision. See [design notes](DESIGN-NOTES.md) for the three palettes, typography, spacing, navigation and tradeoffs.
+The owner selected **Modern neutral** for the app. The preview opens with this direction. Carry its cloud and sage palette, forest green accent, sans-serif typography, and orderly layouts into the Astryx integration. See the [design notes](DESIGN-NOTES.md) for the full comparison.
 
-## Phased implementation after direction selection
+## Phased implementation
 
 1. **Integration foundation:** On current main, confirm the Astryx fixture findings against the actual app. Pin compatible package versions only in a bounded implementation package. Establish the selected color/type/spacing tokens, accessible component conventions and a web-specific integration boundary without changing backend behavior. Verify the Expo web export, actual browser rendering and interactions before migrating screens.
 2. **Navigation and shared primitives:** Adapt the web shell, role-specific navigation, buttons, fields, badges, dialogs and empty/loading/error patterns in one reviewable package. Preserve existing routing, language behavior, permissions and accessibility semantics. Keep backend contracts and service calls intact.

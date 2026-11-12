@@ -13,7 +13,7 @@ The prototype explores visual direction using plain HTML/CSS/JS; it does not use
 | Navigation and imagery | Discreet role-aware navigation, natural warm imagery | Crisp functional navigation, understated natural imagery | Quiet navigation, larger architectural imagery |
 | Tradeoff | Familiar and broadly approachable, but less dramatically different from the existing brand | Strongest clarity and density, but less distinctive as a coastal rental brand | Most distinctive and image-led, but needs restraint in dense tools and data entry |
 
-**Recommendation:** Coastal refined is the strongest base to carry forward, borrowing Modern neutral's clarity in dashboards and using Editorial property's generous image treatment selectively. This is a recommendation for review, not a production design decision.
+The owner selected **Modern neutral** for the app. Its palette, typography, spacing, and navigation are the starting point for the Astryx integration.
 
 Review should assess the final selected tokens for 4.5:1 text contrast, responsive navigation, keyboard focus, longer Spanish strings, touch targets, reduced motion and photo availability with actual Astryx components. The role and workflow content here is illustrative; production behavior must continue to enforce owner-only contact details and renter-first, personal landlord countersignature. No payment collection or execution gate is represented.
 

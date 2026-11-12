@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>LCR — Three directions</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#experience">Skip to concept</a>
+  <header class="studio-header">
+    <div><span class="studio-mark">LCR<span>.</span></span><span class="studio-divider"></span><span class="studio-name">DESIGN EXPLORATION <span> / 01</span></span></div>
+    <div class="studio-header-right"><span class="offline-indicator"><i></i> Offline prototype</span><button id="language" class="language-button" type="button" aria-label="Cambiar a español">ES <span>↗</span></button></div>
+  </header>
+  <main>
+    <section class="intro">
+      <div><p class="overline" data-t="introEyebrow">THREE DIRECTIONS. ONE BETTER EXPERIENCE.</p><h1 data-t="introTitle">A fresh perspective<br><em>for LCR.</em></h1></div>
+      <div class="intro-aside"><span class="intro-number">01—03</span><p data-t="introCopy">A living design study for finding a place, feeling at home, and everything in between.</p><a href="#experience" data-t="introLink">Explore the concepts <span>↓</span></a></div>
+    </section>
+    <section class="control-panel" aria-labelledby="choose-title">
+      <div class="control-caption"><p class="overline" data-t="controlEyebrow">THE VISUAL STUDY</p><h2 id="choose-title" data-t="chooseTitle">Find your direction.</h2></div>
+      <div class="directions" role="group" aria-label="Visual direction">
+        <button class="direction active" data-theme="coastal" aria-pressed="true"><span class="direction-number">01</span><span><b data-t="coastal">Coastal refined</b><small data-t="coastalShort">Warmth, with intention</small></span><span class="direction-dot coastal-dot"></span></button>
+        <button class="direction" data-theme="neutral" aria-pressed="false"><span class="direction-number">02</span><span><b data-t="neutral">Modern neutral</b><small data-t="neutralShort">Calm and considered</small></span><span class="direction-dot neutral-dot"></span></button>
+        <button class="direction" data-theme="editorial" aria-pressed="false"><span class="direction-number">03</span><span><b data-t="editorial">Editorial property</b><small data-t="editorialShort">A sense of place</small></span><span class="direction-dot editorial-dot"></span></button>
+      </div>
+    </section>
+    <section class="comparison" aria-label="Interactive concepts">
+      <div class="comparison-heading"><div><p class="overline" data-t="canvasEyebrow">THE EXPERIENCE / CONCEPT PREVIEW</p><h2 id="theme-title">Coastal refined<span>.</span></h2><p id="theme-description"></p></div><div class="preview-options"><span data-t="viewLabel">VIEW</span><div class="segmented" role="group" aria-label="Preview width"><button id="wide" class="selected" type="button" aria-pressed="true" data-t="desktop">Desktop</button><button id="narrow" type="button" aria-pressed="false" data-t="mobile">Mobile</button></div></div></div>
+      <div class="screen-selector" role="group" aria-label="Choose screen"><button class="screen-btn selected" data-screen="discover" aria-pressed="true"><span>01</span> <span data-t="discover">Discover</span></button><button class="screen-btn" data-screen="property" aria-pressed="false"><span>02</span> <span data-t="property">Property details</span></button><button class="screen-btn" data-screen="dashboard" aria-pressed="false"><span>03</span> <span data-t="dashboard">Landlord dashboard</span></button></div>
+      <div id="experience" class="experience theme-coastal"><div class="device"><div class="concept-shell" id="concept"></div></div></div>
+      <div class="preview-foot"><span data-t="prototypeLabel">VISUAL CONCEPT · SAMPLE CONTENT · NO LIVE ACTIONS</span><span data-t="prototypeHint">Switch screens and directions above ↑</span></div>
+    </section>
+    <section class="principles"><div><p class="overline" data-t="notesEyebrow">THE DESIGN LANGUAGE</p><h2 data-t="notesTitle">The details make<br><em>the difference.</em></h2></div><div class="notes" id="notes"></div></section>
+  </main>
+  <footer><span class="studio-mark">LCR<span>.</span></span><p data-t="footer">A design exploration for better places and easier beginnings.</p><span>DESIGN STUDY / 2026</span></footer>
+  <div class="sr-only" id="announcement" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

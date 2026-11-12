@@ -2,6 +2,8 @@
 
 ## Outcome and recommendation
 
+The interactive preview uses the [Los Cabos Rental marketing lockup](https://github.com/CaboAi/lcr-marketing-site/blob/main/images/brand/lcr-lockup.svg) for all three directions. The saved screenshots show an earlier version of the preview.
+
 The [interactive exploration](index.html) compares Coastal refined, Modern neutral and Editorial property across discovery, property details and the landlord dashboard. Switch direction, screen, language and preview width using the controls. The sample image is AI-generated, is reused for illustration, and is not an actual listing. This is an offline HTML/CSS/JS concept; its controls do not connect to LCR. It does not itself use Astryx. Desktop screenshots are illustrative captures made before the final narrow-screen adjustments.
 
 Recommend Coastal refined for review: it retains a recognizable Cabo character while making the interface calmer and clearer. Use Modern neutral's disciplined treatment for dense dashboards and Editorial property's larger imagery selectively. The owner has not yet chosen a direction; this recommendation is not a production design decision. See [design notes](DESIGN-NOTES.md) for the three palettes, typography, spacing, navigation and tradeoffs.

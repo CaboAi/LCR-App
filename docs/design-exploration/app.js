@@ -32,7 +32,28 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const themes={coastal:{colors:['#faf8f4','#f1ebe2','#a8432b','#302d27']},neutral:{colors:['#f5f6f4','#e9eeeb','#375b50','#202a27']},editorial:{colors:['#f4f0e8','#e8e0d1','#303e32','#282820']}};
 function t(k){return copy[lang][k]||k}
 function img(cls='',alt=''){return `<img class="property-image ${cls}" src="property.jpg" alt="${alt}">`}
-function header(){const landlord=screen==='dashboard';const nav=landlord?['navListings','navLeads','navLeases','navProfile']:['navDiscover','navSaved','navMessages','navLeases','navProfile'];return `<header class="app-header"><div class="app-logo">LCR<span>.</span></div><nav class="app-nav" aria-label="${lang==='es'?(landlord?'Propietario':'Inquilino'):(landlord?'Landlord':'Renter')}"><button type="button" class="active" data-go="${landlord?'dashboard':'discover'}">${t(nav[0])}</button>${nav.slice(1).map(n=>`<button type="button" data-demo>${t(n)}</button>`).join('')}</nav><div class="app-header-right"><button type="button" data-demo aria-label="${lang==='es'?'Notificaciones':'Notifications'}">♧</button><span class="profile-dot" aria-label="${lang==='es'?'Perfil de ejemplo':'Demo profile'}">${landlord?'ER':'AM'}</span><button type="button" class="hamburger" data-demo aria-label="${lang==='es'?'Menú':'Menu'}">☰</button></div></header>`}
+function header() {
+  const landlord = screen === 'dashboard';
+  const nav = landlord
+    ? ['navListings', 'navLeads', 'navLeases', 'navProfile']
+    : ['navDiscover', 'navSaved', 'navMessages', 'navLeases', 'navProfile'];
+  const navLabel = lang === 'es'
+    ? (landlord ? 'Propietario' : 'Inquilino')
+    : (landlord ? 'Landlord' : 'Renter');
+
+  return `<header class="app-header">
+    <img class="app-logo" src="lcr-lockup.svg" width="111" height="36" alt="Los Cabos Rental">
+    <nav class="app-nav" aria-label="${navLabel}">
+      <button type="button" class="active" data-go="${landlord ? 'dashboard' : 'discover'}">${t(nav[0])}</button>
+      ${nav.slice(1).map(key => `<button type="button" data-demo>${t(key)}</button>`).join('')}
+    </nav>
+    <div class="app-header-right">
+      <button type="button" data-demo aria-label="${lang === 'es' ? 'Notificaciones' : 'Notifications'}">♧</button>
+      <span class="profile-dot" aria-label="${lang === 'es' ? 'Perfil de ejemplo' : 'Demo profile'}">${landlord ? 'ER' : 'AM'}</span>
+      <button type="button" class="hamburger" data-demo aria-label="${lang === 'es' ? 'Menú' : 'Menu'}">☰</button>
+    </div>
+  </header>`;
+}
 function card(n){let prices=['$28,500','$24,000','$31,500'];let ids=['home1','home2','home3'];let address=['address1','address2','address3'];let bed=[2,2,3],bath=[2,1,2];return `<article class="listing-card"><div class="image-wrap"><button type="button" class="listing-open" data-go="property" data-index="${n}" aria-label="${t('property')}: ${t(ids[n])}">${img(n===1?'img-two':n===2?'img-three':'',lang==='es'?'Casa costera de ejemplo':'Sample coastal home')}</button>${n===0?`<span class="image-tag">${t('new')}</span>`:''}<button class="save-button" data-demo type="button" aria-label="${t('navSaved')}">♡</button></div><div class="listing-meta"><strong>MXN ${prices[n]} <small>${t('perMonth')}</small></strong><span>↗</span></div><button type="button" class="listing-open listing-name" data-go="property" data-index="${n}">${t(ids[n])}</button><p class="listing-address">${t(address[n])}</p><p class="listing-features">${bed[n]} ${t('bed')} &nbsp; · &nbsp; ${bath[n]} ${t('bath')} &nbsp; · &nbsp; ${n===2?'160':'125'} m²</p></article>`}
 function discover(){return `<section class="app-main"><div class="discover-heading"><div><div class="app-eyebrow">${t('discoveryEyebrow')}</div><h2 class="app-title" tabindex="-1">${t('discoveryTitle')}</h2><p class="app-subtitle">${t('discoveryCopy')}</p></div><span class="result-note">${t('results')}</span></div><div class="search-box" aria-label="${t('search')}"><div class="search-item"><label>${t('where')}</label><span>${t('whereValue')} &nbsp;⌄</span></div><div class="search-item"><label>${t('rent')}</label><span>${t('rentValue')} &nbsp;⌄</span></div><div class="search-item"><label>${t('beds')}</label><span>${t('bedsValue')} &nbsp;⌄</span></div><button class="app-cta" data-demo type="button">⌕ &nbsp; ${t('search')}</button></div><div class="featured-title"><h3>${t('featured')}</h3><span>${t('curated')}</span></div><div class="listing-grid">${[0,1,2].map(card).join('')}</div></section>`}
 function property(){const i=selectedListing, names=['home1','home2','home3'], locations=['address1','address2','address3'], prices=['28,500','24,000','31,500'], beds=[2,2,3], baths=[2,1,2], areas=[125,125,160];return `<section class="app-main"><button class="detail-back" data-go="discover" type="button">${t('back')}</button><div class="detail-top"><div><div class="app-eyebrow">${t('detailEyebrow')}</div><h2 class="app-title" tabindex="-1">${t(names[i])}</h2><p class="app-subtitle">⌁ &nbsp;${t(locations[i])}, BCS</p></div><div class="detail-price">MXN $${prices[i]} <small>${t('perMonth')}</small></div></div><div class="gallery">${img('',lang==='es'?'Patio de casa costera de ejemplo':'Courtyard of a sample coastal home')}${img('side-image','')}</div><div class="detail-layout"><div class="detail-copy"><div class="facts"><span>${beds[i]} ${t('bed')}</span><span>${baths[i]} ${t('bath')}</span><span>${areas[i]} m²</span><span>${t(locations[i])}, BCS</span></div><h3>${t('about')}</h3><p>${t('aboutCopy')}</p></div><aside class="contact-card"><h3>${t('hostTitle')}</h3><p>${t('hostCopy')}</p><button class="app-cta" type="button" data-demo>${t('message')}</button></aside></div></section>`}

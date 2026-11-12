@@ -15,7 +15,7 @@ Recommend Coastal refined for review: it retains a recognizable Cabo character w
 5. **Leases and account flows:** Migrate renter and landlord lease dashboards, signing presentation, signup, sign-in and recovery only after their underlying roadmap repairs are ready. Preserve renter-first signing, personal landlord countersignature, agent restrictions, document access and closed execution gates. Do not add payment collection.
 6. **Release verification:** Walk the real web demo in English and Mexican Spanish on desktop and mobile browsers, including keyboard, focus, contrast, zoom, reduced motion, empty/error states, deep links and refresh. Rollout of hosted changes and release gates remains a separate decision.
 
-Every phase is a separate focused branch/PR based on fresh main and reviewed against open changes. Keep the active Step 12 repair separate. A new feature or backend rollout is not implied by the visual exploration.
+Every phase is a separate focused branch/PR based on fresh main and reviewed against open changes. The Step 12 repair merged in PR #22 after this exploration started. A new feature or backend rollout is not implied by the visual exploration.
 
 ## Review and checks
 
